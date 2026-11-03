@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../utils/api';
 import { useAuth } from '../hooks/useAuth';
+import { OenexaLogo } from '../components/common/OenexaLogo';
+import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
 
 const Login: React.FC = () => {
   const [identifier, setIdentifier] = useState('');
@@ -48,20 +50,20 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-base flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-bg-base flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      {/* Studio Background & Floating Golden Embers */}
+      <StudioBackdrop showEmbers={true} beamOpacity={0.75} />
+
       {/* Brand Header */}
-      <div className="mb-8 flex items-center space-x-2">
-        <Link to="/" className="flex items-center space-x-2">
-          <div className="w-10 h-10 bg-brand-yellow rounded-sm flex items-center justify-center font-bold text-bg-panel text-xl pb-0.5">
-            ⬡
-          </div>
-          <span className="text-3xl font-bold tracking-wider text-brand-yellow">OENEXA</span>
+      <div className="mb-8 flex items-center space-x-2 relative z-10">
+        <Link to="/" className="flex items-center space-x-2 group">
+          <OenexaLogo variant="full" size="lg" glow={true} />
         </Link>
       </div>
 
       {/* Login Card */}
-      <div className="bg-bg-panel border border-border rounded-xl w-full max-w-md p-8 shadow-2xl">
-        <h2 className="text-2xl font-bold text-text-primary mb-2">OENEXA Log In</h2>
+      <div className="bg-bg-panel/90 border border-border/80 backdrop-blur-xl rounded-2xl w-full max-w-md p-8 shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative z-10">
+        <h2 className="text-2xl font-bold text-text-primary mb-2 font-['Montserrat',sans-serif]">Account Log In</h2>
         <p className="text-sm text-text-secondary mb-6">
           Access your digital asset trading portfolio and terminal.
         </p>
@@ -79,7 +81,7 @@ const Login: React.FC = () => {
             <input
               type="text"
               placeholder="e.g. user@oenexa.com or username"
-              className="w-full bg-bg-base border border-border rounded-md px-4 py-3 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/80 border border-border rounded-lg px-4 py-3 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               required
@@ -91,7 +93,7 @@ const Login: React.FC = () => {
             <input
               type="password"
               placeholder="Enter your password"
-              className="w-full bg-bg-base border border-border rounded-md px-4 py-3 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/80 border border-border rounded-lg px-4 py-3 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -107,7 +109,7 @@ const Login: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-brand-yellow text-bg-panel font-bold py-3 rounded-md hover:bg-yellow-400 transition-colors mt-6 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed"
+            className="w-full bg-brand-yellow text-bg-panel font-bold py-3 rounded-lg hover:bg-yellow-400 transition-colors mt-6 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed shadow-md"
           >
             {isLoading ? (
               <>
@@ -141,7 +143,7 @@ const Login: React.FC = () => {
 
         <div className="mt-6 text-center text-sm text-text-secondary">
           Don't have an account?{' '}
-          <Link to="/register" className="text-brand-yellow hover:underline ml-1 font-medium">
+          <Link to="/register" className="text-brand-yellow hover:underline ml-1 font-semibold">
             Register Now
           </Link>
         </div>

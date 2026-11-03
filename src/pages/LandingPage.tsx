@@ -4,6 +4,9 @@ import HeroSection from '../components/landing/HeroSection';
 import MarketWidget from '../components/landing/MarketWidget';
 import NewsWidget from '../components/landing/NewsWidget';
 import TrustBanner from '../components/landing/TrustBanner';
+import { OenexaLogo } from '../components/common/OenexaLogo';
+import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
+import { CinematicLogo } from '../components/cinematic/CinematicLogo';
 import { useAuth } from '../hooks/useAuth';
 
 const LandingPage: React.FC = () => {
@@ -11,16 +14,15 @@ const LandingPage: React.FC = () => {
   const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');
 
   return (
-    <div className="min-h-screen bg-bg-base text-text-primary flex flex-col font-sans overflow-x-hidden">
-      
+    <div className="min-h-screen bg-bg-base text-text-primary flex flex-col font-sans overflow-x-hidden relative">
+      {/* Cinematic Studio Background & Particle Embers */}
+      <StudioBackdrop showEmbers={true} beamOpacity={0.85} />
+
       {/* Navbar (Landing Page specific) */}
-      <header className="h-16 flex items-center px-6 justify-between shrink-0">
+      <header className="h-16 flex items-center px-6 justify-between shrink-0 relative z-20 backdrop-blur-md bg-bg-base/70 border-b border-border/40">
         <div className="flex items-center space-x-8">
-          <Link to="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-brand-yellow rounded-sm flex items-center justify-center font-bold text-bg-panel text-xl pb-1">
-              ⬡
-            </div>
-            <span className="text-xl font-bold tracking-wider text-brand-yellow">OENEXA</span>
+          <Link to="/" className="flex items-center space-x-2 group">
+            <OenexaLogo variant="full" size="sm" />
           </Link>
           
           <nav className="hidden lg:flex space-x-6">
@@ -43,11 +45,11 @@ const LandingPage: React.FC = () => {
             <div className="flex items-center space-x-3">
               <Link
                 to="/trade"
-                className="text-sm font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors"
+                className="text-sm font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md"
               >
                 Go to Terminal
               </Link>
-              <div className="flex items-center space-x-2 bg-bg-hover px-3 py-1.5 rounded-lg border border-border">
+              <div className="flex items-center space-x-2 bg-bg-hover/80 backdrop-blur px-3 py-1.5 rounded-lg border border-border">
                 <div className="w-5 h-5 rounded-full bg-brand-yellow/20 text-brand-yellow flex items-center justify-center text-xs font-bold">
                   {displayName.charAt(0).toUpperCase()}
                 </div>
@@ -64,10 +66,10 @@ const LandingPage: React.FC = () => {
             </div>
           ) : (
             <>
-              <Link to="/login" className="text-sm font-semibold bg-bg-hover px-4 py-2 rounded-lg hover:bg-border transition-colors">
+              <Link to="/login" className="text-sm font-semibold bg-bg-hover/80 backdrop-blur px-4 py-2 rounded-lg hover:bg-border transition-colors">
                 Log In
               </Link>
-              <Link to="/register" className="text-sm font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors">
+              <Link to="/register" className="text-sm font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
                 Sign Up
               </Link>
             </>
@@ -82,24 +84,36 @@ const LandingPage: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col pt-16">
-        <div className="max-w-7xl w-full mx-auto px-4 flex flex-col lg:flex-row justify-between gap-12">
+      <main className="flex-1 flex flex-col pt-8 pb-16 relative z-10">
+        <div className="max-w-7xl w-full mx-auto px-4 flex flex-col space-y-16">
           
-          {/* Left Side: Hero */}
-          <div className="flex-1 lg:pr-12 pt-12">
-            <HeroSection />
+          {/* Top Showcase: Hero Left + 4D Cinematic Logo Rig Right */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-4 lg:pt-8">
+            <div className="lg:col-span-7 flex flex-col justify-center">
+              <HeroSection />
+            </div>
+
+            <div className="lg:col-span-5 relative flex items-center justify-center">
+              <div className="w-full relative rounded-3xl bg-gradient-to-b from-white/[0.06] via-white/[0.02] to-transparent p-[1px] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-sm overflow-hidden">
+                <CinematicLogo scale={0.88} showControls={true} className="h-[460px] md:h-[520px]" />
+              </div>
+            </div>
           </div>
 
-          {/* Right Side: Widgets */}
-          <div className="w-full lg:w-[400px] xl:w-[450px] shrink-0">
-            <MarketWidget />
-            <NewsWidget />
+          {/* Markets & News Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8">
+              <MarketWidget />
+            </div>
+            <div className="lg:col-span-4">
+              <NewsWidget />
+            </div>
           </div>
 
         </div>
 
-        {/* Bottom Banners */}
-        <div className="mt-auto">
+        {/* Bottom Trust & Compliance Banners */}
+        <div className="mt-16">
           <TrustBanner />
         </div>
       </main>

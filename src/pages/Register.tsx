@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../utils/api';
 import { useAuth } from '../hooks/useAuth';
+import { OenexaLogo } from '../components/common/OenexaLogo';
+import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
 
 const Register: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -58,15 +60,17 @@ const Register: React.FC = () => {
         username: derivedUsername,
         email: email.trim(),
         password,
-        fullName: fullName.trim() || derivedUsername,
+        fullName: fullName.trim() || undefined,
       };
 
       const response = await api.post('/api/v1/auth/register', payload);
       const token = response.data.accessToken || response.data.token;
       const refreshToken = response.data.refreshToken;
+      const returnedEmail = response.data.email || payload.email;
+      const returnedUser = response.data.username || payload.username;
 
       if (token) {
-        login(token, email, derivedUsername, refreshToken);
+        login(token, returnedEmail, returnedUser, refreshToken);
       } else {
         setError('Registration succeeded, but no session token was received. Please log in.');
       }
@@ -82,22 +86,22 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-base flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-bg-base flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      {/* Studio Background & Floating Golden Embers */}
+      <StudioBackdrop showEmbers={true} beamOpacity={0.75} />
+
       {/* Brand Header */}
-      <div className="mb-8 flex items-center space-x-2">
-        <Link to="/" className="flex items-center space-x-2">
-          <div className="w-10 h-10 bg-brand-yellow rounded-sm flex items-center justify-center font-bold text-bg-panel text-xl pb-0.5">
-            ⬡
-          </div>
-          <span className="text-3xl font-bold tracking-wider text-brand-yellow">OENEXA</span>
+      <div className="mb-6 mt-4 flex items-center space-x-2 relative z-10">
+        <Link to="/" className="flex items-center space-x-2 group">
+          <OenexaLogo variant="full" size="lg" glow={true} />
         </Link>
       </div>
 
       {/* Registration Card */}
-      <div className="bg-bg-panel border border-border rounded-xl w-full max-w-md p-8 shadow-2xl">
-        <h2 className="text-2xl font-bold text-text-primary mb-2">Create OENEXA Account</h2>
+      <div className="bg-bg-panel/90 border border-border/80 backdrop-blur-xl rounded-2xl w-full max-w-md p-8 shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative z-10 mb-8">
+        <h2 className="text-2xl font-bold text-text-primary mb-2 font-['Montserrat',sans-serif]">Create Account</h2>
         <p className="text-sm text-text-secondary mb-6">
-          Trade cryptocurrency with banking-grade security and sub-millisecond execution.
+          Trade digital assets with banking-grade security and sub-millisecond execution.
         </p>
 
         {error && (
@@ -110,16 +114,14 @@ const Register: React.FC = () => {
         <form className="space-y-4" onSubmit={handleRegister}>
           <div>
             <label className="block text-sm text-text-secondary mb-1">
-              Username <span className="text-text-secondary text-xs">(3-32 alphanumeric characters)</span>
+              Username <span className="text-text-secondary/70 text-xs">(3-32 alphanumeric)</span>
             </label>
             <input
               type="text"
-              placeholder="e.g. satoshi"
-              className="w-full bg-bg-base border border-border rounded-md px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              placeholder="e.g. satoshi99"
+              className="w-full bg-bg-base/80 border border-border rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors text-sm"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              minLength={3}
-              maxLength={32}
               required
             />
           </div>
@@ -128,8 +130,8 @@ const Register: React.FC = () => {
             <label className="block text-sm text-text-secondary mb-1">Email Address</label>
             <input
               type="email"
-              placeholder="name@example.com"
-              className="w-full bg-bg-base border border-border rounded-md px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              placeholder="e.g. user@example.com"
+              className="w-full bg-bg-base/80 border border-border rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors text-sm"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -137,11 +139,13 @@ const Register: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm text-text-secondary mb-1">Full Name (Optional)</label>
+            <label className="block text-sm text-text-secondary mb-1">
+              Full Name <span className="text-text-secondary/50 text-xs">(optional)</span>
+            </label>
             <input
               type="text"
-              placeholder="e.g. Satoshi Nakamoto"
-              className="w-full bg-bg-base border border-border rounded-md px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              placeholder="e.g. Alex Vance"
+              className="w-full bg-bg-base/80 border border-border rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors text-sm"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
             />
@@ -151,30 +155,18 @@ const Register: React.FC = () => {
             <label className="block text-sm text-text-secondary mb-1">Password</label>
             <input
               type="password"
-              placeholder="At least 8 characters"
-              className="w-full bg-bg-base border border-border rounded-md px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              placeholder="Minimum 8 characters"
+              className="w-full bg-bg-base/80 border border-border rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors text-sm"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
               required
             />
             {password && (
-              <div className="mt-1.5 flex items-center space-x-2">
-                <div className="flex-1 h-1.5 bg-bg-base rounded-full overflow-hidden flex space-x-1">
+              <div className="mt-2 flex items-center space-x-2">
+                <div className="flex-1 h-1.5 bg-bg-base rounded-full overflow-hidden flex">
                   <div
-                    className={`h-full flex-1 rounded-full ${
-                      strength.score >= 1 ? strength.color : 'bg-transparent'
-                    }`}
-                  />
-                  <div
-                    className={`h-full flex-1 rounded-full ${
-                      strength.score >= 2 ? strength.color : 'bg-transparent'
-                    }`}
-                  />
-                  <div
-                    className={`h-full flex-1 rounded-full ${
-                      strength.score >= 3 ? strength.color : 'bg-transparent'
-                    }`}
+                    className={`h-full ${strength.color} transition-all duration-300`}
+                    style={{ width: `${(strength.score / 3) * 100}%` }}
                   />
                 </div>
                 <span className="text-xs text-text-secondary">{strength.label}</span>
@@ -186,33 +178,43 @@ const Register: React.FC = () => {
             <label className="block text-sm text-text-secondary mb-1">Confirm Password</label>
             <input
               type="password"
-              placeholder="Repeat your password"
-              className="w-full bg-bg-base border border-border rounded-md px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              placeholder="Re-enter password"
+              className="w-full bg-bg-base/80 border border-border rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors text-sm"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              minLength={8}
               required
             />
+            {confirmPassword && password !== confirmPassword && (
+              <p className="text-xs text-red-400 mt-1">Passwords do not match</p>
+            )}
           </div>
 
-          <div className="flex items-start space-x-2 pt-2">
-            <input
-              type="checkbox"
-              id="terms"
-              checked={agreedToTerms}
-              onChange={(e) => setAgreedToTerms(e.target.checked)}
-              className="mt-1 accent-brand-yellow"
-              required
-            />
-            <label htmlFor="terms" className="text-xs text-text-secondary leading-tight cursor-pointer">
-              I agree to the <span className="text-brand-yellow hover:underline">Terms of Service</span> and acknowledge the <span className="text-brand-yellow hover:underline">Privacy Policy</span>.
+          <div className="pt-2">
+            <label className="flex items-start space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-1 accent-brand-yellow"
+                checked={agreedToTerms}
+                onChange={(e) => setAgreedToTerms(e.target.checked)}
+              />
+              <span className="text-xs text-text-secondary leading-relaxed">
+                I agree to the{' '}
+                <a href="#terms" className="text-brand-yellow hover:underline">
+                  Terms of Service
+                </a>{' '}
+                and acknowledge the{' '}
+                <a href="#privacy" className="text-brand-yellow hover:underline">
+                  Privacy Policy
+                </a>
+                .
+              </span>
             </label>
           </div>
 
           <button
             type="submit"
             disabled={isLoading || !agreedToTerms}
-            className="w-full bg-brand-yellow text-bg-panel font-bold py-3 rounded-md hover:bg-yellow-400 transition-colors mt-6 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed"
+            className="w-full bg-brand-yellow text-bg-panel font-bold py-3 rounded-lg hover:bg-yellow-400 transition-colors mt-4 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed shadow-md"
           >
             {isLoading ? (
               <>
@@ -246,7 +248,7 @@ const Register: React.FC = () => {
 
         <div className="mt-6 text-center text-sm text-text-secondary">
           Already have an account?{' '}
-          <Link to="/login" className="text-brand-yellow hover:underline ml-1 font-medium">
+          <Link to="/login" className="text-brand-yellow hover:underline ml-1 font-semibold">
             Log In
           </Link>
         </div>

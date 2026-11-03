@@ -1,5 +1,6 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
+import { OenexaLogo } from '../components/common/OenexaLogo';
 import { useAuth } from '../hooks/useAuth';
 
 const TradingLayout: React.FC = () => {
@@ -11,11 +12,8 @@ const TradingLayout: React.FC = () => {
       {/* Top Navigation Bar */}
       <header className="h-16 flex items-center px-4 bg-bg-panel border-b border-border justify-between shrink-0">
         <div className="flex items-center space-x-6">
-          <Link to="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-brand-yellow rounded-sm flex items-center justify-center font-bold text-bg-panel text-lg pb-0.5">
-              ⬡
-            </div>
-            <span className="text-xl font-bold tracking-wider text-brand-yellow">OENEXA</span>
+          <Link to="/" className="flex items-center space-x-2 group">
+            <OenexaLogo variant="full" size="sm" />
           </Link>
           
           <nav className="hidden md:flex space-x-4">
@@ -48,7 +46,7 @@ const TradingLayout: React.FC = () => {
               <Link to="/login" className="text-sm font-medium text-text-primary hover:text-brand-yellow transition-colors">
                 Log In
               </Link>
-              <Link to="/register" className="text-sm font-medium bg-brand-yellow text-bg-panel px-4 py-1.5 rounded hover:bg-yellow-400 transition-colors font-semibold">
+              <Link to="/register" className="text-sm font-medium bg-brand-yellow text-bg-panel px-4 py-1.5 rounded hover:bg-yellow-400 transition-colors font-semibold shadow-sm">
                 Register
               </Link>
             </>
