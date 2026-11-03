@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMarketData } from '../../../hooks/useMarketData';
+import { useAuth } from '../../../hooks/useAuth';
 
 export const OrderEntry: React.FC = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const rawSymbol = searchParams.get('symbol') || 'BTCUSDT';
   const activePair = rawSymbol.toUpperCase();
   const baseAsset = activePair.replace('USDT', '');
 
+  const { isAuthenticated } = useAuth();
   const { price, ticker } = useMarketData(activePair);
   const precision = ticker?.precision ?? 2;
 
@@ -36,6 +38,52 @@ export const OrderEntry: React.FC = () => {
   };
 
   const calculatedTotal = (parseFloat(limitPrice || price.toString()) || 0) * (parseFloat(amount) || 0);
+
+  // Prompt user to log in or register inside the dashboard if unauthenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-y-auto p-4 justify-between">
+        <div className="flex flex-col items-center justify-center text-center py-2 space-y-2">
+          <div className="w-10 h-10 rounded-full bg-brand-yellow/10 border border-brand-yellow/30 flex items-center justify-center text-brand-yellow text-lg shadow-inner">
+            🔒
+          </div>
+          <h3 className="font-bold text-sm text-text-primary">
+            Sign In to Trade {baseAsset}/USDT
+          </h3>
+          <p className="text-text-secondary text-[11px] max-w-xs leading-relaxed">
+            Connect your account to access institutional order books and live sub-millisecond execution.
+          </p>
+        </div>
+
+        <div className="space-y-2 mt-2">
+          <button
+            onClick={() => {
+              const nextParams = new URLSearchParams(searchParams);
+              nextParams.set('auth', 'login');
+              setSearchParams(nextParams);
+            }}
+            className="w-full py-2.5 rounded-lg bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold text-xs transition-all shadow-md cursor-pointer"
+          >
+            Log In to Trade
+          </button>
+          <button
+            onClick={() => {
+              const nextParams = new URLSearchParams(searchParams);
+              nextParams.set('auth', 'register');
+              setSearchParams(nextParams);
+            }}
+            className="w-full py-2.5 rounded-lg bg-[#181d28] hover:bg-[#202736] border border-border/80 text-text-primary font-semibold text-xs transition-all cursor-pointer"
+          >
+            Create Free Account
+          </button>
+        </div>
+
+        <div className="text-[10px] text-center text-text-secondary/60 pt-2 border-t border-border/30">
+          Banking-grade cold storage • 1:1 asset backed
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-hidden">

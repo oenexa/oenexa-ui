@@ -1,11 +1,32 @@
-import React from 'react';
-import { Outlet, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Outlet, Link, useSearchParams } from 'react-router-dom';
 import { OenexaLogo } from '../components/common/OenexaLogo';
 import { useAuth } from '../hooks/useAuth';
+import { DashboardAuthModal } from '../components/auth/DashboardAuthModal';
 
-const TradingLayout: React.FC = () => {
+export const TradingLayout: React.FC = () => {
   const { isAuthenticated, userEmail, username, logout } = useAuth();
   const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
+
+  // Check URL query parameter ?auth=login or ?auth=register
+  useEffect(() => {
+    const authQuery = searchParams.get('auth');
+    if (authQuery === 'login' || authQuery === 'register') {
+      setAuthModalMode(authQuery);
+    }
+  }, [searchParams]);
+
+  const handleCloseModal = () => {
+    setAuthModalMode(null);
+    if (searchParams.get('auth')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('auth');
+      setSearchParams(nextParams);
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-bg-base text-text-primary">
@@ -15,11 +36,17 @@ const TradingLayout: React.FC = () => {
           <Link to="/" className="flex items-center space-x-2 group">
             <OenexaLogo variant="full" size="sm" />
           </Link>
-          
+
           <nav className="hidden md:flex space-x-4">
-            <Link to="/trade" className="text-sm font-medium hover:text-brand-yellow transition-colors">Trade</Link>
-            <Link to="/markets" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">Markets</Link>
-            <Link to="/wallet" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">Wallet</Link>
+            <Link to="/trade" className="text-sm font-medium hover:text-brand-yellow transition-colors">
+              Trade
+            </Link>
+            <Link to="/markets" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">
+              Markets
+            </Link>
+            <Link to="/trade/auth" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">
+              Account
+            </Link>
           </nav>
         </div>
 
@@ -43,21 +70,35 @@ const TradingLayout: React.FC = () => {
             </div>
           ) : (
             <>
-              <Link to="/login" className="text-sm font-medium text-text-primary hover:text-brand-yellow transition-colors">
+              <button
+                onClick={() => setAuthModalMode('login')}
+                className="text-sm font-medium text-text-primary hover:text-brand-yellow transition-colors cursor-pointer"
+              >
                 Log In
-              </Link>
-              <Link to="/register" className="text-sm font-medium bg-brand-yellow text-bg-panel px-4 py-1.5 rounded hover:bg-yellow-400 transition-colors font-semibold shadow-sm">
+              </button>
+              <button
+                onClick={() => setAuthModalMode('register')}
+                className="text-sm font-medium bg-brand-yellow text-bg-panel px-4 py-1.5 rounded hover:bg-yellow-400 transition-colors font-semibold shadow-sm cursor-pointer"
+              >
                 Register
-              </Link>
+              </button>
             </>
           )}
         </div>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-hidden flex flex-col">
+      <main className="flex-1 overflow-hidden flex flex-col relative">
         <Outlet />
       </main>
+
+      {/* In-Dashboard Authentication Modal */}
+      <DashboardAuthModal
+        isOpen={Boolean(authModalMode)}
+        defaultTab={authModalMode || 'login'}
+        onClose={handleCloseModal}
+        onSuccess={handleCloseModal}
+      />
     </div>
   );
 };

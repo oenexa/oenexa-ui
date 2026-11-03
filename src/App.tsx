@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import TradingLayout from './layouts/TradingLayout';
 import TradingDashboard from './pages/TradingDashboard';
+import DashboardAuthPage from './pages/DashboardAuthPage';
 import LandingPage from './pages/LandingPage';
 import MarketsPage from './pages/MarketsPage';
 import Login from './pages/Login';
@@ -16,13 +17,16 @@ function App() {
         {/* Markets Overview Route */}
         <Route path="/markets" element={<MarketsPage />} />
         
-        {/* Auth Routes */}
+        {/* Full-Page Auth Routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         
-        {/* Trading App Routes with the main Layout */}
+        {/* Trading Dashboard App Routes */}
         <Route path="/trade" element={<TradingLayout />}>
           <Route index element={<TradingDashboard />} />
+          <Route path="auth" element={<DashboardAuthPage />} />
+          <Route path="login" element={<DashboardAuthPage defaultTab="login" />} />
+          <Route path="register" element={<DashboardAuthPage defaultTab="register" />} />
         </Route>
       </Routes>
     </BrowserRouter>
