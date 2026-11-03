@@ -10,6 +10,7 @@ import { AuthMarketSidebar } from '../components/auth/AuthMarketSidebar';
 import { LanguageSelector } from '../components/common/LanguageSelector';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { useLanguage } from '../hooks/useLanguage';
+import { SecurityGuaranteeBadge } from '../components/auth/SecurityGuaranteeBadge';
 
 const Login: React.FC = () => {
   useDocumentTitle('Sign In');
@@ -93,9 +94,10 @@ const Login: React.FC = () => {
       {/* Main Dual-Column Content */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 relative z-10">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Live Market List (Visible on Large Screens & Tablets) */}
-          <div className="hidden lg:block lg:col-span-5 h-full">
-            <AuthMarketSidebar className="h-full min-h-[520px]" />
+          {/* Left Column: Live Market List & Security Guarantee (Visible on Large Screens & Tablets) */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col space-y-4">
+            <AuthMarketSidebar />
+            <SecurityGuaranteeBadge />
           </div>
 
           {/* Right Column: Authentication Card */}
@@ -180,9 +182,10 @@ const Login: React.FC = () => {
         </div>
       </main>
 
-      {/* Mobile Live Market Strip */}
-      <div className="lg:hidden p-4 relative z-10 max-w-md mx-auto w-full">
+      {/* Mobile Live Market Strip & Security Badge */}
+      <div className="lg:hidden p-4 relative z-10 max-w-md mx-auto w-full space-y-4">
         <AuthMarketSidebar />
+        <SecurityGuaranteeBadge />
       </div>
     </div>
   );
