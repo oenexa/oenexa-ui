@@ -1,21 +1,42 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 
-const ChartPlaceholder: React.FC = () => {
+export const ChartPlaceholder: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const rawSymbol = searchParams.get('symbol') || 'BTCUSDT';
+  const activePair = rawSymbol.toUpperCase();
+  const baseAsset = activePair.replace('USDT', '');
+
+  // Institutional TradingView embed URL
+  const chartUrl = `https://s.tradingview.com/widgetembed/?symbol=BINANCE%3A${baseAsset}USDT&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=12161f&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC&locale=en`;
+
   return (
-    <div className="trading-panel h-full flex flex-col">
-      <div className="trading-panel-header flex items-center space-x-4">
-        <span className="text-brand-yellow border-b-2 border-brand-yellow pb-1">Chart</span>
-        <span className="text-text-secondary pb-1 cursor-pointer hover:text-text-primary">Info</span>
-      </div>
-      <div className="flex-1 bg-bg-base m-2 rounded flex flex-col items-center justify-center border border-border/50 text-text-secondary">
-        {/* Placeholder for TradingView Lightweight Charts or similar */}
-        <div className="w-16 h-16 mb-4 opacity-20">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
-          </svg>
+    <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col overflow-hidden">
+      {/* Chart Header Bar */}
+      <div className="px-4 py-2 border-b border-border/60 bg-[#151922] flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <span className="text-xs font-bold text-brand-yellow border-b-2 border-brand-yellow pb-1">
+            TradingView {baseAsset}/USDT
+          </span>
+          <span className="text-xs text-text-secondary">Binance Feed</span>
         </div>
-        <p className="text-sm">Interactive Chart Component</p>
-        <p className="text-xs text-text-muted mt-2">TradingView integration will be placed here.</p>
+        <div className="flex items-center space-x-2 text-[10px] text-text-secondary">
+          <span className="px-2 py-0.5 rounded bg-[#181d28] border border-border/40">1H</span>
+          <span className="px-2 py-0.5 rounded bg-[#181d28] border border-border/40">4H</span>
+          <span className="px-2 py-0.5 rounded bg-[#181d28] border border-border/40">1D</span>
+        </div>
+      </div>
+
+      {/* Embed Chart IFrame */}
+      <div className="flex-1 w-full h-full relative bg-[#0b0e11]">
+        <iframe
+          title={`Chart for ${activePair}`}
+          src={chartUrl}
+          className="w-full h-full border-0 absolute inset-0"
+          loading="lazy"
+          allow="clipboard-write"
+          sandbox="allow-scripts allow-same-origin allow-popups"
+        />
       </div>
     </div>
   );

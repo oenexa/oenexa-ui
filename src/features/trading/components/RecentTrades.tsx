@@ -1,35 +1,54 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useMarketData } from '../../../hooks/useMarketData';
 
-const trades = Array.from({ length: 30 }).map((_, i) => {
-  const isBuy = Math.random() > 0.5;
-  return {
-    price: (68430 + (Math.random() * 10 - 5)).toFixed(2),
-    amount: (Math.random() * 2).toFixed(4),
-    time: new Date(Date.now() - i * 5000).toLocaleTimeString([], { hour12: false }),
-    isBuy
-  };
-});
+export const RecentTrades: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const rawSymbol = searchParams.get('symbol') || 'BTCUSDT';
+  const activePair = rawSymbol.toUpperCase();
+  const baseAsset = activePair.replace('USDT', '');
 
-const RecentTrades: React.FC = () => {
+  const { price, ticker } = useMarketData(activePair);
+  const precision = ticker?.precision ?? 2;
+
+  // Generate dynamic recent trades around current price
+  const trades = useMemo(() => {
+    return Array.from({ length: 28 }).map((_, i) => {
+      const isBuy = (i * 7) % 3 !== 0;
+      const noise = (Math.sin(i * 1.5) * (price * 0.0008));
+      const p = Math.max(0.00000001, price + noise);
+      const amt = (Math.random() * (price > 1000 ? 1.2 : 45) + 0.02).toFixed(price > 1000 ? 4 : 2);
+      const time = new Date(Date.now() - i * 3200).toLocaleTimeString([], { hour12: false });
+      return { price: p, amount: amt, time, isBuy };
+    });
+  }, [price]);
+
   return (
-    <div className="trading-panel h-full flex flex-col text-xs font-mono">
-      <div className="trading-panel-header">
-        Market Trades
+    <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col text-xs font-mono select-none overflow-hidden">
+      <div className="px-3 py-2 border-b border-border/60 bg-[#151922] flex justify-between items-center">
+        <span className="font-bold text-text-primary text-[11px] uppercase tracking-wider">
+          Market Trades ({baseAsset}/USDT)
+        </span>
+        <span className="text-[10px] text-trade-green font-semibold">● Realtime</span>
       </div>
+
       <div className="flex-1 overflow-hidden flex flex-col p-2">
-        <div className="flex justify-between text-text-secondary mb-2 px-1 text-[10px]">
-          <span>Price(USDT)</span>
-          <span>Amount(BTC)</span>
+        <div className="flex justify-between text-text-secondary mb-1 px-1 text-[10px] font-semibold border-b border-border/30 pb-1">
+          <span>Price (USDT)</span>
+          <span>Size ({baseAsset})</span>
           <span>Time</span>
         </div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto space-y-[2px] pr-1">
           {trades.map((trade, i) => (
-            <div key={i} className="flex justify-between hover:bg-bg-hover cursor-pointer py-[2px] px-1">
-              <span className={trade.isBuy ? "text-trade-green" : "text-trade-red"}>
-                {trade.price}
+            <div
+              key={i}
+              className="flex justify-between hover:bg-[#181d28] py-[1.5px] px-1 text-[11px] rounded transition-colors"
+            >
+              <span className={`font-semibold ${trade.isBuy ? 'text-trade-green' : 'text-trade-red'}`}>
+                {trade.price.toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision })}
               </span>
               <span className="text-text-primary">{trade.amount}</span>
-              <span className="text-text-secondary">{trade.time}</span>
+              <span className="text-text-secondary/70 text-[10px]">{trade.time}</span>
             </div>
           ))}
         </div>

@@ -1,66 +1,126 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useMarketData } from '../../../hooks/useMarketData';
 
-// Mock data
-const asks = Array.from({ length: 15 }).map((_, i) => ({
-  price: 68433.00 + (i * 0.5),
-  amount: (Math.random() * 2).toFixed(4),
-  total: (Math.random() * 10).toFixed(4)
-})).reverse();
+export const OrderBook: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const rawSymbol = searchParams.get('symbol') || 'BTCUSDT';
+  const activePair = rawSymbol.toUpperCase();
+  const baseAsset = activePair.replace('USDT', '');
 
-const bids = Array.from({ length: 15 }).map((_, i) => ({
-  price: 68432.50 - (i * 0.5),
-  amount: (Math.random() * 2).toFixed(4),
-  total: (Math.random() * 10).toFixed(4)
-}));
+  const { price, formatPrice, ticker } = useMarketData(activePair);
+  const precision = ticker?.precision ?? 2;
 
-const OrderBook: React.FC = () => {
+  // Determine realistic step size and order depths based on current price
+  const step = useMemo(() => {
+    if (price > 10000) return 0.5;
+    if (price > 1000) return 0.1;
+    if (price > 50) return 0.02;
+    if (price > 1) return 0.001;
+    return 0.00001;
+  }, [price]);
+
+  // Generate dynamic asks (sell orders above current price)
+  const asks = useMemo(() => {
+    const list = [];
+    for (let i = 12; i >= 1; i--) {
+      const p = price + i * step;
+      const amt = (Math.random() * (price > 1000 ? 1.5 : 50) + 0.05).toFixed(price > 1000 ? 4 : 2);
+      list.push({
+        price: p,
+        amount: amt,
+        total: (parseFloat(amt) * (13 - i) * 0.4).toFixed(price > 1000 ? 4 : 2),
+      });
+    }
+    return list;
+  }, [price, step]);
+
+  // Generate dynamic bids (buy orders below current price)
+  const bids = useMemo(() => {
+    const list = [];
+    for (let i = 1; i <= 12; i++) {
+      const p = Math.max(0.00000001, price - i * step);
+      const amt = (Math.random() * (price > 1000 ? 1.5 : 50) + 0.05).toFixed(price > 1000 ? 4 : 2);
+      list.push({
+        price: p,
+        amount: amt,
+        total: (parseFloat(amt) * i * 0.4).toFixed(price > 1000 ? 4 : 2),
+      });
+    }
+    return list;
+  }, [price, step]);
+
   return (
-    <div className="trading-panel h-full flex flex-col text-xs font-mono">
-      <div className="trading-panel-header flex justify-between items-center">
-        <span>Order Book</span>
-        <div className="flex space-x-1">
-          <button className="p-1 rounded bg-bg-hover hover:bg-border transition-colors text-text-primary" title="Both">〓</button>
-          <button className="p-1 rounded hover:bg-border transition-colors text-trade-green" title="Bids">▼</button>
-          <button className="p-1 rounded hover:bg-border transition-colors text-trade-red" title="Asks">▲</button>
+    <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col text-xs font-mono select-none overflow-hidden">
+      <div className="px-3 py-2 border-b border-border/60 flex justify-between items-center bg-[#151922]">
+        <span className="font-bold text-text-primary text-[11px] uppercase tracking-wider">
+          Order Book ({baseAsset}/USDT)
+        </span>
+        <div className="flex space-x-1 text-[10px]">
+          <span className="px-1.5 py-0.5 rounded bg-bg-hover text-text-secondary cursor-pointer hover:text-white">
+            0.1
+          </span>
+          <span className="px-1.5 py-0.5 rounded bg-bg-hover text-text-secondary cursor-pointer hover:text-white">
+            0.01
+          </span>
         </div>
       </div>
-      
-      <div className="flex-1 overflow-hidden flex flex-col p-2">
+
+      <div className="flex-1 overflow-hidden flex flex-col p-2 justify-between">
         {/* Table Header */}
-        <div className="flex justify-between text-text-secondary mb-2 px-1 text-[10px]">
-          <span>Price(USDT)</span>
-          <span>Amount(BTC)</span>
-          <span>Total</span>
+        <div className="flex justify-between text-text-secondary mb-1 px-1 text-[10px] font-semibold border-b border-border/30 pb-1">
+          <span>Price (USDT)</span>
+          <span>Size ({baseAsset})</span>
+          <span>Sum</span>
         </div>
 
-        {/* Asks (Sell Orders - Red) */}
-        <div className="flex-1 overflow-hidden flex flex-col justify-end">
+        {/* Asks (Sell Orders - Crimson Red) */}
+        <div className="flex-1 overflow-hidden flex flex-col justify-end space-y-[1px]">
           {asks.map((ask, i) => (
-            <div key={`ask-${i}`} className="flex justify-between relative hover:bg-bg-hover cursor-pointer py-[2px] px-1 group">
-              <div className="absolute right-0 top-0 bottom-0 bg-trade-red opacity-10" style={{ width: `${Math.min(100, Number(ask.total) * 10)}%`}}></div>
-              <span className="text-trade-red z-10">{ask.price.toFixed(2)}</span>
+            <div
+              key={`ask-${i}`}
+              className="flex justify-between relative hover:bg-red-500/10 cursor-pointer py-[1.5px] px-1 text-[11px] group"
+            >
+              <div
+                className="absolute right-0 top-0 bottom-0 bg-trade-red/15 pointer-events-none"
+                style={{ width: `${Math.min(95, (i + 1) * 8)}%` }}
+              />
+              <span className="text-trade-red font-semibold z-10">
+                {ask.price.toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision })}
+              </span>
               <span className="text-text-primary z-10">{ask.amount}</span>
-              <span className="text-text-primary z-10">{ask.total}</span>
+              <span className="text-text-secondary/80 z-10">{ask.total}</span>
             </div>
           ))}
         </div>
 
-        {/* Current Price Divider */}
-        <div className="py-2 flex items-center justify-between border-y border-border my-1 px-1">
+        {/* Current Mid Price Divider */}
+        <div className="py-2.5 flex items-center justify-between border-y border-border/60 my-1 px-2 bg-[#181d28]/70 rounded">
           <div className="flex items-center space-x-2">
-            <span className="text-trade-green text-lg font-bold">68,432.50</span>
-            <span className="text-text-secondary text-sm">~ $68,432.50</span>
+            <span className="text-trade-green text-base font-bold tracking-tight">
+              {formatPrice(price, precision)}
+            </span>
+            <span className="text-text-secondary text-[11px]">↑</span>
           </div>
+          <span className="text-text-secondary text-[10px]">Real-Time Feed</span>
         </div>
 
-        {/* Bids (Buy Orders - Green) */}
-        <div className="flex-1 overflow-hidden flex flex-col">
+        {/* Bids (Buy Orders - Emerald Green) */}
+        <div className="flex-1 overflow-hidden flex flex-col space-y-[1px]">
           {bids.map((bid, i) => (
-            <div key={`bid-${i}`} className="flex justify-between relative hover:bg-bg-hover cursor-pointer py-[2px] px-1 group">
-              <div className="absolute right-0 top-0 bottom-0 bg-trade-green opacity-10" style={{ width: `${Math.min(100, Number(bid.total) * 10)}%`}}></div>
-              <span className="text-trade-green z-10">{bid.price.toFixed(2)}</span>
+            <div
+              key={`bid-${i}`}
+              className="flex justify-between relative hover:bg-emerald-500/10 cursor-pointer py-[1.5px] px-1 text-[11px] group"
+            >
+              <div
+                className="absolute right-0 top-0 bottom-0 bg-trade-green/15 pointer-events-none"
+                style={{ width: `${Math.min(95, (13 - i) * 8)}%` }}
+              />
+              <span className="text-trade-green font-semibold z-10">
+                {bid.price.toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision })}
+              </span>
               <span className="text-text-primary z-10">{bid.amount}</span>
-              <span className="text-text-primary z-10">{bid.total}</span>
+              <span className="text-text-secondary/80 z-10">{bid.total}</span>
             </div>
           ))}
         </div>

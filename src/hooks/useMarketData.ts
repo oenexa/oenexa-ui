@@ -1,55 +1,104 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
+import { marketService, type CoinMarketData } from '../services/marketService';
 
 export interface MarketData {
   price: number;
   change: string;
 }
 
-export const useMarketData = (asset: string) => {
-  const [data, setData] = useState<MarketData | null>(null);
-  const [isConnected, setIsConnected] = useState(false);
-  const ws = useRef<WebSocket | null>(null);
+export const useMarketData = (assetOrPair: string = 'BTC') => {
+  const [ticker, setTicker] = useState<CoinMarketData | undefined>(() =>
+    marketService.getCoin(assetOrPair)
+  );
+  const [isConnected, setIsConnected] = useState<boolean>(() => marketService.getIsConnected());
+  const [priceFlash, setPriceFlash] = useState<'up' | 'down' | null>(null);
+  const prevPriceRef = useRef<number | undefined>(ticker?.price);
 
   useEffect(() => {
-    const connect = () => {
-      ws.current = new WebSocket('ws://localhost:8084/ws');
+    // Initial sync
+    const current = marketService.getCoin(assetOrPair);
+    setTicker(current);
+    prevPriceRef.current = current?.price;
 
-      ws.current.onopen = () => {
-        console.log('Connected to Market Data WS');
-        setIsConnected(true);
-      };
+    const unsubscribe = marketService.subscribe(() => {
+      const updated = marketService.getCoin(assetOrPair);
+      setIsConnected(marketService.getIsConnected());
 
-      ws.current.onmessage = (event) => {
-        try {
-          const message = JSON.parse(event.data);
-          if (message.type === 'ticker' && message.asset === asset) {
-            setData(message.data);
-          }
-        } catch (e) {
-          console.error('Failed to parse WS message', e);
+      if (updated) {
+        if (prevPriceRef.current !== undefined && updated.price !== prevPriceRef.current) {
+          setPriceFlash(updated.price > prevPriceRef.current ? 'up' : 'down');
+          setTimeout(() => setPriceFlash(null), 600);
         }
-      };
-
-      ws.current.onclose = () => {
-        console.log('WS disconnected, reconnecting in 3s...');
-        setIsConnected(false);
-        setTimeout(connect, 3000);
-      };
-
-      ws.current.onerror = (err) => {
-        console.error('WS Error', err);
-        ws.current?.close();
-      };
-    };
-
-    connect();
+        prevPriceRef.current = updated.price;
+        setTicker(updated);
+      }
+    });
 
     return () => {
-      if (ws.current) {
-        ws.current.close();
-      }
+      unsubscribe();
     };
-  }, [asset]);
+  }, [assetOrPair]);
 
-  return { data, isConnected };
+  // Backward compatible shape for existing components
+  const data: MarketData | null = ticker
+    ? {
+        price: ticker.price,
+        change: `${ticker.change24h >= 0 ? '+' : ''}${ticker.change24h.toFixed(2)}%`,
+      }
+    : null;
+
+  const formatPrice = useCallback(
+    (p?: number, precision?: number) => {
+      const val = p ?? ticker?.price ?? 0;
+      const prec = precision ?? ticker?.precision ?? 2;
+      return '$' + val.toLocaleString(undefined, {
+        minimumFractionDigits: prec,
+        maximumFractionDigits: prec,
+      });
+    },
+    [ticker]
+  );
+
+  return {
+    data,
+    ticker,
+    isConnected,
+    price: ticker?.price ?? 0,
+    change: data?.change ?? '+0.00%',
+    high: ticker?.high24h ?? 0,
+    low: ticker?.low24h ?? 0,
+    volume: ticker?.volume24h ?? 0,
+    baseVolume: ticker?.baseVolume24h ?? 0,
+    direction: ticker?.direction,
+    priceFlash,
+    formatPrice,
+  };
 };
+
+export const useMarketList = () => {
+  const [coins, setCoins] = useState<CoinMarketData[]>(() => marketService.getCoins());
+  const [isConnected, setIsConnected] = useState<boolean>(() => marketService.getIsConnected());
+
+  useEffect(() => {
+    const unsubscribe = marketService.subscribe(() => {
+      setCoins(marketService.getCoins());
+      setIsConnected(marketService.getIsConnected());
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  const refresh = useCallback(() => {
+    marketService.fetchInitialData();
+  }, []);
+
+  return {
+    coins,
+    isConnected,
+    refresh,
+  };
+};
+
+export default useMarketData;
