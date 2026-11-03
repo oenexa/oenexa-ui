@@ -3,10 +3,14 @@ import { Outlet, Link, useSearchParams } from 'react-router-dom';
 import { OenexaLogo } from '../components/common/OenexaLogo';
 import { useAuth } from '../hooks/useAuth';
 import { DashboardAuthModal } from '../components/auth/DashboardAuthModal';
+import { LanguageSelector } from '../components/common/LanguageSelector';
+import { ThemeToggle } from '../components/common/ThemeToggle';
+import { useLanguage } from '../hooks/useLanguage';
 
 export const TradingLayout: React.FC = () => {
   const { isAuthenticated, userEmail, username, logout } = useAuth();
   const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');
+  const { t } = useLanguage();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
@@ -39,18 +43,22 @@ export const TradingLayout: React.FC = () => {
 
           <nav className="hidden md:flex space-x-4">
             <Link to="/trade" className="text-sm font-medium hover:text-brand-yellow transition-colors">
-              Trade
+              {t('nav.trade')}
             </Link>
             <Link to="/markets" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">
-              Markets
+              {t('nav.markets')}
             </Link>
             <Link to="/trade/auth" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">
-              Account
+              {t('nav.account')}
             </Link>
           </nav>
         </div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-3">
+          {/* Language Selector & Dark/Day Mode Toggle */}
+          <LanguageSelector compact={false} />
+          <ThemeToggle />
+
           {isAuthenticated ? (
             <div className="flex items-center space-x-3">
               <div className="flex items-center space-x-2 bg-bg-base px-3 py-1.5 rounded-lg border border-border">
@@ -65,7 +73,7 @@ export const TradingLayout: React.FC = () => {
                 onClick={logout}
                 className="text-xs font-medium text-text-secondary hover:text-red-400 border border-border px-3 py-1.5 rounded hover:border-red-400/50 transition-colors cursor-pointer"
               >
-                Log Out
+                {t('nav.logout')}
               </button>
             </div>
           ) : (
@@ -74,13 +82,13 @@ export const TradingLayout: React.FC = () => {
                 onClick={() => setAuthModalMode('login')}
                 className="text-sm font-medium text-text-primary hover:text-brand-yellow transition-colors cursor-pointer"
               >
-                Log In
+                {t('nav.login')}
               </button>
               <button
                 onClick={() => setAuthModalMode('register')}
                 className="text-sm font-medium bg-brand-yellow text-bg-panel px-4 py-1.5 rounded hover:bg-yellow-400 transition-colors font-semibold shadow-sm cursor-pointer"
               >
-                Register
+                {t('nav.register')}
               </button>
             </>
           )}

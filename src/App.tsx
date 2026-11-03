@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 import TradingLayout from './layouts/TradingLayout';
 import TradingDashboard from './pages/TradingDashboard';
 import DashboardAuthPage from './pages/DashboardAuthPage';
@@ -9,27 +11,31 @@ import Register from './pages/Register';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Landing Page Route */}
-        <Route path="/" element={<LandingPage />} />
+    <ThemeProvider>
+      <LanguageProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Landing Page Route */}
+            <Route path="/" element={<LandingPage />} />
 
-        {/* Markets Overview Route */}
-        <Route path="/markets" element={<MarketsPage />} />
-        
-        {/* Full-Page Auth Routes */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        
-        {/* Trading Dashboard App Routes */}
-        <Route path="/trade" element={<TradingLayout />}>
-          <Route index element={<TradingDashboard />} />
-          <Route path="auth" element={<DashboardAuthPage />} />
-          <Route path="login" element={<DashboardAuthPage defaultTab="login" />} />
-          <Route path="register" element={<DashboardAuthPage defaultTab="register" />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+            {/* Markets Overview Route */}
+            <Route path="/markets" element={<MarketsPage />} />
+            
+            {/* Full-Page Auth Routes */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            
+            {/* Trading Dashboard App Routes */}
+            <Route path="/trade" element={<TradingLayout />}>
+              <Route index element={<TradingDashboard />} />
+              <Route path="auth" element={<DashboardAuthPage />} />
+              <Route path="login" element={<DashboardAuthPage defaultTab="login" />} />
+              <Route path="register" element={<DashboardAuthPage defaultTab="register" />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
 

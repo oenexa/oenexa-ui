@@ -9,9 +9,13 @@ import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
 import { CinematicLogo } from '../components/cinematic/CinematicLogo';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { LanguageSelector } from '../components/common/LanguageSelector';
+import { ThemeToggle } from '../components/common/ThemeToggle';
+import { useLanguage } from '../hooks/useLanguage';
 
 const LandingPage: React.FC = () => {
   useDocumentTitle();
+  const { t } = useLanguage();
   const { isAuthenticated, userEmail, username, logout } = useAuth();
   const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');
 
@@ -72,15 +76,14 @@ const LandingPage: React.FC = () => {
                 Log In
               </Link>
               <Link to="/register" className="text-sm font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
-                Sign Up
+                {t('nav.register')}
               </Link>
             </>
           )}
 
-          <div className="flex items-center space-x-3 ml-2 text-text-secondary">
-            <span className="cursor-pointer hover:text-text-primary">📥</span>
-            <span className="cursor-pointer hover:text-text-primary">🌐</span>
-            <span className="cursor-pointer hover:text-text-primary">🌙</span>
+          <div className="flex items-center space-x-2 border-l border-border/60 pl-3">
+            <LanguageSelector compact={false} />
+            <ThemeToggle />
           </div>
         </div>
       </header>

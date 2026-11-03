@@ -7,6 +7,9 @@ import { OenexaLogo } from '../components/common/OenexaLogo';
 import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { LanguageSelector } from '../components/common/LanguageSelector';
+import { ThemeToggle } from '../components/common/ThemeToggle';
+import { useLanguage } from '../hooks/useLanguage';
 
 type CategoryFilter = 'All' | 'Popular' | 'Layer 1' | 'DeFi' | 'Meme' | 'AI';
 type SortField = 'rank' | 'price' | 'change24h' | 'volume24h';
@@ -14,6 +17,7 @@ type SortOrder = 'asc' | 'desc';
 
 export const MarketsPage: React.FC = () => {
   useDocumentTitle('Markets Overview');
+  const { t } = useLanguage();
   const { coins, isConnected, refresh } = useMarketList();
   const { isAuthenticated, username, userEmail, logout } = useAuth();
   const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');
@@ -141,13 +145,18 @@ export const MarketsPage: React.FC = () => {
           ) : (
             <div className="flex items-center space-x-2">
               <Link to="/login" className="text-xs font-semibold bg-bg-hover px-4 py-2 rounded-lg hover:bg-border transition-colors">
-                Log In
+                {t('nav.login')}
               </Link>
               <Link to="/register" className="text-xs font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
-                Sign Up
+                {t('nav.register')}
               </Link>
             </div>
           )}
+
+          <div className="flex items-center space-x-2 border-l border-border/60 pl-3">
+            <LanguageSelector compact={false} />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

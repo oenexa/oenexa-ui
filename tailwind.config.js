@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,7 +8,6 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Binance-inspired theme colors
         brand: {
           yellow: '#fcd535',
           dark: '#1e2026',
@@ -19,17 +19,17 @@ export default {
           redHover: '#c93346',
         },
         bg: {
-          base: '#0b0e11', // Main app background
-          panel: '#181a20', // Card/Module background
-          hover: '#2b3139',
+          base: 'var(--color-bg-base)',
+          panel: 'var(--color-bg-panel)',
+          hover: 'var(--color-bg-hover)',
         },
         text: {
-          primary: '#eaecef',
-          secondary: '#848e9c',
-          muted: '#5e6673',
+          primary: 'var(--color-text-primary)',
+          secondary: 'var(--color-text-secondary)',
+          muted: 'var(--color-text-muted)',
         },
         border: {
-          DEFAULT: '#2b3139',
+          DEFAULT: 'var(--color-border)',
         }
       },
       fontFamily: {

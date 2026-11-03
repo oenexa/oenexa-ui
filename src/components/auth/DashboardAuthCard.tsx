@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import api from '../../utils/api';
 import { useAuth } from '../../hooks/useAuth';
 import { OenexaLogo } from '../common/OenexaLogo';
+import { SocialAuthButtons } from './SocialAuthButtons';
+import { useLanguage } from '../../hooks/useLanguage';
 
 export interface DashboardAuthCardProps {
   defaultTab?: 'login' | 'register';
@@ -16,7 +18,9 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
   onSuccess,
   onSwitchTab,
 }) => {
+  const { t } = useLanguage();
   const [tab, setTab] = useState<'login' | 'register'>(defaultTab);
+  const [accountType, setAccountType] = useState<'individual' | 'entity'>('individual');
 
   // Login form state
   const [loginIdentifier, setLoginIdentifier] = useState('');
@@ -29,6 +33,11 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+
+  // Entity specific fields
+  const [entityName, setEntityName] = useState('');
+  const [entityRegNo, setEntityRegNo] = useState('');
+  const [entityCountry, setEntityCountry] = useState('United States');
 
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -98,6 +107,11 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
     e.preventDefault();
     setError('');
 
+    if (accountType === 'entity' && !entityName.trim()) {
+      setError('Please provide your entity legal name.');
+      return;
+    }
+
     if (regPassword.length < 8) {
       setError('Password must be at least 8 characters long.');
       return;
@@ -117,11 +131,15 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
 
     try {
       const derivedUsername = regUsername.trim() || regEmail.split('@')[0].trim();
+      const effectiveFullName = accountType === 'entity' 
+        ? `${entityName.trim()} [Corporate]`
+        : regFullName.trim() || undefined;
+
       const payload = {
         username: derivedUsername,
         email: regEmail.trim(),
         password: regPassword,
-        fullName: regFullName.trim() || undefined,
+        fullName: effectiveFullName,
       };
 
       const response = await api.post('/api/v1/auth/register', payload);
@@ -155,18 +173,18 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
       className={`w-full ${
         isInline
           ? 'bg-transparent p-1'
-          : 'bg-[#12161f]/95 border border-border/80 backdrop-blur-xl rounded-2xl p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
+          : 'bg-bg-panel/95 border border-border/80 backdrop-blur-xl rounded-2xl p-6 sm:p-8 shadow-2xl'
       }`}
     >
       {/* Brand Header for Modal/Page view */}
       {!isInline && (
-        <div className="flex flex-col items-center mb-6">
+        <div className="flex flex-col items-center mb-5">
           <OenexaLogo variant="full" size="md" glow={true} />
         </div>
       )}
 
       {/* Tab Switcher */}
-      <div className="flex items-center rounded-xl bg-[#0b0e14] p-1 border border-border/60 mb-5">
+      <div className="flex items-center rounded-xl bg-bg-base/80 p-1 border border-border/60 mb-5">
         <button
           type="button"
           onClick={() => switchTab('login')}
@@ -176,7 +194,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
               : 'text-text-secondary hover:text-text-primary'
           }`}
         >
-          Sign In
+          {t('auth.loginBtn')}
         </button>
         <button
           type="button"
@@ -187,7 +205,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
               : 'text-text-secondary hover:text-text-primary'
           }`}
         >
-          Create Account
+          {t('auth.registerBtn')}
         </button>
       </div>
 
@@ -199,33 +217,50 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
         </div>
       )}
 
+      {/* Social Auth Buttons (Google, Apple, Telegram) */}
+      <SocialAuthButtons onSuccess={onSuccess} />
+
+      {/* Divider */}
+      <div className="relative flex items-center justify-center my-4">
+        <div className="border-t border-border w-full"></div>
+        <span className="bg-bg-panel px-3 text-[11px] text-text-muted uppercase tracking-wider font-semibold">
+          {tab === 'login' ? 'or sign in with email' : 'or register with credentials'}
+        </span>
+        <div className="border-t border-border w-full"></div>
+      </div>
+
       {/* LOGIN FORM */}
       {tab === 'login' && (
         <form onSubmit={handleLogin} className="space-y-3.5">
           <div>
             <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-              Email or Username
+              {t('auth.emailOrUser')}
             </label>
             <input
               type="text"
               placeholder="e.g. user@oenexa.com"
               value={loginIdentifier}
               onChange={(e) => setLoginIdentifier(e.target.value)}
-              className="w-full bg-[#181d28] border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/70 border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
               required
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[11px] font-semibold text-text-secondary">
+                {t('auth.password')}
+              </label>
+              <span className="text-[11px] text-brand-yellow hover:underline cursor-pointer">
+                {t('auth.forgotPassword')}
+              </span>
+            </div>
             <input
               type="password"
-              placeholder="Enter password"
+              placeholder="••••••••"
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
-              className="w-full bg-[#181d28] border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/70 border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
               required
             />
           </div>
@@ -235,11 +270,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
             disabled={isLoading}
             className="w-full bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold py-2.5 rounded-lg text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 mt-2 flex items-center justify-center space-x-2"
           >
-            {isLoading ? (
-              <span>Signing In...</span>
-            ) : (
-              <span>Sign In to Terminal</span>
-            )}
+            {isLoading ? <span>{t('auth.loggingIn')}</span> : <span>{t('auth.loginBtn')}</span>}
           </button>
         </form>
       )}
@@ -247,62 +278,146 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
       {/* REGISTER FORM */}
       {tab === 'register' && (
         <form onSubmit={handleRegister} className="space-y-3">
+          {/* Individual vs Entity Switcher */}
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-bg-base/70 rounded-lg border border-border/60">
+            <button
+              type="button"
+              onClick={() => setAccountType('individual')}
+              className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                accountType === 'individual'
+                  ? 'bg-bg-panel text-brand-yellow shadow-sm border border-border/40'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              👤 {t('auth.individual')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAccountType('entity')}
+              className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                accountType === 'entity'
+                  ? 'bg-bg-panel text-brand-yellow shadow-sm border border-border/40'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              🏛️ {t('auth.entity')}
+            </button>
+          </div>
+
+          {/* Entity Specific Notice & Fields */}
+          {accountType === 'entity' && (
+            <div className="space-y-2.5 bg-brand-yellow/5 border border-brand-yellow/20 rounded-xl p-3">
+              <div className="text-[11px] text-brand-yellow font-semibold flex items-center space-x-1.5">
+                <span>🛡️</span>
+                <span>{t('auth.entityBenefit')}</span>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-semibold text-text-secondary mb-1">
+                  {t('auth.entityName')}
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Apex Sovereign Capital Ltd."
+                  value={entityName}
+                  onChange={(e) => setEntityName(e.target.value)}
+                  className="w-full bg-bg-base/80 border border-border rounded-lg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-semibold text-text-secondary mb-1">
+                    {t('auth.entityRegNo')}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 549300..."
+                    value={entityRegNo}
+                    onChange={(e) => setEntityRegNo(e.target.value)}
+                    className="w-full bg-bg-base/80 border border-border rounded-lg px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-text-secondary mb-1">
+                    {t('auth.entityCountry')}
+                  </label>
+                  <select
+                    value={entityCountry}
+                    onChange={(e) => setEntityCountry(e.target.value)}
+                    className="w-full bg-bg-base/80 border border-border rounded-lg px-2.5 py-1.5 text-xs text-text-primary focus:outline-none focus:border-brand-yellow"
+                  >
+                    <option value="United States">United States</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Singapore">Singapore</option>
+                    <option value="Switzerland">Switzerland</option>
+                    <option value="United Arab Emirates">United Arab Emirates</option>
+                    <option value="Germany">Germany</option>
+                    <option value="Hong Kong">Hong Kong</option>
+                    <option value="Other">Other Global Jurisdiction</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div>
             <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-              Username
+              {t('auth.username')}
             </label>
             <input
               type="text"
               placeholder="e.g. crypto_trader"
               value={regUsername}
               onChange={(e) => setRegUsername(e.target.value)}
-              className="w-full bg-[#181d28] border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/70 border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
               required
             />
           </div>
 
           <div>
             <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-              Full Name <span className="text-text-secondary/50 text-[10px]">(optional)</span>
+              {accountType === 'entity' ? t('auth.entityContact') : t('auth.fullName')}
             </label>
             <input
               type="text"
-              placeholder="e.g. Alex Vance"
+              placeholder={accountType === 'entity' ? "Authorized Managing Partner" : "e.g. Alex Vance"}
               value={regFullName}
               onChange={(e) => setRegFullName(e.target.value)}
-              className="w-full bg-[#181d28] border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/70 border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
             />
           </div>
 
           <div>
             <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-              Email Address
+              {t('auth.email')}
             </label>
             <input
               type="email"
               placeholder="user@example.com"
               value={regEmail}
               onChange={(e) => setRegEmail(e.target.value)}
-              className="w-full bg-[#181d28] border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/70 border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
               required
             />
           </div>
 
           <div>
             <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-              Password (min. 8 characters)
+              {t('auth.password')} (min. 8)
             </label>
             <input
               type="password"
               placeholder="Create strong password"
               value={regPassword}
               onChange={(e) => setRegPassword(e.target.value)}
-              className="w-full bg-[#181d28] border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/70 border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
               required
             />
             {regPassword && (
               <div className="mt-1.5 flex items-center space-x-2">
-                <div className="flex-1 h-1 bg-[#0b0e14] rounded-full overflow-hidden flex">
+                <div className="flex-1 h-1 bg-bg-base rounded-full overflow-hidden flex">
                   <div
                     className={`h-full ${strength.color} transition-all duration-300`}
                     style={{ width: `${(strength.score / 3) * 100}%` }}
@@ -315,14 +430,14 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
 
           <div>
             <label className="block text-[11px] font-semibold text-text-secondary mb-1">
-              Confirm Password
+              {t('auth.confirmPassword')}
             </label>
             <input
               type="password"
               placeholder="Re-type password"
               value={regConfirmPassword}
               onChange={(e) => setRegConfirmPassword(e.target.value)}
-              className="w-full bg-[#181d28] border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-base/70 border border-border rounded-lg px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
               required
             />
           </div>
@@ -336,7 +451,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
                 onChange={(e) => setAgreedToTerms(e.target.checked)}
               />
               <span className="text-[11px] text-text-secondary leading-tight">
-                I agree to the Terms of Service & Risk Policy.
+                {t('auth.termsAgreement')}
               </span>
             </label>
           </div>
@@ -346,11 +461,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
             disabled={isLoading || !agreedToTerms}
             className="w-full bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold py-2.5 rounded-lg text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 mt-2 flex items-center justify-center space-x-2"
           >
-            {isLoading ? (
-              <span>Creating Account...</span>
-            ) : (
-              <span>Complete Registration</span>
-            )}
+            {isLoading ? <span>{t('auth.creatingAccount')}</span> : <span>{t('auth.registerBtn')}</span>}
           </button>
         </form>
       )}
@@ -359,24 +470,24 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
       <div className="mt-4 pt-3 border-t border-border/40 text-center text-[11px] text-text-secondary">
         {tab === 'login' ? (
           <span>
-            Need an account?{' '}
+            {t('auth.dontHaveAccount')}{' '}
             <button
               type="button"
               onClick={() => switchTab('register')}
-              className="text-brand-yellow font-semibold hover:underline cursor-pointer"
+              className="text-brand-yellow font-semibold hover:underline cursor-pointer ml-1"
             >
-              Register here
+              {t('auth.registerNow')}
             </button>
           </span>
         ) : (
           <span>
-            Already registered?{' '}
+            {t('auth.alreadyHaveAccount')}{' '}
             <button
               type="button"
               onClick={() => switchTab('login')}
-              className="text-brand-yellow font-semibold hover:underline cursor-pointer"
+              className="text-brand-yellow font-semibold hover:underline cursor-pointer ml-1"
             >
-              Sign in now
+              {t('auth.loginBtn')}
             </button>
           </span>
         )}

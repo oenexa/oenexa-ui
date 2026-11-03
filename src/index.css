@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-bg-base: #0b0e11;
+  --color-bg-panel: #181a20;
+  --color-bg-hover: #2b3139;
+  --color-text-primary: #eaecef;
+  --color-text-secondary: #848e9c;
+  --color-text-muted: #5e6673;
+  --color-border: #2b3139;
+}
+
+html.light, body.light {
+  --color-bg-base: #f4f5f8;
+  --color-bg-panel: #ffffff;
+  --color-bg-hover: #eaecef;
+  --color-text-primary: #181a20;
+  --color-text-secondary: #5e6673;
+  --color-text-muted: #848e9c;
+  --color-border: #e6e8ea;
+}
+
 @layer base {
   body {
     /* Tailwind's @apply is a valid PostCSS at-rule. */
@@ -10,19 +30,20 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
-  /* Custom Scrollbar for dark theme */
+  /* Custom Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-bg-base;
+    background-color: var(--color-bg-base);
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-bg-hover rounded-full;
+    background-color: var(--color-bg-hover);
+    border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-border;
+    background-color: var(--color-border);
   }
 }
 
