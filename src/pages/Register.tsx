@@ -4,8 +4,10 @@ import api from '../utils/api';
 import { useAuth } from '../hooks/useAuth';
 import { OenexaLogo } from '../components/common/OenexaLogo';
 import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const Register: React.FC = () => {
+  useDocumentTitle('Create Account');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');

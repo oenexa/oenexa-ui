@@ -2,12 +2,14 @@ import React from 'react';
 import { DashboardAuthCard } from '../components/auth/DashboardAuthCard';
 import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
 import { useNavigate } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export interface DashboardAuthPageProps {
   defaultTab?: 'login' | 'register';
 }
 
 export const DashboardAuthPage: React.FC<DashboardAuthPageProps> = ({ defaultTab = 'login' }) => {
+  useDocumentTitle(defaultTab === 'register' ? 'Register' : 'Login');
   const navigate = useNavigate();
 
   return (

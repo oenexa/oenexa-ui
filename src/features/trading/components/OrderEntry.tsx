@@ -24,7 +24,7 @@ export const OrderEntry: React.FC = () => {
     if (price > 0 && !limitPrice) {
       setLimitPrice(price.toFixed(precision));
     }
-  }, [price, precision, activePair]);
+  }, [price, precision, activePair, limitPrice]);
 
   const handlePercentageClick = (pct: number) => {
     setPercentage(pct);

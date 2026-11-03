@@ -6,12 +6,14 @@ import { Sparkline } from '../components/common/Sparkline';
 import { OenexaLogo } from '../components/common/OenexaLogo';
 import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 type CategoryFilter = 'All' | 'Popular' | 'Layer 1' | 'DeFi' | 'Meme' | 'AI';
 type SortField = 'rank' | 'price' | 'change24h' | 'volume24h';
 type SortOrder = 'asc' | 'desc';
 
 export const MarketsPage: React.FC = () => {
+  useDocumentTitle('Markets Overview');
   const { coins, isConnected, refresh } = useMarketList();
   const { isAuthenticated, username, userEmail, logout } = useAuth();
   const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');

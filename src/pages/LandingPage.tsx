@@ -8,8 +8,10 @@ import { OenexaLogo } from '../components/common/OenexaLogo';
 import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
 import { CinematicLogo } from '../components/cinematic/CinematicLogo';
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const LandingPage: React.FC = () => {
+  useDocumentTitle();
   const { isAuthenticated, userEmail, username, logout } = useAuth();
   const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');
 

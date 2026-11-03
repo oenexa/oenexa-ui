@@ -4,8 +4,10 @@ import api from '../utils/api';
 import { useAuth } from '../hooks/useAuth';
 import { OenexaLogo } from '../components/common/OenexaLogo';
 import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const Login: React.FC = () => {
+  useDocumentTitle('Sign In');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');

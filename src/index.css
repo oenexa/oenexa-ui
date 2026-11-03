@@ -4,6 +4,8 @@
 
 @layer base {
   body {
+    /* Tailwind's @apply is a valid PostCSS at-rule. */
+    /* stylelint-disable-next-line at-rule-no-unknown */
     @apply bg-bg-base text-text-primary antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }

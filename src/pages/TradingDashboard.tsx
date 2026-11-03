@@ -5,8 +5,10 @@ import ChartPlaceholder from '../features/trading/components/ChartPlaceholder';
 import RecentTrades from '../features/trading/components/RecentTrades';
 import OrderEntry from '../features/trading/components/OrderEntry';
 import { useRealUsers } from '../hooks/useRealUsers';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export const TradingDashboard: React.FC = () => {
+  useDocumentTitle('BTC/USDT Spot Trading');
   const [rightTab, setRightTab] = useState<'trades' | 'community'>('trades');
   const { users, userCount, metrics } = useRealUsers();
 

@@ -172,7 +172,7 @@ class MarketDataService {
           this.saveToLocalStorage();
           return;
         }
-      } catch (err) {
+      } catch {
         // try next endpoint
       }
     }
