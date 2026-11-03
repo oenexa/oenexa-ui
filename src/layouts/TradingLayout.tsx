@@ -6,11 +6,14 @@ import { DashboardAuthModal } from '../components/auth/DashboardAuthModal';
 import { LanguageSelector } from '../components/common/LanguageSelector';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { useLanguage } from '../hooks/useLanguage';
+import { useWallet } from '../hooks/useWallet';
 
 export const TradingLayout: React.FC = () => {
   const { isAuthenticated, userEmail, username, logout } = useAuth();
   const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');
   const { t } = useLanguage();
+  const { available } = useWallet();
+  const usdtBalance = available('USDT');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
@@ -61,6 +64,13 @@ export const TradingLayout: React.FC = () => {
 
           {isAuthenticated ? (
             <div className="flex items-center space-x-3">
+              <div className="hidden sm:flex items-center space-x-1.5 bg-bg-base/80 border border-border px-2.5 py-1.5 rounded-lg text-xs">
+                <span className="text-text-secondary font-medium">USDT:</span>
+                <span className="font-mono font-bold text-text-primary">
+                  ${usdtBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              </div>
+
               <div className="flex items-center space-x-2 bg-bg-base px-3 py-1.5 rounded-lg border border-border">
                 <div className="w-6 h-6 rounded-full bg-brand-yellow/20 text-brand-yellow flex items-center justify-center text-xs font-bold">
                   {displayName.charAt(0).toUpperCase()}
