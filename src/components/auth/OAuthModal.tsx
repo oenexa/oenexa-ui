@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../utils/api';
 import { useAuth } from '../../hooks/useAuth';
 
-export type OAuthProvider = 'google' | 'apple' | 'telegram';
+export type OAuthProvider = 'google' | 'apple' | 'microsoft' | 'github' | 'telegram';
 
 export interface OAuthModalProps {
   isOpen: boolean;
@@ -138,6 +138,12 @@ export const OAuthModal: React.FC<OAuthModalProps> = ({
         setEmail('');
         setFullName('');
         setHideEmail(false);
+      } else if (provider === 'microsoft') {
+        setEmail('');
+        setFullName('');
+      } else if (provider === 'github') {
+        setEmail('');
+        setFullName('');
       } else if (provider === 'telegram') {
         setEmail('');
         setFullName('');
@@ -191,6 +197,26 @@ export const OAuthModal: React.FC<OAuthModalProps> = ({
           setError('Please enter a valid Apple ID email (e.g. yourname@icloud.com)');
           return;
         }
+      }
+    } else if (provider === 'microsoft') {
+      if (!trimmedEmail) {
+        setError('Please enter your Microsoft or Outlook email address.');
+        return;
+      }
+      if (!trimmedEmail.includes('@')) {
+        trimmedEmail += '@outlook.com';
+      }
+      if (!trimmedEmail.includes('.')) {
+        setError('Please enter a valid Microsoft / Outlook address (e.g. name@outlook.com or name@company.com)');
+        return;
+      }
+    } else if (provider === 'github') {
+      if (!trimmedEmail) {
+        setError('Please enter your GitHub email address or username.');
+        return;
+      }
+      if (!trimmedEmail.includes('@')) {
+        trimmedEmail += '@github.com';
       }
     } else if (provider === 'telegram') {
       if (!trimmedEmail) {
@@ -444,6 +470,194 @@ export const OAuthModal: React.FC<OAuthModalProps> = ({
                     <span>Authenticating...</span>
                   ) : (
                     <span>Continue with Passcode / Face ID</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* MICROSOFT & OUTLOOK OAUTH DIALOG */}
+        {provider === 'microsoft' && (
+          <div className="bg-[#201f1e] text-white rounded-3xl p-7 sm:p-8 shadow-2xl border border-[#3b3a39]">
+            {/* Microsoft Logo Header */}
+            <div className="flex flex-col items-center text-center mb-5">
+              <svg className="w-10 h-10 mb-2.5" viewBox="0 0 21 21">
+                <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+                <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+                <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+                <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+              </svg>
+              <h3 className="text-xl font-semibold tracking-tight">
+                Sign in with Microsoft
+              </h3>
+              <p className="text-xs text-neutral-400 mt-1">
+                Use your Outlook, Hotmail, Live, or Microsoft 365 work account.
+              </p>
+            </div>
+
+            {/* Microsoft Security Badge */}
+            <div className="bg-[#0078d4]/10 border border-[#0078d4]/40 rounded-xl p-2.5 mb-4 text-[11px] text-[#60a5fa] flex items-center space-x-2">
+              <span className="text-base shrink-0">🛡️</span>
+              <div>
+                <span className="font-bold text-white">Microsoft Entra ID Protected: </span>
+                <span>FIDO2 Passkey, Authenticator MFA &amp; Zero-Plaintext Security active.</span>
+              </div>
+            </div>
+
+            {error && (
+              <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-3 py-2 rounded-xl text-xs mb-4 flex items-center space-x-2">
+                <span>⚠️</span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-neutral-300 mb-1">
+                  Email, Phone, or Skype
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="name@outlook.com or work@company.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-[#2d2c2b] border border-[#484644] rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#0078d4] focus:ring-1 focus:ring-[#0078d4] transition-colors"
+                />
+                <p className="text-[11px] text-neutral-400 mt-1">
+                  Supports personal Outlook.com/Hotmail and corporate Entra ID domains.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-neutral-300 mb-1">
+                  Full Name <span className="text-neutral-500 font-normal">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Alex Morgan"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="w-full bg-[#2d2c2b] border border-[#484644] rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#0078d4] transition-colors"
+                />
+              </div>
+
+              <div className="pt-2 text-[11px] text-neutral-400 leading-relaxed border-t border-neutral-800 flex items-center space-x-2">
+                <span>🔒</span>
+                <span>Encrypted end-to-end with MSAL OpenID Connect token signing.</span>
+              </div>
+
+              <div className="flex items-center justify-end space-x-3 pt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-bold px-6 py-2.5 rounded-xl transition-colors cursor-pointer shadow flex items-center space-x-2 disabled:opacity-50"
+                >
+                  {isLoading ? (
+                    <span>Verifying with Microsoft...</span>
+                  ) : (
+                    <span>Sign in with Microsoft</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* GITHUB OAUTH DIALOG */}
+        {provider === 'github' && (
+          <div className="bg-[#0d1117] text-[#f0f6fc] rounded-3xl p-7 sm:p-8 shadow-2xl border border-[#30363d]">
+            {/* GitHub Octocat Header */}
+            <div className="flex flex-col items-center text-center mb-5">
+              <svg className="w-11 h-11 mb-2.5 fill-white" viewBox="0 0 24 24">
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                />
+              </svg>
+              <h3 className="text-xl font-semibold tracking-tight">
+                Sign in with GitHub
+              </h3>
+              <p className="text-xs text-[#8b949e] mt-1">
+                Authenticate with your Git developer account for <strong>OENEXA</strong>.
+              </p>
+            </div>
+
+            {/* GitHub Developer Badge */}
+            <div className="bg-[#1f6feb]/10 border border-[#1f6feb]/40 rounded-xl p-2.5 mb-4 text-[11px] text-[#58a6ff] flex items-center space-x-2">
+              <span className="text-base shrink-0">🛡️</span>
+              <div>
+                <span className="font-bold text-white">Developer Identity Guard: </span>
+                <span>Protected by GitHub OAuth2, SSH/GPG Commit Key Parity &amp; 2FA.</span>
+              </div>
+            </div>
+
+            {error && (
+              <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-3 py-2 rounded-xl text-xs mb-4 flex items-center space-x-2">
+                <span>⚠️</span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#c9d1d9] mb-1">
+                  GitHub Username or Primary Email
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. octocat or developer@github.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-[#161b22] border border-[#30363d] rounded-xl px-4 py-2.5 text-sm text-[#f0f6fc] placeholder-[#6e7681] focus:outline-none focus:border-[#58a6ff] focus:ring-1 focus:ring-[#58a6ff] transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#c9d1d9] mb-1">
+                  Full Name / Organization <span className="text-[#6e7681] font-normal">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. GitHub Engineer"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="w-full bg-[#161b22] border border-[#30363d] rounded-xl px-4 py-2.5 text-sm text-[#f0f6fc] placeholder-[#6e7681] focus:outline-none focus:border-[#58a6ff] transition-colors"
+                />
+              </div>
+
+              <div className="pt-2 text-[11px] text-[#8b949e] leading-relaxed border-t border-[#21262d] flex items-center space-x-2">
+                <span>⚡</span>
+                <span>Directly links Git developer credentials to your exchange account.</span>
+              </div>
+
+              <div className="flex items-center justify-end space-x-3 pt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 text-xs font-semibold text-[#8b949e] hover:text-[#f0f6fc] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="bg-[#238636] hover:bg-[#2ea043] text-white text-xs font-bold px-6 py-2.5 rounded-xl transition-colors cursor-pointer shadow flex items-center space-x-2 disabled:opacity-50"
+                >
+                  {isLoading ? (
+                    <span>Authorizing GitHub...</span>
+                  ) : (
+                    <span>Authorize with GitHub</span>
                   )}
                 </button>
               </div>

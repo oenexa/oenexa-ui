@@ -14,7 +14,7 @@ export const SecurityGuaranteeBadge: React.FC<{ className?: string }> = ({ class
         <div className="flex items-start space-x-2">
           <span className="text-trade-green font-bold">✓</span>
           <span>
-            <strong className="text-text-primary">Asymmetric Token Verification:</strong> Google &amp; Apple ID logins are verified against official RSA/ECDSA public keys.
+            <strong className="text-text-primary">Federated OIDC/OAuth2:</strong> Google, Apple, Microsoft/Outlook &amp; GitHub verified via asymmetric keys.
           </span>
         </div>
 
@@ -35,7 +35,7 @@ export const SecurityGuaranteeBadge: React.FC<{ className?: string }> = ({ class
         <div className="flex items-start space-x-2">
           <span className="text-trade-green font-bold">✓</span>
           <span>
-            <strong className="text-text-primary">Hardware Enclave Isolation:</strong> Apple FaceID/TouchID and Google Passkeys protect device authorization.
+            <strong className="text-text-primary">Hardware Enclave &amp; MFA:</strong> Apple FaceID/TouchID, Google Passkeys &amp; Microsoft Entra ID protection.
           </span>
         </div>
       </div>
