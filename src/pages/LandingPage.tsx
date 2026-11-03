@@ -4,8 +4,12 @@ import HeroSection from '../components/landing/HeroSection';
 import MarketWidget from '../components/landing/MarketWidget';
 import NewsWidget from '../components/landing/NewsWidget';
 import TrustBanner from '../components/landing/TrustBanner';
+import { useAuth } from '../hooks/useAuth';
 
 const LandingPage: React.FC = () => {
+  const { isAuthenticated, userEmail, username, logout } = useAuth();
+  const displayName = username || (userEmail ? userEmail.split('@')[0] : 'Trader');
+
   return (
     <div className="min-h-screen bg-bg-base text-text-primary flex flex-col font-sans overflow-x-hidden">
       
@@ -34,12 +38,41 @@ const LandingPage: React.FC = () => {
           <button className="text-xl text-text-primary hover:text-brand-yellow transition-colors">
             <span role="img" aria-label="search">🔍</span>
           </button>
-          <Link to="/login" className="text-sm font-semibold bg-bg-hover px-4 py-2 rounded-lg hover:bg-border transition-colors">
-            Log In
-          </Link>
-          <Link to="/register" className="text-sm font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors">
-            Sign Up
-          </Link>
+
+          {isAuthenticated ? (
+            <div className="flex items-center space-x-3">
+              <Link
+                to="/trade"
+                className="text-sm font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors"
+              >
+                Go to Terminal
+              </Link>
+              <div className="flex items-center space-x-2 bg-bg-hover px-3 py-1.5 rounded-lg border border-border">
+                <div className="w-5 h-5 rounded-full bg-brand-yellow/20 text-brand-yellow flex items-center justify-center text-xs font-bold">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+                <span className="text-xs font-medium text-text-primary max-w-[120px] truncate">
+                  {displayName}
+                </span>
+              </div>
+              <button
+                onClick={logout}
+                className="text-xs font-medium text-text-secondary hover:text-red-400 border border-border px-3 py-1.5 rounded hover:border-red-400/50 transition-colors cursor-pointer"
+              >
+                Log Out
+              </button>
+            </div>
+          ) : (
+            <>
+              <Link to="/login" className="text-sm font-semibold bg-bg-hover px-4 py-2 rounded-lg hover:bg-border transition-colors">
+                Log In
+              </Link>
+              <Link to="/register" className="text-sm font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors">
+                Sign Up
+              </Link>
+            </>
+          )}
+
           <div className="flex items-center space-x-3 ml-2 text-text-secondary">
             <span className="cursor-pointer hover:text-text-primary">📥</span>
             <span className="cursor-pointer hover:text-text-primary">🌐</span>

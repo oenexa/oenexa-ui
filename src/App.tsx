@@ -3,6 +3,7 @@ import TradingLayout from './layouts/TradingLayout';
 import TradingDashboard from './pages/TradingDashboard';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
+import Register from './pages/Register';
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         
         {/* Auth Routes */}
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         
         {/* Trading App Routes with the main Layout */}
         <Route path="/trade" element={<TradingLayout />}>
