@@ -1,70 +1,100 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { OenexaLogo } from '../common/OenexaLogo';
+import { RealUsersTrust } from '../common/RealUsersTrust';
+import { useRealUsers } from '../../hooks/useRealUsers';
 
 const HeroSection: React.FC = () => {
+  const { userCount, metrics } = useRealUsers();
+
   return (
-    <div className="flex flex-col space-y-8 max-w-xl">
+    <div className="flex flex-col space-y-7 max-w-xl">
       {/* Brand Badge */}
       <div className="inline-flex items-center space-x-2.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-brand-yellow/15 via-[#e5c172]/10 to-transparent border border-brand-yellow/30 text-brand-yellow text-xs font-semibold tracking-wider uppercase w-max backdrop-blur-sm">
         <OenexaLogo variant="icon" size={22} glow={false} />
         <span className="text-text-secondary/60 font-medium">|</span>
         <span className="bg-gradient-to-r from-[#ffe599] to-[#d4af37] bg-clip-text text-transparent font-bold">
-          INSTITUTIONAL DIGITAL ASSET TERMINAL
+          SOVEREIGN DIGITAL ASSET TERMINAL
         </span>
       </div>
 
+      {/* Real Users Trust Headline */}
       <div className="space-y-2">
-        <h1 className="text-[3.5rem] sm:text-[4rem] leading-tight font-extrabold text-brand-yellow font-sans tracking-tight">
-          327,141,065
+        <div className="flex items-baseline space-x-3">
+          <span className="text-[3.2rem] sm:text-[3.8rem] leading-none font-extrabold text-brand-yellow font-sans tracking-tight">
+            100%
+          </span>
+          <span className="text-lg font-bold text-emerald-400 uppercase tracking-widest px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30">
+            Real Proof of Reserves
+          </span>
+        </div>
+
+        <h1 className="text-[2.6rem] sm:text-[3.2rem] leading-tight font-extrabold text-text-primary uppercase tracking-tight">
+          Own Users<br />Trust OENEXA
         </h1>
-        <h1 className="text-[3.5rem] sm:text-[4rem] leading-tight font-extrabold text-text-primary uppercase tracking-tight">
-          Users<br/>Trust Us
-        </h1>
-        <p className="text-lg sm:text-xl text-text-secondary mt-4 max-w-lg">
-          Sub-millisecond order matching, deep liquidity pools, and next-generation sovereign custody.
+
+        <p className="text-base sm:text-lg text-text-secondary mt-3 max-w-lg leading-relaxed">
+          Sub-millisecond institutional order matching, 1:1 cryptographic reserve backing, and sovereign non-custodial architecture.
         </p>
       </div>
 
-      <div className="flex space-x-12 mt-6">
+      {/* Real Users Community Trust Stack */}
+      <div className="p-3.5 rounded-xl bg-bg-panel/80 border border-border/70 backdrop-blur-md shadow-lg">
+        <RealUsersTrust variant="compact" />
+      </div>
+
+      {/* Verified System Metrics */}
+      <div className="grid grid-cols-3 gap-4 pt-1">
         <div className="flex flex-col">
           <div className="flex items-center text-brand-yellow">
-            <span className="text-2xl mr-2">🌾</span>
-            <span className="font-bold text-xl">No.1</span>
-            <span className="text-2xl ml-2">🌾</span>
+            <span className="font-bold text-lg">{metrics.reserveBackingRatio.split(' ')[0]}</span>
           </div>
-          <span className="text-text-secondary text-sm mt-1">Customer Assets</span>
+          <span className="text-text-secondary text-xs mt-0.5">Asset Reserve Ratio</span>
         </div>
+
         <div className="flex flex-col">
-          <div className="flex items-center text-brand-yellow">
-            <span className="text-2xl mr-2">🌾</span>
-            <span className="font-bold text-xl">No.1</span>
-            <span className="text-2xl ml-2">🌾</span>
+          <div className="flex items-center text-trade-green">
+            <span className="font-bold text-lg">{metrics.securityBreaches} Breaches</span>
           </div>
-          <span className="text-text-secondary text-sm mt-1">Trading Volume</span>
+          <span className="text-text-secondary text-xs mt-0.5">Security Record</span>
+        </div>
+
+        <div className="flex flex-col">
+          <div className="flex items-center text-text-primary">
+            <span className="font-bold text-lg">{metrics.matchingLatency}</span>
+          </div>
+          <span className="text-text-secondary text-xs mt-0.5">Order Matching</span>
         </div>
       </div>
 
-      <div className="flex items-center space-x-4 mt-6 bg-bg-panel/80 backdrop-blur-md border border-border p-2 rounded-xl shadow-lg">
-        <div className="flex-1 flex items-center px-4 bg-[#1e2026] rounded-lg text-sm text-text-secondary h-12">
-          <span className="mr-3 text-lg">🛡️</span>
-          Industry-Leading 1:1 Asset Reserve Security
+      {/* CTA Box */}
+      <div className="flex items-center space-x-4 pt-2 bg-bg-panel/80 backdrop-blur-md border border-border p-2 rounded-xl shadow-lg">
+        <div className="flex-1 flex items-center px-4 bg-[#1e2026] rounded-lg text-xs text-text-secondary h-12">
+          <span className="mr-2.5 text-base">🛡️</span>
+          Verified OENEXA Member Directory ({userCount} Traders)
         </div>
-        <Link to="/register" className="h-12 flex items-center px-8 bg-brand-yellow text-bg-panel font-bold rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
-          Sign Up
+        <Link
+          to="/register"
+          className="h-12 flex items-center px-8 bg-brand-yellow text-bg-panel font-bold rounded-lg hover:bg-yellow-400 transition-colors shadow-md text-sm"
+        >
+          Join Community
         </Link>
       </div>
 
-      <div className="flex items-center space-x-4 mt-4">
-        <button className="w-12 h-12 bg-bg-panel/80 backdrop-blur border border-border rounded-xl flex items-center justify-center hover:bg-bg-hover hover:border-brand-yellow/40 transition-colors">
-          <span className="text-xl font-bold text-blue-400">G</span>
-        </button>
-        <button className="w-12 h-12 bg-bg-panel/80 backdrop-blur border border-border rounded-xl flex items-center justify-center hover:bg-bg-hover hover:border-brand-yellow/40 transition-colors">
-          <span className="text-xl font-bold text-white"></span>
-        </button>
-        <button className="w-12 h-12 bg-bg-panel/80 backdrop-blur border border-border rounded-xl flex items-center justify-center hover:bg-bg-hover hover:border-brand-yellow/40 transition-colors">
-          <span className="text-xl font-bold text-text-primary">QR</span>
-        </button>
+      {/* Social / Auth Quick Access */}
+      <div className="flex items-center space-x-3 pt-1">
+        <Link
+          to="/trade"
+          className="px-4 py-2 rounded-lg bg-[#181d28] border border-border/70 text-xs font-semibold text-text-primary hover:text-brand-yellow hover:border-brand-yellow/40 transition-colors"
+        >
+          Open Trading Terminal →
+        </Link>
+        <Link
+          to="/markets"
+          className="px-4 py-2 rounded-lg bg-[#181d28] border border-border/70 text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border transition-colors"
+        >
+          Explore Live Markets
+        </Link>
       </div>
     </div>
   );

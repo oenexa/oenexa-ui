@@ -1,36 +1,42 @@
 import React from 'react';
+import { RealUsersTrust } from '../common/RealUsersTrust';
 
-const TrustBanner: React.FC = () => {
+export const TrustBanner: React.FC = () => {
   return (
-    <div className="w-full mt-24">
-      {/* Logos Row */}
-      <div className="flex items-center justify-between opacity-50 mb-24 max-w-5xl mx-auto px-4 border-t border-border/30 pt-8">
-        <div className="flex items-center space-x-4">
-          <div className="w-8 h-8 border border-white/20 rounded-sm"></div>
-          <span className="text-sm text-text-secondary w-48">Recognized as Forbes' Most Trusted Crypto Exchanges 2025</span>
-        </div>
-        <div className="flex items-center space-x-4">
-          <div className="w-8 h-8 border border-white/20 rounded-sm"></div>
-          <span className="text-sm text-text-secondary w-48">Named CNBC's World's Top Fintech Companies 2025 in Digital Assets</span>
-        </div>
-        <div className="flex items-center space-x-4">
-          <div className="font-bold text-xl tracking-tighter">FORTUNE<br/><span className="text-sm">CRYPTO 100</span></div>
-          <span className="text-sm text-text-secondary w-48">Named a CeFi Leader in Fortune Crypto 100's most influential companies in blockchain</span>
-        </div>
+    <div className="w-full mt-16 max-w-7xl mx-auto px-4 pb-12">
+      {/* Real Users Trust & Verified Members Showcase */}
+      <div className="mb-12">
+        <RealUsersTrust variant="widget" />
       </div>
 
-      {/* FUNDS ARE SAFU Section */}
-      <div className="mt-24">
-        <div className="max-w-7xl mx-auto flex items-end justify-between px-4">
-          <h2 className="text-[5rem] leading-none font-bold text-text-primary tracking-tight">
-            FUNDS ARE<br/>SAFU
-          </h2>
-          
-          <div className="flex flex-col items-end pb-4">
-            <p className="text-text-secondary text-sm mb-2 max-w-sm text-right">
-              As of February 2026, the SAFU fund wallet comprises a reserve of
+      {/* Sovereign Proof of Reserves Section */}
+      <div className="rounded-3xl bg-gradient-to-r from-[#121622] via-[#0d1017] to-[#121622] border border-border/70 p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-brand-yellow/5 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative z-10">
+          <div className="flex flex-col space-y-3 max-w-2xl">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider w-max">
+              <span>●</span>
+              <span>100% Own Users Trust &amp; Cryptographic Solvency</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-text-primary tracking-tight font-['Montserrat',sans-serif]">
+              Sovereign Asset Protection &amp; Merkle Proof of Reserves
+            </h2>
+
+            <p className="text-sm text-text-secondary leading-relaxed">
+              Every satoshi and digital asset deposited on OENEXA is held 1:1 in multi-signature cold storage vaults. We never rehypothecate customer assets or operate on fractional reserves. Verify our on-chain solvency independently at any time.
             </p>
-            <span className="text-3xl font-bold text-brand-yellow">15,000 BTC</span>
+          </div>
+
+          <div className="flex flex-col items-start lg:items-end p-6 rounded-2xl bg-[#090b10] border border-border/80 shrink-0 w-full lg:w-auto">
+            <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">
+              Cold Vault Reserve Ratio
+            </span>
+            <span className="text-4xl font-black text-brand-yellow mt-1">100.0%</span>
+            <span className="text-[11px] text-emerald-400 font-semibold mt-1 flex items-center gap-1">
+              <span>✓</span> Cryptographically Verified On-Chain
+            </span>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { userService } from '../services/userService';
 
 export interface AuthUser {
   email: string | null;
@@ -44,6 +45,9 @@ export const useAuth = () => {
       const resolvedUser = user || (email ? email.split('@')[0] : 'User');
       localStorage.setItem('oenexa_username', resolvedUser);
       setUsername(resolvedUser);
+
+      // Record in verified real users list
+      userService.registerUser({ username: resolvedUser, email: email || undefined });
 
       if (refreshToken) {
         localStorage.setItem('oenexa_refresh_token', refreshToken);
