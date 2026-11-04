@@ -28,7 +28,7 @@ export const TradingDashboard: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col p-1 bg-[#0b0e11] overflow-hidden">
+    <div className="flex-1 flex flex-col p-1 bg-bg-base overflow-hidden">
       {/* Real-Time Price Ticker Bar */}
       <PriceTicker />
 
@@ -55,9 +55,9 @@ export const TradingDashboard: React.FC = () => {
         </div>
 
         {/* Right Column: Recent Trades OR Real Users Trust Directory */}
-        <div className="hidden lg:flex flex-col bg-[#12161f] border border-border/80 rounded-lg overflow-hidden">
+        <div className="hidden lg:flex flex-col bg-bg-panel border border-border/80 rounded-lg overflow-hidden">
           {/* Header Tabs */}
-          <div className="px-3 py-2 border-b border-border/60 bg-[#151922] flex items-center justify-between shrink-0 select-none">
+          <div className="px-3 py-2 border-b border-border/60 bg-bg-base/70 flex items-center justify-between shrink-0 select-none">
             <div className="flex space-x-3">
               <button
                 onClick={() => setRightTab('trades')}
@@ -100,7 +100,7 @@ export const TradingDashboard: React.FC = () => {
                 {users.map((u) => (
                   <div
                     key={u.id}
-                    className="p-2.5 rounded-xl bg-[#181d28] border border-border/60 hover:border-brand-yellow/40 transition-all flex items-center justify-between group"
+                    className="p-2.5 rounded-xl bg-bg-base border border-border/60 hover:border-brand-yellow/40 hover:bg-bg-hover transition-all flex items-center justify-between group"
                   >
                     <div className="flex items-center space-x-2.5 min-w-0">
                       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
@@ -138,7 +138,7 @@ export const TradingDashboard: React.FC = () => {
       </div>
 
       {/* Bottom Proof-of-Reserves & User Trust StatusBar */}
-      <div className="h-7 px-3 bg-[#0d1017] border-t border-border/60 flex items-center justify-between text-[11px] text-text-secondary select-none shrink-0">
+      <div className="h-7 px-3 bg-bg-panel border-t border-border/60 flex items-center justify-between text-[11px] text-text-secondary select-none shrink-0">
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-1.5 text-emerald-400 font-semibold">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />

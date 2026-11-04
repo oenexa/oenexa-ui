@@ -9,6 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { LanguageSelector } from '../components/common/LanguageSelector';
 import { ThemeToggle } from '../components/common/ThemeToggle';
+import { QuickSearchModal } from '../components/common/QuickSearchModal';
 import { useLanguage } from '../hooks/useLanguage';
 
 type CategoryFilter = 'All' | 'Popular' | 'Layer 1' | 'DeFi' | 'Meme' | 'AI';
@@ -27,6 +28,19 @@ export const MarketsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState<SortField>('volume24h');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Global Ctrl+K / Cmd+K listener
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Compute market aggregate stats
   const totalVolume = useMemo(() => {
@@ -154,6 +168,19 @@ export const MarketsPage: React.FC = () => {
           )}
 
           <div className="flex items-center space-x-2 border-l border-border/60 pl-3">
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-bg-panel/80 hover:bg-bg-hover border border-border text-xs text-text-secondary hover:text-text-primary transition-all cursor-pointer shadow-sm group"
+              title="Search coins and pairs (Ctrl+K)"
+            >
+              <svg className="w-3.5 h-3.5 text-text-secondary group-hover:text-brand-yellow transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span className="hidden sm:inline text-[11px] font-medium text-text-secondary">Search</span>
+              <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[9px] font-mono rounded bg-bg-base border border-border text-text-secondary/70">
+                ⌘K
+              </kbd>
+            </button>
             <LanguageSelector compact={false} />
             <ThemeToggle />
           </div>
@@ -259,12 +286,12 @@ export const MarketsPage: React.FC = () => {
               placeholder="Search coin by name or symbol..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#12161f]/90 border border-border rounded-xl pl-9 pr-8 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
+              className="w-full bg-bg-panel/90 border border-border rounded-xl pl-9 pr-8 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow transition-colors"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute inset-y-0 right-3 flex items-center text-xs text-text-secondary hover:text-white"
+                className="absolute inset-y-0 right-3 flex items-center text-xs text-text-secondary hover:text-text-primary"
               >
                 ✕
               </button>
@@ -276,7 +303,7 @@ export const MarketsPage: React.FC = () => {
         <div className="bg-bg-panel/90 border border-border/80 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#12161f] border-b border-border/60 text-text-secondary uppercase text-[11px] font-semibold tracking-wider">
+              <thead className="bg-bg-base/80 border-b border-border/60 text-text-secondary uppercase text-[11px] font-semibold tracking-wider">
                 <tr>
                   <th className="py-3.5 px-4">#</th>
                   <th className="py-3.5 px-4">Asset</th>
@@ -318,7 +345,7 @@ export const MarketsPage: React.FC = () => {
                       <tr
                         key={coin.pair}
                         onClick={() => navigate(`/trade?symbol=${coin.pair}`)}
-                        className="hover:bg-[#181d28]/70 transition-colors cursor-pointer group"
+                        className="hover:bg-bg-hover/80 transition-colors cursor-pointer group"
                       >
                         <td className="py-4 px-4 text-text-secondary font-medium w-12">
                           {index + 1}
@@ -400,6 +427,12 @@ export const MarketsPage: React.FC = () => {
         </div>
 
       </main>
+
+      {/* Global Quick Search Modal */}
+      <QuickSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+      />
     </div>
   );
 };

@@ -50,7 +50,7 @@ export const RealUsersTrust: React.FC<RealUsersTrustProps> = ({
           {users.slice(0, 4).map((u) => (
             <div
               key={u.id}
-              className={`inline-block h-7 w-7 rounded-full ring-2 ring-[#030407] ${getAvatarBg(
+              className={`inline-block h-7 w-7 rounded-full ring-2 ring-bg-base ${getAvatarBg(
                 u.username
               )} text-[11px] font-bold text-white flex items-center justify-center shadow-md`}
               title={`${u.displayName} (@${u.username}) • ${u.trustBadge}`}
@@ -59,7 +59,7 @@ export const RealUsersTrust: React.FC<RealUsersTrustProps> = ({
             </div>
           ))}
           {userCount > 4 && (
-            <div className="inline-block h-7 w-7 rounded-full ring-2 ring-[#030407] bg-[#181d28] border border-border/80 text-[10px] font-bold text-brand-yellow flex items-center justify-center">
+            <div className="inline-block h-7 w-7 rounded-full ring-2 ring-bg-base bg-bg-panel border border-border/80 text-[10px] font-bold text-brand-yellow flex items-center justify-center">
               +{userCount - 4}
             </div>
           )}
@@ -102,7 +102,7 @@ export const RealUsersTrust: React.FC<RealUsersTrustProps> = ({
 
         {/* Real Users Count Badge */}
         <div className="flex items-center space-x-2 shrink-0">
-          <div className="px-3 py-1.5 rounded-xl bg-[#0e121a] border border-border/60 text-right">
+          <div className="px-3 py-1.5 rounded-xl bg-bg-base border border-border/60 text-right">
             <div className="text-xs font-bold text-brand-yellow">{userCount} Real Traders</div>
             <div className="text-[10px] text-text-secondary">On-Chain Verified</div>
           </div>
@@ -114,7 +114,7 @@ export const RealUsersTrust: React.FC<RealUsersTrustProps> = ({
         {users.map((u) => (
           <div
             key={u.id}
-            className="flex items-center justify-between p-3 rounded-xl bg-[#12161f] border border-border/60 hover:border-brand-yellow/40 transition-all group"
+            className="flex items-center justify-between p-3 rounded-xl bg-bg-base border border-border/60 hover:border-brand-yellow/40 hover:bg-bg-hover transition-all group"
           >
             <div className="flex items-center space-x-3 min-w-0">
               <div
@@ -157,7 +157,7 @@ export const RealUsersTrust: React.FC<RealUsersTrustProps> = ({
 
       {/* Platform Real Trust Indicators */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-border/40 text-center">
-        <div className="p-2.5 rounded-xl bg-[#0e121a]/60 border border-border/40">
+        <div className="p-2.5 rounded-xl bg-bg-base/70 border border-border/40">
           <div className="text-base font-black text-brand-yellow">
             {metrics.reserveBackingRatio}
           </div>
@@ -166,7 +166,7 @@ export const RealUsersTrust: React.FC<RealUsersTrustProps> = ({
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[#0e121a]/60 border border-border/40">
+        <div className="p-2.5 rounded-xl bg-bg-base/70 border border-border/40">
           <div className="text-base font-black text-trade-green">
             {metrics.securityBreaches} Breaches
           </div>
@@ -175,7 +175,7 @@ export const RealUsersTrust: React.FC<RealUsersTrustProps> = ({
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[#0e121a]/60 border border-border/40">
+        <div className="p-2.5 rounded-xl bg-bg-base/70 border border-border/40">
           <div className="text-base font-black text-text-primary">
             {metrics.matchingLatency}
           </div>
@@ -184,7 +184,7 @@ export const RealUsersTrust: React.FC<RealUsersTrustProps> = ({
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[#0e121a]/60 border border-border/40">
+        <div className="p-2.5 rounded-xl bg-bg-base/70 border border-border/40">
           <div className="text-base font-black text-text-primary">
             {metrics.coldStoragePercent}
           </div>

@@ -14,14 +14,25 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   useEffect(() => {
+    if (typeof document === 'undefined') return;
     const root = document.documentElement;
+    const body = document.body;
+
     if (theme === 'light') {
       root.classList.remove('dark');
       root.classList.add('light');
+      if (body) {
+        body.classList.remove('dark');
+        body.classList.add('light');
+      }
       root.style.colorScheme = 'light';
     } else {
       root.classList.remove('light');
       root.classList.add('dark');
+      if (body) {
+        body.classList.remove('light');
+        body.classList.add('dark');
+      }
       root.style.colorScheme = 'dark';
     }
     localStorage.setItem('oenexa-theme', theme);

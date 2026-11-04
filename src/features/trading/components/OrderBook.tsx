@@ -51,16 +51,16 @@ export const OrderBook: React.FC = () => {
   }, [price, step]);
 
   return (
-    <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col text-xs font-mono select-none overflow-hidden">
-      <div className="px-3 py-2 border-b border-border/60 flex justify-between items-center bg-[#151922]">
+    <div className="bg-bg-panel border border-border/80 rounded-lg h-full flex flex-col text-xs font-mono select-none overflow-hidden">
+      <div className="px-3 py-2 border-b border-border/60 flex justify-between items-center bg-bg-base/70">
         <span className="font-bold text-text-primary text-[11px] uppercase tracking-wider">
           Order Book ({baseAsset}/USDT)
         </span>
         <div className="flex space-x-1 text-[10px]">
-          <span className="px-1.5 py-0.5 rounded bg-bg-hover text-text-secondary cursor-pointer hover:text-white">
+          <span className="px-1.5 py-0.5 rounded bg-bg-hover text-text-secondary cursor-pointer hover:text-text-primary">
             0.1
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-bg-hover text-text-secondary cursor-pointer hover:text-white">
+          <span className="px-1.5 py-0.5 rounded bg-bg-hover text-text-secondary cursor-pointer hover:text-text-primary">
             0.01
           </span>
         </div>
@@ -95,7 +95,7 @@ export const OrderBook: React.FC = () => {
         </div>
 
         {/* Current Mid Price Divider */}
-        <div className="py-2.5 flex items-center justify-between border-y border-border/60 my-1 px-2 bg-[#181d28]/70 rounded">
+        <div className="py-2.5 flex items-center justify-between border-y border-border/60 my-1 px-2 bg-bg-base/70 rounded">
           <div className="flex items-center space-x-2">
             <span className="text-trade-green text-base font-bold tracking-tight">
               {formatPrice(price, precision)}

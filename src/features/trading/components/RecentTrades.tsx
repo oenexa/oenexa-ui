@@ -24,8 +24,8 @@ export const RecentTrades: React.FC = () => {
   }, [price]);
 
   return (
-    <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col text-xs font-mono select-none overflow-hidden">
-      <div className="px-3 py-2 border-b border-border/60 bg-[#151922] flex justify-between items-center">
+    <div className="bg-bg-panel border border-border/80 rounded-lg h-full flex flex-col text-xs font-mono select-none overflow-hidden">
+      <div className="px-3 py-2 border-b border-border/60 bg-bg-base/70 flex justify-between items-center">
         <span className="font-bold text-text-primary text-[11px] uppercase tracking-wider">
           Market Trades ({baseAsset}/USDT)
         </span>
@@ -42,7 +42,7 @@ export const RecentTrades: React.FC = () => {
           {trades.map((trade, i) => (
             <div
               key={i}
-              className="flex justify-between hover:bg-[#181d28] py-[1.5px] px-1 text-[11px] rounded transition-colors"
+              className="flex justify-between hover:bg-bg-hover py-[1.5px] px-1 text-[11px] rounded transition-colors"
             >
               <span className={`font-semibold ${trade.isBuy ? 'text-trade-green' : 'text-trade-red'}`}>
                 {trade.price.toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision })}

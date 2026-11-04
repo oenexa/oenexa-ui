@@ -10,7 +10,7 @@ export const TrustBanner: React.FC = () => {
       </div>
 
       {/* Sovereign Proof of Reserves Section */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#121622] via-[#0d1017] to-[#121622] border border-border/70 p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+      <div className="rounded-3xl bg-gradient-to-r from-bg-panel via-bg-base to-bg-panel border border-border/80 p-8 sm:p-12 shadow-2xl relative overflow-hidden transition-colors">
         <div className="absolute top-0 right-0 w-96 h-96 bg-brand-yellow/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative z-10">
@@ -29,7 +29,7 @@ export const TrustBanner: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-col items-start lg:items-end p-6 rounded-2xl bg-[#090b10] border border-border/80 shrink-0 w-full lg:w-auto">
+          <div className="flex flex-col items-start lg:items-end p-6 rounded-2xl bg-bg-base border border-border/80 shrink-0 w-full lg:w-auto shadow-md transition-colors">
             <span className="text-xs text-text-secondary uppercase tracking-wider font-semibold">
               Cold Vault Reserve Ratio
             </span>

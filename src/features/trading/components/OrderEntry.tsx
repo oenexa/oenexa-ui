@@ -141,7 +141,7 @@ export const OrderEntry: React.FC = () => {
   // Prompt user to log in or register inside the dashboard if unauthenticated
   if (!isAuthenticated) {
     return (
-      <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-y-auto p-4 justify-between">
+      <div className="bg-bg-panel border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-y-auto p-4 justify-between">
         <div className="flex flex-col items-center justify-center text-center py-2 space-y-2">
           <div className="w-10 h-10 rounded-full bg-brand-yellow/10 border border-brand-yellow/30 flex items-center justify-center text-brand-yellow text-lg shadow-inner">
             🔒
@@ -171,7 +171,7 @@ export const OrderEntry: React.FC = () => {
               nextParams.set('auth', 'register');
               setSearchParams(nextParams);
             }}
-            className="w-full py-2.5 rounded-lg bg-[#181d28] hover:bg-[#202736] border border-border/80 text-text-primary font-semibold text-xs transition-all cursor-pointer"
+            className="w-full py-2.5 rounded-lg bg-bg-base hover:bg-bg-hover border border-border/80 text-text-primary font-semibold text-xs transition-all cursor-pointer"
           >
             Create Free Account
           </button>
@@ -185,9 +185,9 @@ export const OrderEntry: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#12161f] border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-hidden relative">
+    <div className="bg-bg-panel border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-hidden relative">
       {/* Top Selector: Order Type and Buy/Sell Mode */}
-      <div className="px-4 py-2 border-b border-border/60 bg-[#151922] flex justify-between items-center shrink-0">
+      <div className="px-4 py-2 border-b border-border/60 bg-bg-base/70 flex justify-between items-center shrink-0">
         <div className="flex space-x-4">
           <button
             className={`font-bold pb-1 cursor-pointer transition-colors ${
@@ -218,7 +218,7 @@ export const OrderEntry: React.FC = () => {
         </div>
 
         {/* Side Tabs for Mobile/Compact View */}
-        <div className="flex bg-[#10131a] p-0.5 rounded-lg border border-border/60">
+        <div className="flex bg-bg-panel p-0.5 rounded-lg border border-border/60">
           <button
             onClick={() => {
               setSide('buy');
@@ -226,7 +226,7 @@ export const OrderEntry: React.FC = () => {
               setPercentage(null);
             }}
             className={`px-3 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-              side === 'buy' ? 'bg-trade-green text-bg-panel' : 'text-text-secondary hover:text-white'
+              side === 'buy' ? 'bg-trade-green text-bg-panel' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             Buy {baseAsset}
@@ -238,7 +238,7 @@ export const OrderEntry: React.FC = () => {
               setPercentage(null);
             }}
             className={`px-3 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-              side === 'sell' ? 'bg-trade-red text-white' : 'text-text-secondary hover:text-white'
+              side === 'sell' ? 'bg-trade-red text-white' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             Sell {baseAsset}
@@ -268,7 +268,7 @@ export const OrderEntry: React.FC = () => {
 
         {/* Limit Price Input */}
         {orderType === 'limit' ? (
-          <div className="bg-[#181d28] border border-border rounded-lg flex items-center px-3 py-1.5">
+          <div className="bg-bg-base border border-border rounded-lg flex items-center px-3 py-1.5">
             <span className="text-text-secondary w-14">Price</span>
             <input
               type="text"
@@ -283,14 +283,14 @@ export const OrderEntry: React.FC = () => {
             <span className="text-text-secondary ml-2 font-semibold">USDT</span>
           </div>
         ) : (
-          <div className="bg-[#181d28]/70 border border-border/60 rounded-lg flex items-center justify-between px-3 py-1.5">
+          <div className="bg-bg-base/70 border border-border/60 rounded-lg flex items-center justify-between px-3 py-1.5">
             <span className="text-text-secondary">Price</span>
             <span className="text-brand-yellow font-mono font-semibold">Market Best Execution</span>
           </div>
         )}
 
         {/* Amount Input */}
-        <div className="bg-[#181d28] border border-border rounded-lg flex items-center px-3 py-1.5">
+        <div className="bg-bg-base border border-border rounded-lg flex items-center px-3 py-1.5">
           <span className="text-text-secondary w-14">Amount</span>
           <input
             type="text"
@@ -315,7 +315,7 @@ export const OrderEntry: React.FC = () => {
               className={`py-1 rounded text-[11px] font-semibold border transition-all cursor-pointer ${
                 percentage === pct
                   ? 'bg-brand-yellow/20 border-brand-yellow text-brand-yellow'
-                  : 'bg-[#181d28] border-border/60 text-text-secondary hover:text-white hover:border-border'
+                  : 'bg-bg-base border-border/60 text-text-secondary hover:text-text-primary hover:border-border'
               }`}
             >
               {pct}%
@@ -324,7 +324,7 @@ export const OrderEntry: React.FC = () => {
         </div>
 
         {/* Total Estimate */}
-        <div className="bg-[#181d28]/60 border border-border/40 rounded-lg flex items-center justify-between px-3 py-1.5 text-xs">
+        <div className="bg-bg-base/60 border border-border/40 rounded-lg flex items-center justify-between px-3 py-1.5 text-xs">
           <span className="text-text-secondary">Total (est.)</span>
           <span className="text-text-primary font-mono font-semibold">
             ${calculatedTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT
@@ -359,7 +359,7 @@ export const OrderEntry: React.FC = () => {
 
       {/* Execution Confirmation Toast / Modal */}
       {executionReceipt && (
-        <div className="absolute inset-0 bg-[#0b0e14]/95 backdrop-blur-sm z-30 p-4 flex flex-col justify-between">
+        <div className="absolute inset-0 bg-bg-panel/95 backdrop-blur-sm z-30 p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-2 border-b border-border/60">
               <div className="flex items-center space-x-2">
@@ -370,7 +370,7 @@ export const OrderEntry: React.FC = () => {
               </div>
               <button
                 onClick={() => setExecutionReceipt(null)}
-                className="text-text-secondary hover:text-white cursor-pointer text-sm font-bold"
+                className="text-text-secondary hover:text-text-primary cursor-pointer text-sm font-bold"
               >
                 ✕
               </button>
@@ -429,7 +429,7 @@ export const OrderEntry: React.FC = () => {
 
       {/* Quick Deposit Top-Up Modal */}
       {showDepositModal && (
-        <div className="absolute inset-0 bg-[#0b0e14]/95 backdrop-blur-sm z-30 p-4 flex flex-col justify-between">
+        <div className="absolute inset-0 bg-bg-panel/95 backdrop-blur-sm z-30 p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-2 border-b border-border/60">
               <span className="font-bold text-text-primary text-xs flex items-center space-x-1.5">
@@ -441,7 +441,7 @@ export const OrderEntry: React.FC = () => {
                   setShowDepositModal(false);
                   setDepositSuccess(null);
                 }}
-                className="text-text-secondary hover:text-white cursor-pointer text-sm font-bold"
+                className="text-text-secondary hover:text-text-primary cursor-pointer text-sm font-bold"
               >
                 ✕
               </button>
@@ -462,7 +462,7 @@ export const OrderEntry: React.FC = () => {
                       className={`py-1 rounded text-xs font-semibold border transition-all cursor-pointer ${
                         depositCurrency === cur
                           ? 'bg-brand-yellow/20 border-brand-yellow text-brand-yellow'
-                          : 'bg-[#181d28] border-border text-text-secondary hover:text-white'
+                          : 'bg-bg-base border-border text-text-secondary hover:text-text-primary'
                       }`}
                     >
                       {cur}
@@ -477,7 +477,7 @@ export const OrderEntry: React.FC = () => {
                   type="number"
                   value={depositAmount}
                   onChange={(e) => setDepositAmount(e.target.value)}
-                  className="w-full bg-[#181d28] border border-border rounded-lg px-3 py-1.5 outline-none text-text-primary font-mono text-sm"
+                  className="w-full bg-bg-base border border-border rounded-lg px-3 py-1.5 outline-none text-text-primary font-mono text-sm"
                 />
               </div>
 
@@ -487,21 +487,21 @@ export const OrderEntry: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setDepositAmount('1000')}
-                      className="flex-1 py-1 bg-[#181d28] border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
+                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
                     >
                       +$1,000
                     </button>
                     <button
                       type="button"
                       onClick={() => setDepositAmount('10000')}
-                      className="flex-1 py-1 bg-[#181d28] border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
+                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
                     >
                       +$10,000
                     </button>
                     <button
                       type="button"
                       onClick={() => setDepositAmount('50000')}
-                      className="flex-1 py-1 bg-[#181d28] border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
+                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
                     >
                       +$50,000
                     </button>
@@ -511,21 +511,21 @@ export const OrderEntry: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setDepositAmount('0.5')}
-                      className="flex-1 py-1 bg-[#181d28] border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
+                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
                     >
                       +0.5
                     </button>
                     <button
                       type="button"
                       onClick={() => setDepositAmount('2.0')}
-                      className="flex-1 py-1 bg-[#181d28] border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
+                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
                     >
                       +2.0
                     </button>
                     <button
                       type="button"
                       onClick={() => setDepositAmount('10.0')}
-                      className="flex-1 py-1 bg-[#181d28] border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
+                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
                     >
                       +10.0
                     </button>
@@ -548,7 +548,7 @@ export const OrderEntry: React.FC = () => {
                 setShowDepositModal(false);
                 setDepositSuccess(null);
               }}
-              className="flex-1 py-2 bg-[#181d28] hover:bg-[#202736] border border-border text-text-secondary rounded-lg font-semibold cursor-pointer text-xs"
+              className="flex-1 py-2 bg-bg-base hover:bg-bg-hover border border-border text-text-secondary rounded-lg font-semibold cursor-pointer text-xs"
             >
               Cancel
             </button>
