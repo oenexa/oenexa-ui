@@ -39,7 +39,7 @@ export const DashboardAuthModal: React.FC<DashboardAuthModalProps> = ({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#181d28] border border-border/80 text-text-secondary hover:text-white flex items-center justify-center font-bold z-20 shadow-lg cursor-pointer transition-colors"
+          className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-bg-panel border border-border text-text-secondary hover:text-text-primary flex items-center justify-center font-bold z-20 shadow-lg cursor-pointer transition-colors"
           title="Close"
         >
           ✕

@@ -41,13 +41,13 @@ export const PriceTicker: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#12161f] border-b border-border/80 flex items-center justify-between px-4 py-2 shrink-0 h-16 relative z-30 select-none">
+    <div className="bg-bg-panel border-b border-border/80 flex items-center justify-between px-4 py-2 shrink-0 h-16 relative z-30 select-none">
       <div className="flex items-center space-x-6 min-w-max">
         {/* Pair Switcher Dropdown */}
         <div className="relative">
           <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="flex items-center space-x-2.5 px-3 py-1.5 rounded-lg bg-[#181d28] border border-border/60 hover:border-brand-yellow/50 transition-all cursor-pointer"
+            className="flex items-center space-x-2.5 px-3 py-1.5 rounded-lg bg-bg-base border border-border/60 hover:border-brand-yellow/50 transition-all cursor-pointer"
           >
             <CoinIcon symbol={baseAsset} size="sm" />
             <span className="text-base font-bold text-text-primary tracking-wide">
@@ -58,7 +58,7 @@ export const PriceTicker: React.FC = () => {
 
           {/* Dropdown Menu */}
           {isDropdownOpen && (
-            <div className="absolute top-full left-0 mt-2 w-64 bg-[#141822] border border-border rounded-xl shadow-2xl py-2 z-50 max-h-80 overflow-y-auto">
+            <div className="absolute top-full left-0 mt-2 w-64 bg-bg-panel border border-border rounded-xl shadow-2xl py-2 z-50 max-h-80 overflow-y-auto">
               <div className="px-3 py-1 text-[11px] font-semibold text-text-secondary uppercase tracking-wider border-b border-border/40 mb-1">
                 Select Market Pair
               </div>
@@ -66,8 +66,8 @@ export const PriceTicker: React.FC = () => {
                 <button
                   key={c.pair}
                   onClick={() => selectPair(c.pair)}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-xs hover:bg-[#1f2535] transition-colors cursor-pointer ${
-                    c.pair === activePair ? 'bg-[#1f2535] text-brand-yellow font-bold' : 'text-text-primary'
+                  className={`w-full flex items-center justify-between px-3 py-2 text-xs hover:bg-bg-hover transition-colors cursor-pointer ${
+                    c.pair === activePair ? 'bg-bg-hover text-brand-yellow font-bold' : 'text-text-primary'
                   }`}
                 >
                   <div className="flex items-center space-x-2">

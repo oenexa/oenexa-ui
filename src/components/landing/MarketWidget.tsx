@@ -128,12 +128,12 @@ export const MarketWidget: React.FC = () => {
           placeholder="Search coin by name or symbol (e.g. BTC, Solana)..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-[#12161f] border border-border/80 rounded-xl pl-9 pr-4 py-2 text-xs text-text-primary placeholder:text-text-secondary/40 focus:outline-none focus:border-brand-yellow/60 transition-colors"
+          className="w-full bg-bg-base border border-border/80 rounded-xl pl-9 pr-4 py-2 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-brand-yellow transition-colors"
         />
         {searchQuery && (
           <button
             onClick={() => setSearchQuery('')}
-            className="absolute inset-y-0 right-3 flex items-center text-xs text-text-secondary hover:text-white"
+            className="absolute inset-y-0 right-3 flex items-center text-xs text-text-secondary hover:text-text-primary"
           >
             ✕
           </button>
@@ -162,7 +162,7 @@ export const MarketWidget: React.FC = () => {
               <div
                 key={coin.pair}
                 onClick={() => navigate(`/trade?symbol=${coin.pair}`)}
-                className="grid grid-cols-12 items-center px-3 py-3 rounded-xl hover:bg-[#181d28]/80 transition-all cursor-pointer group"
+                className="grid grid-cols-12 items-center px-3 py-3 rounded-xl hover:bg-bg-hover transition-all cursor-pointer group"
               >
                 {/* Coin Icon & Info */}
                 <div className="col-span-5 sm:col-span-4 flex items-center space-x-3">

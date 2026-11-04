@@ -3,31 +3,42 @@
 @tailwind utilities;
 
 :root {
-  --color-bg-base: #0b0e11;
-  --color-bg-panel: #181a20;
-  --color-bg-hover: #2b3139;
-  --color-text-primary: #eaecef;
-  --color-text-secondary: #848e9c;
-  --color-text-muted: #5e6673;
-  --color-border: #2b3139;
+  --color-bg-base: #0b0e14;
+  --color-bg-panel: #151922;
+  --color-bg-hover: #1f2533;
+  --color-text-primary: #f0f3f6;
+  --color-text-secondary: #8c9ba8;
+  --color-text-muted: #5a6878;
+  --color-border: #232b3b;
+}
+
+html.dark, body.dark {
+  --color-bg-base: #0b0e14;
+  --color-bg-panel: #151922;
+  --color-bg-hover: #1f2533;
+  --color-text-primary: #f0f3f6;
+  --color-text-secondary: #8c9ba8;
+  --color-text-muted: #5a6878;
+  --color-border: #232b3b;
 }
 
 html.light, body.light {
-  --color-bg-base: #f4f5f8;
+  --color-bg-base: #f4f6fa;
   --color-bg-panel: #ffffff;
-  --color-bg-hover: #eaecef;
-  --color-text-primary: #181a20;
-  --color-text-secondary: #5e6673;
-  --color-text-muted: #848e9c;
-  --color-border: #e6e8ea;
+  --color-bg-hover: #eaedf2;
+  --color-text-primary: #0f1419;
+  --color-text-secondary: #4b5866;
+  --color-text-muted: #788696;
+  --color-border: #dbe0e8;
 }
 
 @layer base {
   body {
-    /* Tailwind's @apply is a valid PostCSS at-rule. */
-    /* stylelint-disable-next-line at-rule-no-unknown */
-    @apply bg-bg-base text-text-primary antialiased;
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    min-height: 100vh;
   }
 
   /* Custom Scrollbar */
@@ -50,10 +61,21 @@ html.light, body.light {
 @layer components {
   /* Reusable Panel style for Trading Modules */
   .trading-panel {
-    @apply bg-bg-panel border border-border rounded-lg overflow-hidden flex flex-col;
+    background-color: var(--color-bg-panel);
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
   
   .trading-panel-header {
-    @apply px-4 py-2 border-b border-border text-sm font-semibold text-text-primary bg-bg-panel shrink-0;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-panel);
+    flex-shrink: 0;
   }
 }

@@ -4,7 +4,7 @@ import { OenexaLogo } from '../common/OenexaLogo';
 import { RealUsersTrust } from '../common/RealUsersTrust';
 import { useRealUsers } from '../../hooks/useRealUsers';
 
-const HeroSection: React.FC = () => {
+export const HeroSection: React.FC = () => {
   const { userCount, metrics } = useRealUsers();
 
   return (
@@ -39,7 +39,7 @@ const HeroSection: React.FC = () => {
       </div>
 
       {/* Real Users Community Trust Stack */}
-      <div className="p-3.5 rounded-xl bg-bg-panel/80 border border-border/70 backdrop-blur-md shadow-lg">
+      <div className="p-3.5 rounded-xl bg-bg-panel border border-border/80 backdrop-blur-md shadow-lg transition-colors">
         <RealUsersTrust variant="compact" />
       </div>
 
@@ -68,14 +68,14 @@ const HeroSection: React.FC = () => {
       </div>
 
       {/* CTA Box */}
-      <div className="flex items-center space-x-4 pt-2 bg-bg-panel/80 backdrop-blur-md border border-border p-2 rounded-xl shadow-lg">
-        <div className="flex-1 flex items-center px-4 bg-[#1e2026] rounded-lg text-xs text-text-secondary h-12">
+      <div className="flex items-center space-x-4 pt-2 bg-bg-panel backdrop-blur-md border border-border p-2 rounded-xl shadow-lg transition-colors">
+        <div className="flex-1 flex items-center px-4 bg-bg-base border border-border/60 rounded-lg text-xs text-text-secondary h-12 transition-colors">
           <span className="mr-2.5 text-base">🛡️</span>
           Verified OENEXA Member Directory ({userCount} Traders)
         </div>
         <Link
           to="/register"
-          className="h-12 flex items-center px-8 bg-brand-yellow text-bg-panel font-bold rounded-lg hover:bg-yellow-400 transition-colors shadow-md text-sm"
+          className="h-12 flex items-center px-8 bg-brand-yellow text-bg-panel font-bold rounded-lg hover:bg-yellow-400 transition-colors shadow-md text-sm shrink-0"
         >
           Join Community
         </Link>
@@ -85,13 +85,13 @@ const HeroSection: React.FC = () => {
       <div className="flex items-center space-x-3 pt-1">
         <Link
           to="/trade"
-          className="px-4 py-2 rounded-lg bg-[#181d28] border border-border/70 text-xs font-semibold text-text-primary hover:text-brand-yellow hover:border-brand-yellow/40 transition-colors"
+          className="px-4 py-2 rounded-lg bg-bg-panel border border-border/80 text-xs font-semibold text-text-primary hover:text-brand-yellow hover:border-brand-yellow/40 transition-colors shadow-sm"
         >
           Open Trading Terminal →
         </Link>
         <Link
           to="/markets"
-          className="px-4 py-2 rounded-lg bg-[#181d28] border border-border/70 text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-border transition-colors"
+          className="px-4 py-2 rounded-lg bg-bg-panel border border-border/80 text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-brand-yellow/40 transition-colors shadow-sm"
         >
           Explore Live Markets
         </Link>
