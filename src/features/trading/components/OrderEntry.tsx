@@ -5,6 +5,7 @@ import { useAuth } from '../../../hooks/useAuth';
 import { useWallet } from '../../../hooks/useWallet';
 import type { OrderPlacementResponse } from '../../../services/walletService';
 import { DepositModal } from './DepositModal';
+import { WithdrawModal } from './WithdrawModal';
 
 export const OrderEntry: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,7 +14,7 @@ export const OrderEntry: React.FC = () => {
   const baseAsset = activePair.replace('USDT', '');
 
   const { isAuthenticated } = useAuth();
-  const { available, placeOrder, deposit } = useWallet();
+  const { available, placeOrder } = useWallet();
   const { price, ticker } = useMarketData(activePair);
   const precision = ticker?.precision ?? 2;
 
@@ -28,8 +29,9 @@ export const OrderEntry: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [executionReceipt, setExecutionReceipt] = useState<OrderPlacementResponse | null>(null);
 
-  // Deposit modal state
+  // Deposit & Withdraw modal states
   const [showDepositModal, setShowDepositModal] = useState<boolean>(false);
+  const [showWithdrawModal, setShowWithdrawModal] = useState<boolean>(false);
 
   // Update limit price when switching pair
   useEffect(() => {
@@ -246,6 +248,13 @@ export const OrderEntry: React.FC = () => {
             >
               + Deposit
             </button>
+            <button
+              onClick={() => setShowWithdrawModal(true)}
+              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 transition-colors cursor-pointer"
+              title="Withdraw on-chain funds"
+            >
+              - Withdraw
+            </button>
           </div>
         </div>
 
@@ -414,6 +423,13 @@ export const OrderEntry: React.FC = () => {
       <DepositModal
         isOpen={showDepositModal}
         onClose={() => setShowDepositModal(false)}
+        defaultCurrency={side === 'buy' ? 'USDT' : baseAsset}
+      />
+
+      {/* Institutional Multi-Coin & USDT Withdraw Modal */}
+      <WithdrawModal
+        isOpen={showWithdrawModal}
+        onClose={() => setShowWithdrawModal(false)}
         defaultCurrency={side === 'buy' ? 'USDT' : baseAsset}
       />
     </div>
