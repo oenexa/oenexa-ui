@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMarketData } from '../../../hooks/useMarketData';
 import { CoinIcon } from '../../../components/common/CoinIcon';
+import { CoinDetailModal } from '../../../components/common/CoinDetailModal';
 import { OFFICIAL_COINS } from '../../../services/marketService';
 
 export const PriceTicker: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawSymbol = searchParams.get('symbol') || 'BTCUSDT';
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isCoinInfoOpen, setIsCoinInfoOpen] = useState(false);
 
   // Normalize symbol
   const activePair = rawSymbol.toUpperCase();
@@ -80,6 +82,16 @@ export const PriceTicker: React.FC = () => {
             </div>
           )}
         </div>
+
+        {/* In-Depth Coin Intelligence Button */}
+        <button
+          onClick={() => setIsCoinInfoOpen(true)}
+          className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-bg-base/80 hover:bg-bg-hover border border-border/60 hover:border-brand-yellow/50 text-xs font-semibold text-text-secondary hover:text-text-primary transition-all cursor-pointer shadow-sm group"
+          title={`View in-depth intelligence, tokenomics & contracts for ${baseAsset}`}
+        >
+          <span className="text-brand-yellow text-xs group-hover:scale-110 transition-transform">ℹ️</span>
+          <span className="hidden md:inline">About {baseAsset}</span>
+        </button>
 
         {/* Current Price & Live Flash */}
         <div className="flex flex-col">
@@ -159,6 +171,13 @@ export const PriceTicker: React.FC = () => {
           <span className="hidden sm:inline">{isConnected ? 'LIVE WS FEED' : 'SYNCING'}</span>
         </div>
       </div>
+
+      {/* In-Depth Coin Detail Modal */}
+      <CoinDetailModal
+        isOpen={isCoinInfoOpen}
+        onClose={() => setIsCoinInfoOpen(false)}
+        symbol={baseAsset}
+      />
     </div>
   );
 };

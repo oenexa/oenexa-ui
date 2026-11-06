@@ -4,6 +4,8 @@ import { useMarketData } from '../../../hooks/useMarketData';
 import { useAuth } from '../../../hooks/useAuth';
 import { useWallet } from '../../../hooks/useWallet';
 import type { OrderPlacementResponse } from '../../../services/walletService';
+import { DepositModal } from './DepositModal';
+import { WithdrawModal } from './WithdrawModal';
 
 export const OrderEntry: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -12,7 +14,7 @@ export const OrderEntry: React.FC = () => {
   const baseAsset = activePair.replace('USDT', '');
 
   const { isAuthenticated } = useAuth();
-  const { available, placeOrder, deposit } = useWallet();
+  const { available, placeOrder } = useWallet();
   const { price, ticker } = useMarketData(activePair);
   const precision = ticker?.precision ?? 2;
 
@@ -27,11 +29,9 @@ export const OrderEntry: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [executionReceipt, setExecutionReceipt] = useState<OrderPlacementResponse | null>(null);
 
-  // Deposit modal state
+  // Deposit & Withdraw modal states
   const [showDepositModal, setShowDepositModal] = useState<boolean>(false);
-  const [depositCurrency, setDepositCurrency] = useState<string>('USDT');
-  const [depositAmount, setDepositAmount] = useState<string>('5000');
-  const [depositSuccess, setDepositSuccess] = useState<string | null>(null);
+  const [showWithdrawModal, setShowWithdrawModal] = useState<boolean>(false);
 
   // Update limit price when switching pair
   useEffect(() => {
@@ -120,21 +120,6 @@ export const OrderEntry: React.FC = () => {
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleDepositSubmit = async () => {
-    const val = parseFloat(depositAmount);
-    if (!val || val <= 0) return;
-    try {
-      await deposit(depositCurrency, val);
-      setDepositSuccess(`Successfully deposited +${val.toLocaleString()} ${depositCurrency}`);
-      setTimeout(() => {
-        setDepositSuccess(null);
-        setShowDepositModal(false);
-      }, 1200);
-    } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Deposit failed');
     }
   };
 
@@ -262,6 +247,13 @@ export const OrderEntry: React.FC = () => {
               title="Deposit testnet funds"
             >
               + Deposit
+            </button>
+            <button
+              onClick={() => setShowWithdrawModal(true)}
+              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 transition-colors cursor-pointer"
+              title="Withdraw on-chain funds"
+            >
+              - Withdraw
             </button>
           </div>
         </div>
@@ -427,141 +419,19 @@ export const OrderEntry: React.FC = () => {
         </div>
       )}
 
-      {/* Quick Deposit Top-Up Modal */}
-      {showDepositModal && (
-        <div className="absolute inset-0 bg-bg-panel/95 backdrop-blur-sm z-30 p-4 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <span className="font-bold text-text-primary text-xs flex items-center space-x-1.5">
-                <span>⚡</span>
-                <span>Instant Wallet Deposit</span>
-              </span>
-              <button
-                onClick={() => {
-                  setShowDepositModal(false);
-                  setDepositSuccess(null);
-                }}
-                className="text-text-secondary hover:text-text-primary cursor-pointer text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
+      {/* Institutional Multi-Coin & USDT Deposit Modal */}
+      <DepositModal
+        isOpen={showDepositModal}
+        onClose={() => setShowDepositModal(false)}
+        defaultCurrency={side === 'buy' ? 'USDT' : baseAsset}
+      />
 
-            <div className="mt-3 space-y-2.5 text-xs">
-              <div>
-                <label className="text-text-secondary block mb-1">Select Asset</label>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {['USDT', 'BTC', 'ETH', 'SOL'].map((cur) => (
-                    <button
-                      key={cur}
-                      type="button"
-                      onClick={() => {
-                        setDepositCurrency(cur);
-                        setDepositAmount(cur === 'USDT' ? '5000' : '1');
-                      }}
-                      className={`py-1 rounded text-xs font-semibold border transition-all cursor-pointer ${
-                        depositCurrency === cur
-                          ? 'bg-brand-yellow/20 border-brand-yellow text-brand-yellow'
-                          : 'bg-bg-base border-border text-text-secondary hover:text-text-primary'
-                      }`}
-                    >
-                      {cur}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-text-secondary block mb-1">Amount to Credit</label>
-                <input
-                  type="number"
-                  value={depositAmount}
-                  onChange={(e) => setDepositAmount(e.target.value)}
-                  className="w-full bg-bg-base border border-border rounded-lg px-3 py-1.5 outline-none text-text-primary font-mono text-sm"
-                />
-              </div>
-
-              <div className="flex space-x-1.5">
-                {depositCurrency === 'USDT' ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setDepositAmount('1000')}
-                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
-                    >
-                      +$1,000
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDepositAmount('10000')}
-                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
-                    >
-                      +$10,000
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDepositAmount('50000')}
-                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
-                    >
-                      +$50,000
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setDepositAmount('0.5')}
-                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
-                    >
-                      +0.5
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDepositAmount('2.0')}
-                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
-                    >
-                      +2.0
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDepositAmount('10.0')}
-                      className="flex-1 py-1 bg-bg-base border border-border/60 hover:border-brand-yellow/50 rounded text-[11px] text-text-secondary cursor-pointer"
-                    >
-                      +10.0
-                    </button>
-                  </>
-                )}
-              </div>
-
-              {depositSuccess && (
-                <div className="p-2 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-semibold">
-                  {depositSuccess}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex space-x-2 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setShowDepositModal(false);
-                setDepositSuccess(null);
-              }}
-              className="flex-1 py-2 bg-bg-base hover:bg-bg-hover border border-border text-text-secondary rounded-lg font-semibold cursor-pointer text-xs"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleDepositSubmit}
-              className="flex-1 py-2 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-lg transition-colors cursor-pointer text-xs"
-            >
-              Confirm Credit
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Institutional Multi-Coin & USDT Withdraw Modal */}
+      <WithdrawModal
+        isOpen={showWithdrawModal}
+        onClose={() => setShowWithdrawModal(false)}
+        defaultCurrency={side === 'buy' ? 'USDT' : baseAsset}
+      />
     </div>
   );
 };
