@@ -10,6 +10,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { LanguageSelector } from '../components/common/LanguageSelector';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { QuickSearchModal } from '../components/common/QuickSearchModal';
+import { CoinDetailModal } from '../components/common/CoinDetailModal';
 import { useLanguage } from '../hooks/useLanguage';
 
 type CategoryFilter = 'All' | 'Popular' | 'Layer 1' | 'DeFi' | 'Meme' | 'AI';
@@ -29,6 +30,7 @@ export const MarketsPage: React.FC = () => {
   const [sortField, setSortField] = useState<SortField>('volume24h');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [selectedCoinForModal, setSelectedCoinForModal] = useState<string | null>(null);
 
   // Global Ctrl+K / Cmd+K listener
   React.useEffect(() => {
@@ -68,7 +70,10 @@ export const MarketsPage: React.FC = () => {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       result = result.filter(
-        (c) => c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
+        (c) =>
+          c.symbol.toLowerCase().includes(q) ||
+          c.name.toLowerCase().split(' ').some((word) => word.startsWith(q)) ||
+          (q.length >= 4 && c.name.toLowerCase().includes(q))
       );
     }
 
@@ -352,12 +357,24 @@ export const MarketsPage: React.FC = () => {
                         </td>
 
                         <td className="py-4 px-4">
-                          <div className="flex items-center space-x-3">
+                          <div
+                            className="flex items-center space-x-3 cursor-pointer group/asset"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedCoinForModal(coin.symbol);
+                            }}
+                            title={`Click to view in-depth intelligence about ${coin.name}`}
+                          >
                             <CoinIcon symbol={coin.symbol} size="sm" />
                             <div className="flex flex-col">
-                              <span className="font-bold text-sm text-text-primary group-hover:text-brand-yellow transition-colors leading-tight">
-                                {coin.symbol}
-                              </span>
+                              <div className="flex items-center space-x-1.5">
+                                <span className="font-bold text-sm text-text-primary group-hover/asset:text-brand-yellow transition-colors leading-tight">
+                                  {coin.symbol}
+                                </span>
+                                <span className="text-[10px] text-text-secondary/60 group-hover/asset:text-brand-yellow font-normal">
+                                  ℹ️
+                                </span>
+                              </div>
                               <span className="text-[11px] text-text-secondary/70 leading-tight">
                                 {coin.name}
                               </span>
@@ -399,13 +416,22 @@ export const MarketsPage: React.FC = () => {
                           </div>
                         </td>
 
-                        <td className="py-4 px-4 text-center w-28" onClick={(e) => e.stopPropagation()}>
-                          <Link
-                            to={`/trade?symbol=${coin.pair}`}
-                            className="inline-block px-4 py-1.5 rounded-lg bg-brand-yellow/15 text-brand-yellow border border-brand-yellow/30 font-bold text-xs hover:bg-brand-yellow hover:text-bg-panel transition-all"
-                          >
-                            Trade
-                          </Link>
+                        <td className="py-4 px-4 text-center w-36" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex items-center justify-center space-x-1.5">
+                            <button
+                              onClick={() => setSelectedCoinForModal(coin.symbol)}
+                              className="px-2.5 py-1.5 rounded-lg bg-bg-hover hover:bg-border text-text-primary border border-border/80 font-bold text-xs transition-all cursor-pointer"
+                              title={`View in-depth intelligence about ${coin.name}`}
+                            >
+                              About
+                            </button>
+                            <Link
+                              to={`/trade?symbol=${coin.pair}`}
+                              className="px-3 py-1.5 rounded-lg bg-brand-yellow/15 text-brand-yellow border border-brand-yellow/30 font-bold text-xs hover:bg-brand-yellow hover:text-bg-panel transition-all"
+                            >
+                              Trade
+                            </Link>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -432,6 +458,13 @@ export const MarketsPage: React.FC = () => {
       <QuickSearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
+      />
+
+      {/* In-Depth Coin Detail Modal */}
+      <CoinDetailModal
+        isOpen={!!selectedCoinForModal}
+        onClose={() => setSelectedCoinForModal(null)}
+        symbol={selectedCoinForModal || 'BTC'}
       />
     </div>
   );

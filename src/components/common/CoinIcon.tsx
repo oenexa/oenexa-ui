@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export interface CoinIconProps {
   symbol: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | number;
   className?: string;
+  logoUrl?: string;
 }
 
 const sizeMap = {
@@ -13,9 +14,31 @@ const sizeMap = {
   lg: 40,
 };
 
-export const CoinIcon: React.FC<CoinIconProps> = ({ symbol, size = 'sm', className = '' }) => {
+export const CoinIcon: React.FC<CoinIconProps> = ({
+  symbol,
+  size = 'sm',
+  className = '',
+  logoUrl,
+}) => {
   const pixelSize = typeof size === 'number' ? size : sizeMap[size] || 24;
   const sym = symbol.toUpperCase();
+  const [imgError, setImgError] = useState(false);
+
+  // If a high-res CDN logoUrl is passed and hasn't failed to load, render it
+  if (logoUrl && !imgError) {
+    return (
+      <img
+        src={logoUrl}
+        alt={`${sym} logo`}
+        width={pixelSize}
+        height={pixelSize}
+        onError={() => setImgError(true)}
+        className={`rounded-full shrink-0 object-contain ${className}`}
+        style={{ width: pixelSize, height: pixelSize }}
+        loading="lazy"
+      />
+    );
+  }
 
   // Vector SVG definitions for major crypto assets
   switch (sym) {
@@ -42,6 +65,28 @@ export const CoinIcon: React.FC<CoinIconProps> = ({ symbol, size = 'sm', classNa
             <path opacity=".2" d="M16.5 20.6l7.5-4.4-7.5-3.3z" />
             <path opacity=".6" d="M9 16.2l7.5 4.4v-7.7z" />
           </g>
+        </svg>
+      );
+
+    case 'USDT':
+      return (
+        <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
+          <circle cx="16" cy="16" r="16" fill="#26A17B" />
+          <path
+            fill="#FFF"
+            d="M17.9 14.8v-2.3h5.7V9H8.4v3.5h5.7v2.3c-4.8.2-8.5 1.2-8.5 2.4s3.7 2.2 8.5 2.4v7.4h3.8v-7.4c4.8-.2 8.5-1.2 8.5-2.4s-3.7-2.2-8.5-2.4zm0 4.1c-3.7 0-6.7-.6-6.7-1.5s3-1.5 6.7-1.5 6.7.6 6.7 1.5-3 1.5-6.7 1.5z"
+          />
+        </svg>
+      );
+
+    case 'USDC':
+      return (
+        <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
+          <circle cx="16" cy="16" r="16" fill="#2775CA" />
+          <path
+            fill="#FFF"
+            d="M16 5.5A10.5 10.5 0 1 0 26.5 16 10.5 10.5 0 0 0 16 5.5zm0 18.2a7.7 7.7 0 1 1 7.7-7.7 7.7 7.7 0 0 1-7.7 7.7zm.8-12.8a2.5 2.5 0 0 0-2.3 1.5l1.6.7a1 1 0 0 1 .7-.4.9.9 0 0 1 .9.9 1 1 0 0 1-.5.9l-1.5.7a2.5 2.5 0 0 0-1.4 2.3 2.5 2.5 0 0 0 1.9 2.4v1.1h1.4v-1.1a2.6 2.6 0 0 0 2.4-1.8l-1.6-.7a1.1 1.1 0 0 1-.8.6 1 1 0 0 1-1-.9 1 1 0 0 1 .6-.9l1.6-.7a2.5 2.5 0 0 0 1.5-2.3 2.5 2.5 0 0 0-2-2.4V9.8h-1.4v1.1z"
+          />
         </svg>
       );
 
@@ -85,6 +130,29 @@ export const CoinIcon: React.FC<CoinIconProps> = ({ symbol, size = 'sm', classNa
         </svg>
       );
 
+    case 'TRX':
+      return (
+        <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
+          <circle cx="16" cy="16" r="16" fill="#EF0027" />
+          <path
+            fill="#FFF"
+            d="M7 8l16 4-6 13L7 8zm2.4 2.1l11.7 3-3.6 8.2-8.1-11.2zm13.1 3.2l-3.2 7.3 3.2-3.2v-4.1z"
+          />
+        </svg>
+      );
+
+    case 'MATIC':
+    case 'POL':
+      return (
+        <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
+          <circle cx="16" cy="16" r="16" fill="#8247E5" />
+          <path
+            fill="#FFF"
+            d="M20.8 13.5l-3.9-2.2c-.6-.3-1.3-.3-1.9 0l-3.9 2.2c-.6.3-1 .9-1 1.6v4.5c0 .7.4 1.3 1 1.6l3.9 2.2c.6.3 1.3.3 1.9 0l3.9-2.2c.6-.3 1-.9 1-1.6v-4.5c0-.7-.4-1.3-1-1.6zm-1.8 5.6l-3 1.7-3-1.7v-3.4l3-1.7 3 1.7v3.4z"
+          />
+        </svg>
+      );
+
     case 'DOGE':
       return (
         <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
@@ -123,14 +191,12 @@ export const CoinIcon: React.FC<CoinIconProps> = ({ symbol, size = 'sm', classNa
         </svg>
       );
 
-    case 'SUI':
+    case 'DOT':
       return (
         <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
-          <circle cx="16" cy="16" r="16" fill="#2A82E4" />
-          <path
-            fill="#FFF"
-            d="M16 6c-3.5 4.5-6.5 9-6.5 12.5 0 3.6 2.9 6.5 6.5 6.5s6.5-2.9 6.5-6.5C22.5 15 19.5 10.5 16 6zm0 17.5c-2.8 0-5-2.2-5-5 0-2.3 2.1-5.7 5-9.4 2.9 3.7 5 7.1 5 9.4 0 2.8-2.2 5-5 5z"
-          />
+          <circle cx="16" cy="16" r="16" fill="#E6007A" />
+          <circle cx="16" cy="12" r="4.5" fill="#FFF" />
+          <circle cx="16" cy="22" r="2.5" fill="#FFF" />
         </svg>
       );
 
@@ -145,12 +211,25 @@ export const CoinIcon: React.FC<CoinIconProps> = ({ symbol, size = 'sm', classNa
         </svg>
       );
 
-    case 'DOT':
+    case 'ATOM':
       return (
         <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
-          <circle cx="16" cy="16" r="16" fill="#E6007A" />
-          <circle cx="16" cy="12" r="4.5" fill="#FFF" />
-          <circle cx="16" cy="22" r="2.5" fill="#FFF" />
+          <circle cx="16" cy="16" r="16" fill="#2E3148" />
+          <circle cx="16" cy="16" r="2.5" fill="#FFF" />
+          <ellipse cx="16" cy="16" rx="9" ry="3.5" stroke="#FFF" strokeWidth="1.2" fill="none" transform="rotate(30 16 16)" />
+          <ellipse cx="16" cy="16" rx="9" ry="3.5" stroke="#FFF" strokeWidth="1.2" fill="none" transform="rotate(90 16 16)" />
+          <ellipse cx="16" cy="16" rx="9" ry="3.5" stroke="#FFF" strokeWidth="1.2" fill="none" transform="rotate(150 16 16)" />
+        </svg>
+      );
+
+    case 'SUI':
+      return (
+        <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
+          <circle cx="16" cy="16" r="16" fill="#2A82E4" />
+          <path
+            fill="#FFF"
+            d="M16 6c-3.5 4.5-6.5 9-6.5 12.5 0 3.6 2.9 6.5 6.5 6.5s6.5-2.9 6.5-6.5C22.5 15 19.5 10.5 16 6zm0 17.5c-2.8 0-5-2.2-5-5 0-2.3 2.1-5.7 5-9.4 2.9 3.7 5 7.1 5 9.4 0 2.8-2.2 5-5 5z"
+          />
         </svg>
       );
 
@@ -172,6 +251,17 @@ export const CoinIcon: React.FC<CoinIconProps> = ({ symbol, size = 'sm', classNa
           <path
             fill="#FFF"
             d="M13.5 7.5h3.2v9.3l4.5-1.5-.7 2.4-3.8 1.3v2.5h7.2v2.8H10.3v-2.8h3.2V7.5z"
+          />
+        </svg>
+      );
+
+    case 'UNI':
+      return (
+        <svg width={pixelSize} height={pixelSize} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
+          <circle cx="16" cy="16" r="16" fill="#FF007A" />
+          <path
+            fill="#FFF"
+            d="M11 9c1.5 0 2.8 1 3.2 2.4l1.8 6.6c.3 1.2 1.4 2 2.6 2h2.4v2h-2.4c-2.2 0-4.1-1.5-4.6-3.7l-1.8-6.6c-.2-.6-.7-1-1.3-1H9V9h2z"
           />
         </svg>
       );
@@ -198,7 +288,7 @@ export const CoinIcon: React.FC<CoinIconProps> = ({ symbol, size = 'sm', classNa
         </svg>
       );
 
-    default:
+    default: {
       // Elegant branded fallback badge
       const colors = ['#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899', '#06b6d4'];
       const charCode = sym.charCodeAt(0) || 0;
@@ -217,6 +307,7 @@ export const CoinIcon: React.FC<CoinIconProps> = ({ symbol, size = 'sm', classNa
           </div>
         </div>
       );
+    }
   }
 };
 
