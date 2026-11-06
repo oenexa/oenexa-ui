@@ -106,14 +106,36 @@ class WalletService {
   }
 
   /**
-   * Deposit funds into wallet.
+   * Deposit funds into wallet and optionally sync with backend microservice.
    */
   public async deposit(
     currency: string,
     amount: number,
-    userEmail?: string
+    userEmail?: string,
+    network?: string,
+    txHash?: string
   ): Promise<Record<string, { available: number; locked: number }>> {
     if (amount <= 0) throw new Error('Deposit amount must be positive');
+
+    // Attempt backend microservice sync if reachable
+    try {
+      const payload = {
+        userId: 1,
+        currency: currency.toUpperCase(),
+        blockchain: network || (currency.toUpperCase() === 'USDT' ? 'TRC20' : 'MAINNET'),
+        amount,
+        txHash:
+          txHash ||
+          `0x${Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) =>
+            b.toString(16).padStart(2, '0')
+          ).join('')}`,
+        description: `Trading deposit of ${amount} ${currency}`,
+      };
+      await api.post('/api/v1/wallets/deposit', payload);
+    } catch {
+      // Fallback to deterministic client ledger state
+    }
+
     return this.updateBalance(currency, amount, 0, userEmail);
   }
 
