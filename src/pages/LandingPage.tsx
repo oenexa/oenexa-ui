@@ -2,11 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import HeroSection from '../components/landing/HeroSection';
 import MarketWidget from '../components/landing/MarketWidget';
-import NewsWidget from '../components/landing/NewsWidget';
-import TrustBanner from '../components/landing/TrustBanner';
+import LiveSignalTerminal from '../components/landing/LiveSignalTerminal';
 import { OenexaLogo } from '../components/common/OenexaLogo';
-import { StudioBackdrop } from '../components/cinematic/StudioBackdrop';
-import { CinematicLogo } from '../components/cinematic/CinematicLogo';
+import { TradingFloor3DBackdrop } from '../components/cinematic/TradingFloor3DBackdrop';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { LanguageSelector } from '../components/common/LanguageSelector';
@@ -35,14 +33,14 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary flex flex-col font-sans overflow-x-hidden relative transition-colors duration-200">
-      {/* Cinematic Studio Background & Particle Embers */}
-      <StudioBackdrop showEmbers={true} beamOpacity={0.85} />
+      {/* 3D Trading Floor & Live Signal Command Center Background */}
+      <TradingFloor3DBackdrop intensity={1.1} />
 
       {/* Quick Search Modal */}
       <QuickSearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
-      {/* Navbar (Landing Page specific) */}
-      <header className="h-16 flex items-center px-4 sm:px-6 justify-between shrink-0 relative z-20 backdrop-blur-md bg-bg-panel/70 border-b border-border/70 transition-colors duration-200">
+      {/* Navbar (Clean Institutional Header) */}
+      <header className="h-16 flex items-center px-4 sm:px-6 justify-between shrink-0 relative z-20 backdrop-blur-md bg-bg-panel/75 border-b border-border/70 transition-colors duration-200">
         <div className="flex items-center space-x-6 lg:space-x-8">
           <Link to="/" className="flex items-center space-x-2 group">
             <OenexaLogo variant="full" size="sm" />
@@ -126,47 +124,33 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col pt-8 pb-16 relative z-10">
-        <div className="max-w-7xl w-full mx-auto px-4 flex flex-col space-y-16">
+      <main className="flex-1 flex flex-col pt-6 pb-16 relative z-10">
+        <div className="max-w-7xl w-full mx-auto px-4 flex flex-col space-y-12">
           
-          {/* Top Showcase: Hero Left + 4D Cinematic Logo Rig Right */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-4 lg:pt-8">
-            <div className="lg:col-span-7 flex flex-col justify-center">
+          {/* Top Showcase: Hero Left + Live Signal Terminal HUD Right */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-2 lg:pt-6">
+            <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-center">
               <HeroSection />
             </div>
 
-            <div className="lg:col-span-5 flex justify-center items-center py-6">
-              <CinematicLogo
-                showControls={true}
-                scale={1}
-                className="w-full max-w-[480px]"
-              />
+            <div className="lg:col-span-6 xl:col-span-5 flex justify-center items-center">
+              <LiveSignalTerminal />
             </div>
           </div>
 
-          {/* Market Overview Widget with Live Ticker Feed */}
-          <div className="w-full">
+          {/* Clean Real-Time Market Overview & Ticker Feed */}
+          <div className="w-full pt-2">
             <MarketWidget />
-          </div>
-
-          {/* News & Updates Section */}
-          <div className="w-full">
-            <NewsWidget />
-          </div>
-
-          {/* Institutional Trust Banner & Proof of Reserves */}
-          <div className="w-full">
-            <TrustBanner />
           </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border/70 py-8 px-6 bg-bg-panel/80 backdrop-blur-md relative z-10 mt-auto transition-colors duration-200">
+      {/* Clean Institutional Footer */}
+      <footer className="border-t border-border/70 py-8 px-6 bg-bg-panel/85 backdrop-blur-md relative z-10 mt-auto transition-colors duration-200">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-secondary">
           <div className="flex items-center space-x-2">
             <OenexaLogo variant="icon" size={18} glow={false} />
-            <span>&copy; {new Date().getFullYear()} OENEXA Ecosystem. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} OENEXA Sovereign Ecosystem. All rights reserved.</span>
           </div>
           <div className="flex items-center space-x-6">
             <Link to="/markets" className="hover:text-brand-yellow transition-colors">Markets</Link>
