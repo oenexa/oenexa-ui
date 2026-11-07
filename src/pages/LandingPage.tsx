@@ -55,31 +55,15 @@ export const LandingPage: React.FC = () => {
         </div>
 
         <div className="flex items-center space-x-3 sm:space-x-4">
-          {/* Functional Quick Search Button */}
+          {/* Functional Universal Search Button */}
           <button
             onClick={() => setIsSearchOpen(true)}
             type="button"
             aria-label="Search markets and assets"
-            className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-bg-base/80 hover:bg-bg-hover border border-border/80 text-text-secondary hover:text-text-primary transition-all cursor-pointer shadow-sm group"
-            title="Search markets and assets (Ctrl+K)"
+            className="text-xl text-text-primary hover:text-brand-yellow transition-colors cursor-pointer"
+            title="Search any coin, pair, or asset (Ctrl+K)"
           >
-            <svg
-              className="w-4 h-4 group-hover:text-brand-yellow transition-colors shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            <span className="hidden sm:inline-block text-xs font-medium">Search...</span>
-            <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-bg-panel border border-border/60 rounded text-text-muted">
-              ⌘K
-            </kbd>
+            <span role="img" aria-label="search">🔍</span>
           </button>
 
           {isAuthenticated ? (
