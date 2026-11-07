@@ -175,16 +175,12 @@ export const MarketsPage: React.FC = () => {
           <div className="flex items-center space-x-2 border-l border-border/60 pl-3">
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-bg-panel/80 hover:bg-bg-hover border border-border text-xs text-text-secondary hover:text-text-primary transition-all cursor-pointer shadow-sm group"
-              title="Search coins and pairs (Ctrl+K)"
+              type="button"
+              aria-label="Search markets and assets"
+              className="text-xl text-text-primary hover:text-brand-yellow transition-colors cursor-pointer"
+              title="Search coins, pairs, and assets (Ctrl+K)"
             >
-              <svg className="w-3.5 h-3.5 text-text-secondary group-hover:text-brand-yellow transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <span className="hidden sm:inline text-[11px] font-medium text-text-secondary">Search</span>
-              <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[9px] font-mono rounded bg-bg-base border border-border text-text-secondary/70">
-                ⌘K
-              </kbd>
+              <span role="img" aria-label="search">🔍</span>
             </button>
             <LanguageSelector compact={false} />
             <ThemeToggle />

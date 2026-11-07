@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { DashboardAuthModal } from '../components/auth/DashboardAuthModal';
 import { LanguageSelector } from '../components/common/LanguageSelector';
 import { ThemeToggle } from '../components/common/ThemeToggle';
+import { QuickSearchModal } from '../components/common/QuickSearchModal';
 import { useLanguage } from '../hooks/useLanguage';
 import { useWallet } from '../hooks/useWallet';
 
@@ -17,6 +18,19 @@ export const TradingLayout: React.FC = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Global Ctrl+K / Cmd+K shortcut
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Check URL query parameter ?auth=login or ?auth=register
   useEffect(() => {
@@ -58,6 +72,17 @@ export const TradingLayout: React.FC = () => {
         </div>
 
         <div className="flex items-center space-x-3">
+          {/* Universal Search Button for any coin or pair */}
+          <button
+            onClick={() => setIsSearchOpen(true)}
+            type="button"
+            aria-label="Search markets and assets"
+            className="text-xl text-text-primary hover:text-brand-yellow transition-colors cursor-pointer"
+            title="Search any coin, pair, or asset (Ctrl+K)"
+          >
+            <span role="img" aria-label="search">🔍</span>
+          </button>
+
           {/* Language Selector & Dark/Day Mode Toggle */}
           <LanguageSelector compact={false} />
           <ThemeToggle />
@@ -116,6 +141,12 @@ export const TradingLayout: React.FC = () => {
         defaultTab={authModalMode || 'login'}
         onClose={handleCloseModal}
         onSuccess={handleCloseModal}
+      />
+
+      {/* Quick Search Modal for Coins and Assets */}
+      <QuickSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
       />
     </div>
   );
