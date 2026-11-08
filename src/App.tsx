@@ -6,6 +6,7 @@ import TradingDashboard from './pages/TradingDashboard';
 import DashboardAuthPage from './pages/DashboardAuthPage';
 import LandingPage from './pages/LandingPage';
 import MarketsPage from './pages/MarketsPage';
+import KycPage from './pages/KycPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
@@ -20,6 +21,9 @@ function App() {
 
             {/* Markets Overview Route */}
             <Route path="/markets" element={<MarketsPage />} />
+            
+            {/* Identity & KYC Verification Hub */}
+            <Route path="/kyc" element={<KycPage />} />
             
             {/* Full-Page Auth Routes */}
             <Route path="/login" element={<Login />} />

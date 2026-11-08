@@ -8,6 +8,8 @@ import { ThemeToggle } from '../components/common/ThemeToggle';
 import { QuickSearchModal } from '../components/common/QuickSearchModal';
 import { useLanguage } from '../hooks/useLanguage';
 import { useWallet } from '../hooks/useWallet';
+import { useKyc } from '../hooks/useKyc';
+import { KycVerificationModal } from '../components/kyc/KycVerificationModal';
 
 export const TradingLayout: React.FC = () => {
   const { isAuthenticated, userEmail, username, logout } = useAuth();
@@ -15,6 +17,7 @@ export const TradingLayout: React.FC = () => {
   const { t } = useLanguage();
   const { available } = useWallet();
   const usdtBalance = available('USDT');
+  const { isTier2OrAbove, isVerified, isKycModalOpen, openKycModal, closeKycModal } = useKyc();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
@@ -65,6 +68,7 @@ export const TradingLayout: React.FC = () => {
             <Link to="/markets" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">
               {t('nav.markets')}
             </Link>
+            <Link to="/kyc" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">KYC</Link>
             <Link to="/trade/auth" className="text-sm font-medium text-text-secondary hover:text-brand-yellow transition-colors">
               {t('nav.account')}
             </Link>
@@ -96,6 +100,20 @@ export const TradingLayout: React.FC = () => {
                 </span>
               </div>
 
+              <button
+                onClick={openKycModal}
+                title="Manage Identity Verification (KYC)"
+                type="button"
+                className={`hidden md:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                  isTier2OrAbove
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25'
+                    : isVerified
+                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-400 hover:bg-amber-500/25'
+                    : 'bg-yellow-500/20 border-yellow-500/50 text-brand-yellow hover:bg-yellow-500/30'
+                }`}
+              >
+                <span>{isTier2OrAbove ? '🛡️ Tier 2' : isVerified ? '⚡ Tier 1' : '⚠️ Verify KYC'}</span>
+              </button>
               <div className="flex items-center space-x-2 bg-bg-base px-3 py-1.5 rounded-lg border border-border">
                 <div className="w-6 h-6 rounded-full bg-brand-yellow/20 text-brand-yellow flex items-center justify-center text-xs font-bold">
                   {displayName.charAt(0).toUpperCase()}
@@ -147,6 +165,12 @@ export const TradingLayout: React.FC = () => {
       <QuickSearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
+      />
+
+      {/* Institutional Identity & KYC Modal */}
+      <KycVerificationModal
+        isOpen={isKycModalOpen}
+        onClose={closeKycModal}
       />
     </div>
   );

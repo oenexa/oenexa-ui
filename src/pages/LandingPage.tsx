@@ -48,6 +48,7 @@ export const LandingPage: React.FC = () => {
           
           <nav className="hidden lg:flex space-x-6">
             <Link to="/markets" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Markets</Link>
+            <Link to="/kyc" className="text-sm font-semibold hover:text-brand-yellow transition-colors">KYC</Link>
             <Link to="/trade" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Trade ⌄</Link>
             <Link to="/trade?symbol=BTCUSDT" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Spot</Link>
             <Link to="/trade/auth" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Portfolio ⌄</Link>
