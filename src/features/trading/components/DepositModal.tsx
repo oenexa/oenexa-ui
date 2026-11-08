@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { walletService } from '../../../services/walletService';
 import { WALLET_UPDATED_EVENT } from '../../../hooks/useWallet';
+import { useKyc } from '../../../hooks/useKyc';
+import { KycVerificationModal } from '../../../components/kyc/KycVerificationModal';
 
 export interface DepositModalProps {
   isOpen: boolean;
@@ -140,6 +142,7 @@ const SUPPORTED_ASSETS: Record<string, { name: string; networks: NetworkConfig[]
 
 export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, defaultCurrency = 'USDT' }) => {
   const [currency, setCurrency] = useState<string>(defaultCurrency);
+  const { isVerified, isTier2OrAbove, isKycModalOpen, openKycModal, closeKycModal } = useKyc();
   const [networkId, setNetworkId] = useState<string>('TRC20');
   const [copiedAddr, setCopiedAddr] = useState<boolean>(false);
   const [copiedTag, setCopiedTag] = useState<boolean>(false);
@@ -248,6 +251,11 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
   };
 
   return (
+    <>
+      <KycVerificationModal
+        isOpen={isKycModalOpen}
+        onClose={closeKycModal}
+      />
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-bg-panel border border-border/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
@@ -271,6 +279,31 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
           >
             ✕
           </button>
+        </div>
+
+        {/* Institutional KYC Tier Guard Banner */}
+        <div className={`px-5 py-2.5 border-b text-xs flex items-center justify-between ${
+          isTier2OrAbove
+            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+            : isVerified
+            ? 'bg-amber-500/10 border-amber-500/20 text-amber-400'
+            : 'bg-yellow-500/10 border-yellow-500/20 text-text-primary'
+        }`}>
+          <div className="flex items-center space-x-2">
+            <span>{isTier2OrAbove ? '🛡️' : isVerified ? '⚡' : '⚠️'}</span>
+            <span>
+              <strong>KYC Status:</strong> {isTier2OrAbove ? 'Tier 2 Verified ($50k/day)' : isVerified ? 'Tier 1 Basic ($2k/day)' : 'Tier 0 Unverified'}
+            </span>
+          </div>
+          {!isTier2OrAbove && (
+            <button
+              onClick={openKycModal}
+              type="button"
+              className="px-2 py-0.5 rounded bg-brand-yellow text-bg-panel font-bold text-[11px] hover:bg-yellow-400 transition-colors cursor-pointer"
+            >
+              {isVerified ? 'Upgrade Tier 2' : 'Verify Identity'}
+            </button>
+          )}
         </div>
 
         {/* Modal Body */}
@@ -517,6 +550,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
         </div>
       </div>
     </div>
+    </>
   );
 };
 

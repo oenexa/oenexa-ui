@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { walletService } from '../../../services/walletService';
 import type { WithdrawFundsResponse } from '../../../services/walletService';
 import { WALLET_UPDATED_EVENT } from '../../../hooks/useWallet';
+import { useKyc } from '../../../hooks/useKyc';
+import { KycVerificationModal } from '../../../components/kyc/KycVerificationModal';
 
 export interface WithdrawModalProps {
   isOpen: boolean;
@@ -153,6 +155,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
   onClose,
   defaultCurrency = 'USDT',
 }) => {
+  const { dailyLimit, remainingDailyLimit, isVerified, isTier2OrAbove, isKycModalOpen, openKycModal, closeKycModal } = useKyc();
   const [selectedCurrency, setSelectedCurrency] = useState<string>(
     SUPPORTED_ASSETS[defaultCurrency.toUpperCase()] ? defaultCurrency.toUpperCase() : 'USDT'
   );
@@ -273,6 +276,13 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
       return;
     }
 
+    if (dailyLimit > 0 && remainingDailyLimit > 0 && parsedAmount > remainingDailyLimit) {
+      setErrorMessage(
+        `Withdrawal amount exceeds your remaining 24-hour limit of $${remainingDailyLimit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}. Please upgrade your KYC tier to increase your allowance.`
+      );
+      return;
+    }
+
     if (parsedAmount > availableBalance) {
       setErrorMessage(
         `Insufficient funds. Available: ${availableBalance} ${selectedCurrency}, Requested: ${parsedAmount} ${selectedCurrency}.`
@@ -322,6 +332,8 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
   };
 
   return (
+    <>
+      <KycVerificationModal isOpen={isKycModalOpen} onClose={closeKycModal} />
     <div
       role="dialog"
       aria-modal="true"
@@ -353,6 +365,36 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
+        </div>
+
+        {/* Institutional KYC Tier Guard Banner */}
+        <div className={`mt-4 px-4 py-2.5 rounded-xl border text-xs flex items-center justify-between ${
+          isTier2OrAbove
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+            : isVerified
+            ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+            : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-300'
+        }`}>
+          <div className="flex items-center gap-2">
+            <span>{isTier2OrAbove ? '🛡️' : isVerified ? '⚡' : '⚠️'}</span>
+            <span>
+              <strong>KYC Status:</strong>{' '}
+              {isTier2OrAbove
+                ? `Tier 2 Verified (Daily: $${dailyLimit.toLocaleString()})`
+                : isVerified
+                ? `Tier 1 Basic (Daily: $${dailyLimit.toLocaleString()})`
+                : 'Tier 0 Unverified (Limited)'}
+            </span>
+          </div>
+          {!isTier2OrAbove && (
+            <button
+              onClick={openKycModal}
+              type="button"
+              className="px-2.5 py-1 rounded bg-brand-yellow text-slate-950 font-bold text-[11px] hover:bg-yellow-400 transition-colors cursor-pointer"
+            >
+              {isVerified ? 'Upgrade Tier 2' : 'Verify KYC'}
+            </button>
+          )}
         </div>
 
         {receipt ? (
@@ -656,6 +698,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
         )}
       </div>
     </div>
+    </>
   );
 };
 
