@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { WithdrawModal } from './WithdrawModal';
 import { walletService } from '../../../services/walletService';
+import { bankingService } from '../../../services/bankingService';
 
 describe('WithdrawModal Component', () => {
   beforeEach(() => {
@@ -12,13 +13,13 @@ describe('WithdrawModal Component', () => {
 
   it('does not render when isOpen is false', () => {
     render(<WithdrawModal isOpen={false} onClose={() => {}} />);
-    expect(screen.queryByText(/Institutional On-Chain Withdrawal/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Institutional Asset Withdrawal/i)).not.toBeInTheDocument();
   });
 
   it('renders modal with default asset and networks when isOpen is true', async () => {
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
 
-    expect(screen.getByText(/Institutional On-Chain Withdrawal/i)).toBeInTheDocument();
+    expect(screen.getByText(/Institutional Asset Withdrawal/i)).toBeInTheDocument();
     expect(screen.getByText('Tether')).toBeInTheDocument();
     expect(screen.getByText('TRON (TRC20)')).toBeInTheDocument();
     expect(screen.getByText(/Destination Address/i)).toBeInTheDocument();
@@ -29,7 +30,7 @@ describe('WithdrawModal Component', () => {
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
 
     // Click BTC chip
-    const btcButton = screen.getByRole('button', { name: /BTC/i });
+    const btcButton = screen.getByRole('button', { name: /^BTC/i });
     fireEvent.click(btcButton);
 
     await waitFor(() => {
@@ -52,7 +53,6 @@ describe('WithdrawModal Component', () => {
   });
 
   it('calculates amount when clicking percentage chips', async () => {
-    // Mock getBalances
     vi.spyOn(walletService, 'getBalances').mockResolvedValue({
       USDT: { available: 1000.0, locked: 0 },
       BTC: { available: 1.0, locked: 0 },
@@ -91,7 +91,7 @@ describe('WithdrawModal Component', () => {
     });
   });
 
-  it('completes successful withdrawal and displays transaction receipt', async () => {
+  it('completes successful crypto withdrawal and displays transaction receipt', async () => {
     vi.spyOn(walletService, 'getBalances').mockResolvedValue({
       USDT: { available: 500.0, locked: 0 },
       BTC: { available: 1.0, locked: 0 },
@@ -137,6 +137,81 @@ describe('WithdrawModal Component', () => {
       expect(screen.getByText('WTH-TEST8888')).toBeInTheDocument();
       expect(screen.getByText(/99 USDT/i)).toBeInTheDocument();
       expect(screen.getByText(/0xabcdef1234567890abcdef1234567890abcdef12/i)).toBeInTheDocument();
+    });
+  });
+
+  it('switches to bank wire mode and displays real fiat rails & FATF legal name lock', async () => {
+    render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+
+    // Switch to Bank Wire Withdrawal tab
+    const bankTabBtn = screen.getByRole('button', { name: /Bank Wire Withdrawal \(SEPA \/ ACH \/ SWIFT\)/i });
+    fireEvent.click(bankTabBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/1\. Select Fiat Currency & Rail/i)).toBeInTheDocument();
+      expect(screen.getByText(/FATF Travel Rule/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/SEPA Instant/i).length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: /Authorize SEPA Instant Transfer/i })).toBeInTheDocument();
+    });
+  });
+
+  it('validates IBAN format live and submits successful bank wire withdrawal', async () => {
+    vi.spyOn(walletService, 'getBalances').mockResolvedValue({
+      EUR: { available: 5000.0, locked: 0 },
+      USDT: { available: 5000.0, locked: 0 },
+      BTC: { available: 1.0, locked: 0 },
+      ETH: { available: 5.0, locked: 0 },
+      SOL: { available: 20.0, locked: 0 },
+      BNB: { available: 10.0, locked: 0 },
+    });
+
+    const bankWithdrawSpy = vi.spyOn(bankingService, 'initiateBankWithdrawal').mockResolvedValue({
+      withdrawalId: 'WTH-BANK-998877',
+      grossAmount: 1000.0,
+      bankingFee: 1.5,
+      netAmount: 998.5,
+      currency: 'EUR',
+      bankingRail: 'SEPA_INSTANT',
+      beneficiaryName: 'Alexander Vance',
+      beneficiaryIdentifier: 'FR7630006000011234567890189',
+      beneficiaryBankName: 'BNP Paribas',
+      endToEndId: 'E2E-TEST-5544',
+      uetr: '550e8400-e29b-41d4-a716-446655440000',
+      status: 'PROCESSING',
+      estimatedSettlement: '~10 Seconds',
+      timestamp: new Date().toISOString(),
+    });
+
+    render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+
+    // Switch to Bank Wire tab
+    const bankTabBtn = screen.getByRole('button', { name: /Bank Wire Withdrawal/i });
+    fireEvent.click(bankTabBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/✓ Valid FR IBAN/i)).toBeInTheDocument();
+    });
+
+    // Enter invalid IBAN
+    const ibanInput = screen.getByPlaceholderText(/e\.g\. FR76 3000/i);
+    fireEvent.change(ibanInput, { target: { value: '1234' } });
+
+    await waitFor(() => {
+      expect(screen.getByText(/IBAN length must be between 15 and 34 characters/i)).toBeInTheDocument();
+    });
+
+    // Enter valid IBAN back
+    fireEvent.change(ibanInput, { target: { value: 'FR7630006000011234567890189' } });
+
+    const submitBtn = screen.getByRole('button', { name: /Authorize SEPA Instant Transfer/i });
+    fireEvent.click(submitBtn);
+
+    await waitFor(() => {
+      expect(bankWithdrawSpy).toHaveBeenCalled();
+      expect(screen.getByText(/Bank Wire Dispatched Successfully/i)).toBeInTheDocument();
+      expect(screen.getByText('WTH-BANK-998877')).toBeInTheDocument();
+      expect(screen.getByText(/E2E-TEST-5544/i)).toBeInTheDocument();
+      expect(screen.getByText(/550e8400-e29b-41d4-a716-446655440000/i)).toBeInTheDocument();
     });
   });
 

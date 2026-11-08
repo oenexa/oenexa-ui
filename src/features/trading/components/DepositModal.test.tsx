@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { DepositModal } from './DepositModal';
 import { walletService } from '../../../services/walletService';
+import { bankingService } from '../../../services/bankingService';
 
 describe('DepositModal Suite', () => {
   beforeEach(() => {
@@ -33,14 +34,14 @@ describe('DepositModal Suite', () => {
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
 
     // Click BTC
-    const btcBtn = screen.getByRole('button', { name: /BTC/i });
+    const btcBtn = screen.getByRole('button', { name: /^BTC/i });
     fireEvent.click(btcBtn);
 
     expect(screen.getAllByText(/Bitcoin \(Native SegWit\)/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/bc1q/i)).toBeInTheDocument();
 
     // Click ETH
-    const ethBtn = screen.getByRole('button', { name: /ETH/i });
+    const ethBtn = screen.getByRole('button', { name: /^ETH/i });
     fireEvent.click(ethBtn);
 
     expect(screen.getAllByText(/Arbitrum One/i).length).toBeGreaterThan(0);
@@ -74,33 +75,113 @@ describe('DepositModal Suite', () => {
 
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
 
-    const copyAddrBtn = screen.getByText(/Copy Address/i);
+    const copyAddrBtn = screen.getByRole('button', { name: /^Copy$/i });
     fireEvent.click(copyAddrBtn);
 
     expect(writeTextMock).toHaveBeenCalledWith('TRx8eK4qA2n7mB1Z9vX6wL5pC3dE8fY9uJ');
 
-    const copyTagBtn = screen.getByText(/Copy Tag/i);
+    const copyTagBtn = screen.getByRole('button', { name: /Copy Tag/i });
     fireEvent.click(copyTagBtn);
 
     expect(writeTextMock).toHaveBeenCalledWith('782910');
   });
 
-  it('executes deposit credit and shows transaction receipt', async () => {
-    const depositSpy = vi.spyOn(walletService, 'deposit');
+  it('executes crypto deposit credit and shows transaction receipt', async () => {
+    const depositSpy = vi.spyOn(walletService, 'deposit').mockResolvedValue({
+      walletId: 1,
+      userId: 1,
+      currency: 'USDT',
+      amount: 5000,
+      balance: 15000,
+      locked: 0,
+    });
 
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
-
-    // Quick chip +$10,000
-    const chip10k = screen.getByRole('button', { name: /\+\$10,000/i });
-    fireEvent.click(chip10k);
 
     const submitBtn = screen.getByRole('button', { name: /Confirm Deposit Credit/i });
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(depositSpy).toHaveBeenCalledWith('USDT', 10000);
-      expect(screen.getByText(/Deposit Credited Successfully/i)).toBeInTheDocument();
-      expect(screen.getByText(/12\/12 Blocks/i)).toBeInTheDocument();
+      expect(depositSpy).toHaveBeenCalledWith('USDT', 5000);
+      expect(screen.getByText(/Deposit Successfully Credited to Wallet/i)).toBeInTheDocument();
+      expect(screen.getByText(/\+5,?000 USDT/i)).toBeInTheDocument();
+    });
+  });
+
+  it('switches to real bank transfer mode and renders wire deposit instructions', async () => {
+    vi.spyOn(bankingService, 'getDepositInstructions').mockResolvedValue({
+      currency: 'EUR',
+      bankingRail: 'SEPA_INSTANT',
+      bankName: 'BNP Paribas / OENEXA European Treasury',
+      bankAddress: '16 Boulevard des Italiens, 75009 Paris, France',
+      beneficiaryName: 'OENEXA DIGITAL ASSET EXCHANGE LTD',
+      iban: 'FR7630006000010000000104289',
+      bicSwift: 'BNPAFR21XXX',
+      paymentReference: 'OEN-EUR-1042',
+      settlementTime: 'Instant (~10 seconds via SEPA Instant)',
+      minDeposit: 10.0,
+      depositFee: 0.0,
+      instructions: ['Send funds only from your verified account'],
+    });
+
+    render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+
+    // Switch to Bank Transfer tab
+    const bankTabBtn = screen.getByRole('button', { name: /Bank Transfer \(Wire \/ SEPA \/ ACH \/ FPS\)/i });
+    fireEvent.click(bankTabBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/BNP Paribas/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/OEN-EUR-1042/i).length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: /Confirm Inbound Transfer & Credit Asset/i })).toBeInTheDocument();
+    });
+  });
+
+  it('confirms bank wire deposit and credits double-entry ledger balance', async () => {
+    vi.spyOn(bankingService, 'getDepositInstructions').mockResolvedValue({
+      currency: 'EUR',
+      bankingRail: 'SEPA_INSTANT',
+      bankName: 'BNP Paribas',
+      bankAddress: 'Paris, France',
+      beneficiaryName: 'OENEXA',
+      iban: 'FR7630006000010000000104289',
+      bicSwift: 'BNPAFR21XXX',
+      paymentReference: 'OEN-EUR-9999',
+      settlementTime: 'Instant (~10 seconds)',
+      minDeposit: 10.0,
+      depositFee: 0.0,
+      instructions: [],
+    });
+
+    const confirmDepositSpy = vi.spyOn(bankingService, 'confirmBankDeposit').mockResolvedValue({
+      depositId: 'DEP-BANK-TEST1234',
+      amount: 5000,
+      currency: 'EUR',
+      bankingRail: 'SEPA_INSTANT',
+      paymentReference: 'OEN-EUR-9999',
+      senderLegalName: 'Alexander Vance',
+      bankTransactionReference: 'SEPA-E2E-TEST1234',
+      status: 'CONFIRMED',
+      creditedAt: new Date().toISOString(),
+    });
+
+    render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+
+    // Switch to Bank Transfer tab
+    const bankTabBtn = screen.getByRole('button', { name: /Bank Transfer/i });
+    fireEvent.click(bankTabBtn);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Confirm Inbound Transfer & Credit Asset/i })).toBeInTheDocument();
+    });
+
+    const confirmBtn = screen.getByRole('button', { name: /Confirm Inbound Transfer & Credit Asset/i });
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => {
+      expect(confirmDepositSpy).toHaveBeenCalled();
+      expect(screen.getByText(/Bank Transfer Received & Added to Trading Wallet/i)).toBeInTheDocument();
+      expect(screen.getByText(/SEPA-E2E-TEST1234/i)).toBeInTheDocument();
     });
   });
 
