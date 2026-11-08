@@ -24,6 +24,29 @@ export interface NetworkConfig {
 }
 
 const SUPPORTED_ASSETS: Record<string, { name: string; networks: NetworkConfig[] }> = {
+  OEN: {
+    name: 'Oenexa (Native)',
+    networks: [
+      {
+        id: 'OENEXA',
+        name: 'Oenexa L1 (Post-Quantum Native)',
+        protocol: 'ML-DSA-65 / ML-KEM-768 PBFT',
+        minDeposit: '1.00 OEN',
+        confirmations: '1 Confirmation (~2s)',
+        hasTag: false,
+        addressPrefix: '0x',
+      },
+      {
+        id: 'OENEXA_SHIELDED',
+        name: 'Oenexa Shielded Pool (Dual-Pool Privacy)',
+        protocol: 'Zero-Knowledge Shielded Pool',
+        minDeposit: '5.00 OEN',
+        confirmations: '1 Confirmation (~2s)',
+        hasTag: false,
+        addressPrefix: '0x',
+      },
+    ],
+  },
   USDT: {
     name: 'Tether USD',
     networks: [
@@ -225,6 +248,10 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
 
   const getGeneratedAddress = (): string => {
     switch (currentNetwork.id) {
+      case 'OENEXA':
+        return '0xa1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0';
+      case 'OENEXA_SHIELDED':
+        return '0x99887766554433221100ffeeddccbbaa0123456789abcdef0123456789abcdef0';
       case 'TRC20':
         return 'TRx8eK4qA2n7mB1Z9vX6wL5pC3dE8fY9uJ';
       case 'BITCOIN':

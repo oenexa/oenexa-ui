@@ -62,6 +62,7 @@ export interface InDepthCoinInfo {
 }
 
 export const LISTED_COIN_MAPPINGS: Record<string, { id: string; name: string; category: string }> = {
+  OEN: { id: 'oenexa', name: 'Oenexa', category: 'Layer 1' },
   BTC: { id: 'bitcoin', name: 'Bitcoin', category: 'Layer 1' },
   ETH: { id: 'ethereum', name: 'Ethereum', category: 'Layer 1' },
   USDT: { id: 'tether', name: 'Tether USD', category: 'Stablecoin' },
@@ -90,6 +91,43 @@ export const LISTED_COIN_MAPPINGS: Record<string, { id: string; name: string; ca
  * Ensures zero delay and robust offline resilience.
  */
 export const PRE_CACHED_COIN_PROFILES: Record<string, Partial<InDepthCoinInfo>> = {
+  OEN: {
+    id: 'oenexa',
+    symbol: 'OEN',
+    name: 'Oenexa',
+    pair: 'OENUSDT',
+    logoUrl: '/favicon.ico',
+    rank: 10,
+    genesisDate: '2026-10-01',
+    consensusMechanism: 'PBFT Proof-of-Stake (PoS)',
+    hashingAlgorithm: 'NIST FIPS 204 ML-DSA-65 & SHA-3-256',
+    price: 12.50,
+    change24h: 8.45,
+    high24h: 13.80,
+    low24h: 11.20,
+    volume24h: 18500000,
+    marketCap: 125000000,
+    circulatingSupply: 10000000,
+    totalSupply: 100000000,
+    maxSupply: 100000000,
+    description: 'Oenexa (OEN) is the native post-quantum cryptographic Layer-1 blockchain featuring NIST FIPS 204 ML-DSA-65 signatures, ML-KEM-768 key encapsulation, pure-Go WASM virtual machine, and dual-pool zero-knowledge shielded privacy.',
+    keyHighlights: [
+      'NIST FIPS 204 ML-DSA-65 post-quantum signature security.',
+      'Sub-2 second deterministic PBFT consensus finality.',
+      'Native dual-pool shielded privacy with zero-knowledge turnstile verification.',
+      'Nano-OEN base units with fixed 100,000,000 OEN hard cap supply.'
+    ],
+    tokenomicsSummary: '100,000,000 OEN max supply. 10% genesis circulating supply with dynamic base fee burning on every transaction.',
+    founders: 'Oenexa Core Architecture Research Group',
+    contracts: [],
+    links: {
+      homepage: 'https://oenexa.com',
+      whitepaper: 'https://oenexa.com/whitepaper',
+      blockchainSite: ['https://explorer.oenexa.com'],
+      github: 'https://github.com/oenexa/oenexa-node',
+    },
+    sparkline: [10.5, 10.8, 11.2, 11.0, 11.6, 12.1, 12.5],
+  },
   BTC: {
     id: 'bitcoin',
     symbol: 'BTC',

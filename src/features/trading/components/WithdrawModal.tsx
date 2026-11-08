@@ -25,6 +25,31 @@ export interface NetworkWithdrawConfig {
 }
 
 const SUPPORTED_ASSETS: Record<string, { name: string; networks: NetworkWithdrawConfig[] }> = {
+  OEN: {
+    name: 'Oenexa (Native)',
+    networks: [
+      {
+        id: 'OENEXA',
+        name: 'Oenexa L1 (Post-Quantum Native)',
+        protocol: 'ML-DSA-65 / ML-KEM-768 PBFT',
+        fee: 0.01,
+        minWithdrawal: 1.0,
+        confirmations: '1 Confirmation (~2s)',
+        hasTag: false,
+        addressPrefix: '0x',
+      },
+      {
+        id: 'OENEXA_SHIELDED',
+        name: 'Oenexa Shielded Pool (Dual-Pool Privacy)',
+        protocol: 'Zero-Knowledge Shielded Pool',
+        fee: 0.05,
+        minWithdrawal: 5.0,
+        confirmations: '1 Confirmation (~2s)',
+        hasTag: false,
+        addressPrefix: '0x',
+      },
+    ],
+  },
   USDT: {
     name: 'Tether USD',
     networks: [
@@ -313,6 +338,18 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
   const validateAddress = (addr: string, networkId: string): boolean => {
     if (!addr || !addr.trim()) return false;
     const clean = addr.trim();
+    if (networkId.includes('OENEXA')) {
+      return (
+        (clean.startsWith('0x') || clean.startsWith('0X')) &&
+        (clean.length === 66 || clean.length === 42)
+      );
+    }
+    if (networkId.includes('OENEXA')) {
+      return (
+        (clean.startsWith('0x') || clean.startsWith('0X')) &&
+        (clean.length === 66 || clean.length === 42)
+      );
+    }
     if (networkId.includes('TRC') || networkId.includes('TRON')) {
       return clean.startsWith('T') && clean.length === 34;
     }

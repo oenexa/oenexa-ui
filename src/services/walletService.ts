@@ -79,6 +79,7 @@ const DEFAULT_INITIAL_BALANCES: Record<string, { available: number; locked: numb
   ETH: { available: 12.5, locked: 0.0 },
   SOL: { available: 85.0, locked: 0.0 },
   BNB: { available: 45.0, locked: 0.0 },
+  OEN: { available: 5000.0, locked: 0.0 },
 };
 
 class WalletService {
