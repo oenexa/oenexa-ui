@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { walletService } from '../services/walletService';
-import type { OrderPlacementRequest, OrderPlacementResponse } from '../services/walletService';
+import type { OrderPlacementRequest, OrderPlacementResponse, ActiveOrder } from '../services/walletService';
 import { useAuth } from './useAuth';
 
 export const WALLET_UPDATED_EVENT = 'oenexa:wallet:updated';
+export const ORDERS_UPDATED_EVENT = 'oenexa:orders_updated';
 
 export const useWallet = () => {
   const { userEmail } = useAuth();
   const [balances, setBalances] = useState<Record<string, { available: number; locked: number }>>({});
+  const [orders, setOrders] = useState<ActiveOrder[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [lastOrder, setLastOrder] = useState<OrderPlacementResponse | null>(null);
@@ -25,18 +27,35 @@ export const useWallet = () => {
     }
   }, [userEmail]);
 
+  const fetchOrders = useCallback(async () => {
+    try {
+      const ords = await walletService.getOrders(userEmail || undefined);
+      setOrders(ords);
+    } catch {
+      // Ignore
+    }
+  }, [userEmail]);
+
   useEffect(() => {
     fetchBalances();
+    fetchOrders();
 
-    const handleUpdate = () => {
+    const handleWalletUpdate = () => {
       fetchBalances();
     };
 
-    window.addEventListener(WALLET_UPDATED_EVENT, handleUpdate);
-    return () => {
-      window.removeEventListener(WALLET_UPDATED_EVENT, handleUpdate);
+    const handleOrdersUpdate = () => {
+      fetchOrders();
     };
-  }, [fetchBalances]);
+
+    window.addEventListener(WALLET_UPDATED_EVENT, handleWalletUpdate);
+    window.addEventListener(ORDERS_UPDATED_EVENT, handleOrdersUpdate);
+
+    return () => {
+      window.removeEventListener(WALLET_UPDATED_EVENT, handleWalletUpdate);
+      window.removeEventListener(ORDERS_UPDATED_EVENT, handleOrdersUpdate);
+    };
+  }, [fetchBalances, fetchOrders]);
 
   const available = useCallback(
     (currency: string): number => {
@@ -61,8 +80,7 @@ export const useWallet = () => {
       try {
         const result = await walletService.placeOrder(request, userEmail || undefined);
         setLastOrder(result);
-        // Dispatch event so other components update their balance
-        window.dispatchEvent(new CustomEvent(WALLET_UPDATED_EVENT));
+        await fetchOrders();
         return result;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Order execution failed';
@@ -72,7 +90,25 @@ export const useWallet = () => {
         setLoading(false);
       }
     },
-    [userEmail]
+    [userEmail, fetchOrders]
+  );
+
+  const cancelOrder = useCallback(
+    async (orderId: string): Promise<boolean> => {
+      try {
+        const success = await walletService.cancelOrder(orderId, userEmail || undefined);
+        if (success) {
+          await fetchOrders();
+          await fetchBalances();
+        }
+        return success;
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Order cancellation failed';
+        setError(msg);
+        return false;
+      }
+    },
+    [userEmail, fetchOrders, fetchBalances]
   );
 
   const deposit = useCallback(
@@ -93,16 +129,22 @@ export const useWallet = () => {
     [userEmail]
   );
 
+  const openOrders = orders.filter((o) => o.status === 'NEW' || o.status === 'PARTIALLY_FILLED');
+
   return {
     balances,
+    orders,
+    openOrders,
     available,
     locked,
     loading,
     error,
     lastOrder,
     placeOrder,
+    cancelOrder,
     deposit,
     refresh: fetchBalances,
+    refreshOrders: fetchOrders,
   };
 };
 

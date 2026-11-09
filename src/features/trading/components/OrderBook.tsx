@@ -50,6 +50,12 @@ export const OrderBook: React.FC = () => {
     return list;
   }, [price, step]);
 
+  const handleSelectPrice = (p: number) => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('oenexa:select_price', { detail: { price: p } }));
+    }
+  };
+
   return (
     <div className="bg-bg-panel border border-border/80 rounded-lg h-full flex flex-col text-xs font-mono select-none overflow-hidden">
       <div className="px-3 py-2 border-b border-border/60 flex justify-between items-center bg-bg-base/70">
@@ -79,13 +85,15 @@ export const OrderBook: React.FC = () => {
           {asks.map((ask, i) => (
             <div
               key={`ask-${i}`}
-              className="flex justify-between relative hover:bg-red-500/10 cursor-pointer py-[1.5px] px-1 text-[11px] group"
+              onClick={() => handleSelectPrice(ask.price)}
+              title="Click to copy price to order form"
+              className="flex justify-between relative hover:bg-red-500/10 cursor-pointer py-[1.5px] px-1 text-[11px] group transition-colors"
             >
               <div
                 className="absolute right-0 top-0 bottom-0 bg-trade-red/15 pointer-events-none"
                 style={{ width: `${Math.min(95, (i + 1) * 8)}%` }}
               />
-              <span className="text-trade-red font-semibold z-10">
+              <span className="text-trade-red font-semibold z-10 group-hover:underline">
                 {ask.price.toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision })}
               </span>
               <span className="text-text-primary z-10">{ask.amount}</span>
@@ -95,7 +103,11 @@ export const OrderBook: React.FC = () => {
         </div>
 
         {/* Current Mid Price Divider */}
-        <div className="py-2.5 flex items-center justify-between border-y border-border/60 my-1 px-2 bg-bg-base/70 rounded">
+        <div
+          onClick={() => handleSelectPrice(price)}
+          title="Click to copy market mid price"
+          className="py-2.5 flex items-center justify-between border-y border-border/60 my-1 px-2 bg-bg-base/70 rounded cursor-pointer hover:bg-bg-hover transition-colors"
+        >
           <div className="flex items-center space-x-2">
             <span className="text-trade-green text-base font-bold tracking-tight">
               {formatPrice(price, precision)}
@@ -110,13 +122,15 @@ export const OrderBook: React.FC = () => {
           {bids.map((bid, i) => (
             <div
               key={`bid-${i}`}
-              className="flex justify-between relative hover:bg-emerald-500/10 cursor-pointer py-[1.5px] px-1 text-[11px] group"
+              onClick={() => handleSelectPrice(bid.price)}
+              title="Click to copy price to order form"
+              className="flex justify-between relative hover:bg-emerald-500/10 cursor-pointer py-[1.5px] px-1 text-[11px] group transition-colors"
             >
               <div
                 className="absolute right-0 top-0 bottom-0 bg-trade-green/15 pointer-events-none"
                 style={{ width: `${Math.min(95, (13 - i) * 8)}%` }}
               />
-              <span className="text-trade-green font-semibold z-10">
+              <span className="text-trade-green font-semibold z-10 group-hover:underline">
                 {bid.price.toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision })}
               </span>
               <span className="text-text-primary z-10">{bid.amount}</span>

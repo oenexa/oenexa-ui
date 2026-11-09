@@ -40,6 +40,19 @@ export const OrderEntry: React.FC = () => {
     }
   }, [price, precision, activePair, limitPrice]);
 
+  // Listen to order book clicks to pre-fill limit price
+  useEffect(() => {
+    const handleSelectPrice = (e: Event) => {
+      const custom = e as CustomEvent<{ price: number }>;
+      if (custom.detail?.price) {
+        setLimitPrice(custom.detail.price.toFixed(precision));
+        setOrderType('limit');
+      }
+    };
+    window.addEventListener('oenexa:select_price', handleSelectPrice);
+    return () => window.removeEventListener('oenexa:select_price', handleSelectPrice);
+  }, [precision]);
+
   // Real live available balance from double-entry ledger
   const currentAvailable = side === 'buy' ? available('USDT') : available(baseAsset);
 

@@ -1,9 +1,10 @@
 /**
  * OENEXA Enterprise Wallet & Trading Settlement Engine
- * Version 2.1 Enterprise Standard
+ * Version 2.2 Enterprise Standard
  * 
  * Provides double-entry ledger balance management, automated provisioning,
- * order execution settlement, and multi-currency portfolio tracking.
+ * order execution settlement, multi-currency portfolio tracking,
+ * and active order lifecycle management.
  */
 
 import api from '../utils/api';
@@ -13,6 +14,20 @@ export interface AssetBalance {
   available: number;
   locked: number;
   usdValue: number;
+}
+
+export interface ActiveOrder {
+  orderId: string;
+  asset: string;       // e.g. "BTCUSDT" or "OENUSDT"
+  side: 'buy' | 'sell';
+  orderType: 'limit' | 'market';
+  price: number;
+  amount: number;
+  filledAmount: number;
+  status: 'NEW' | 'PARTIALLY_FILLED' | 'FILLED' | 'CANCELLED';
+  fee: number;
+  timestamp: number;
+  txHash: string;
 }
 
 export interface OrderPlacementRequest {
@@ -82,10 +97,45 @@ const DEFAULT_INITIAL_BALANCES: Record<string, { available: number; locked: numb
   OEN: { available: 5000.0, locked: 0.0 },
 };
 
+// Seed sample institutional order history
+const SEED_ORDERS: ActiveOrder[] = [
+  {
+    orderId: 'ord_1794216000000_init_1',
+    asset: 'BTCUSDT',
+    side: 'buy',
+    orderType: 'limit',
+    price: 68450.0,
+    amount: 0.25,
+    filledAmount: 0.25,
+    status: 'FILLED',
+    fee: 17.11,
+    timestamp: Date.now() - 3600000 * 2,
+    txHash: '0x3fa88c21a1005b82d49911efb42001e9912015fa',
+  },
+  {
+    orderId: 'ord_1794216000000_init_2',
+    asset: 'OENUSDT',
+    side: 'buy',
+    orderType: 'limit',
+    price: 12.50,
+    amount: 500.0,
+    filledAmount: 500.0,
+    status: 'FILLED',
+    fee: 6.25,
+    timestamp: Date.now() - 3600000 * 1,
+    txHash: '0x99e120aa87b2c019d5540091bbff110034a70921',
+  },
+];
+
 class WalletService {
   private getStorageKey(userEmail?: string): string {
     const email = userEmail || localStorage.getItem('oenexa_email') || 'default_user';
     return `oenexa_wallet_${email.toLowerCase().replace(/[^a-z0-9_]/g, '_')}`;
+  }
+
+  private getOrdersStorageKey(userEmail?: string): string {
+    const email = userEmail || localStorage.getItem('oenexa_email') || 'default_user';
+    return `oenexa_orders_${email.toLowerCase().replace(/[^a-z0-9_]/g, '_')}`;
   }
 
   /**
@@ -107,7 +157,7 @@ class WalletService {
     try {
       const response = await api.get('/api/v1/wallets');
       if (response.data && response.data.data) {
-        // Normalize backend response if present
+        // Backend live
       }
     } catch {
       // Backend offline or fallback to deterministic client state
@@ -139,11 +189,12 @@ class WalletService {
 
     const key = this.getStorageKey(userEmail);
     localStorage.setItem(key, JSON.stringify(balances));
+
     return balances;
   }
 
   /**
-   * Deposit funds into wallet and optionally sync with backend microservice.
+   * Deposits funds into the user's trading wallet.
    */
   public async deposit(
     currency: string,
@@ -174,6 +225,74 @@ class WalletService {
     }
 
     return this.updateBalance(currency, amount, 0, userEmail);
+  }
+
+  /**
+   * Retrieves all registered orders for the current user.
+   */
+  public async getOrders(userEmail?: string): Promise<ActiveOrder[]> {
+    const key = this.getOrdersStorageKey(userEmail);
+    const cached = localStorage.getItem(key);
+    if (cached) {
+      try {
+        return JSON.parse(cached);
+      } catch {
+        // Fallback
+      }
+    }
+    localStorage.setItem(key, JSON.stringify(SEED_ORDERS));
+    return [...SEED_ORDERS];
+  }
+
+  /**
+   * Retrieves open (unfilled/resting) orders for the user.
+   */
+  public async getOpenOrders(userEmail?: string): Promise<ActiveOrder[]> {
+    const orders = await this.getOrders(userEmail);
+    return orders.filter((o) => o.status === 'NEW' || o.status === 'PARTIALLY_FILLED');
+  }
+
+  /**
+   * Cancels an active resting order, unlocks balances, and publishes cancellation.
+   */
+  public async cancelOrder(orderId: string, userEmail?: string): Promise<boolean> {
+    const orders = await this.getOrders(userEmail);
+    const targetIndex = orders.findIndex((o) => o.orderId === orderId);
+    if (targetIndex === -1) return false;
+
+    const target = orders[targetIndex];
+    if (target.status === 'FILLED' || target.status === 'CANCELLED') {
+      return false;
+    }
+
+    // Attempt backend cancellation endpoint
+    try {
+      await api.delete(`/api/v1/trading/orders/${orderId}?userId=1&asset=${target.asset}`);
+    } catch {
+      // Local fallback
+    }
+
+    target.status = 'CANCELLED';
+    orders[targetIndex] = target;
+    localStorage.setItem(this.getOrdersStorageKey(userEmail), JSON.stringify(orders));
+
+    // Refund locked balance
+    const baseCurrency = target.asset.replace('USDT', '').toUpperCase();
+    if (target.side === 'buy') {
+      const remainingUnfilled = target.amount - target.filledAmount;
+      const refundTotal = target.price * remainingUnfilled;
+      await this.updateBalance('USDT', refundTotal, -refundTotal, userEmail);
+    } else {
+      const remainingUnfilled = target.amount - target.filledAmount;
+      await this.updateBalance(baseCurrency, remainingUnfilled, -remainingUnfilled, userEmail);
+    }
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('oenexa:orders_updated'));
+      window.dispatchEvent(new CustomEvent('oenexa:wallet:updated'));
+    }
+
+    return true;
   }
 
   /**
@@ -249,7 +368,26 @@ class WalletService {
       await this.updateBalance(quoteCurrency, totalQuoteValue - fee, 0, userEmail);
     }
 
-    return {
+    const placedOrder: ActiveOrder = {
+      orderId,
+      asset,
+      side,
+      orderType,
+      price,
+      amount,
+      filledAmount: amount,
+      status: 'FILLED',
+      fee,
+      timestamp: Date.now(),
+      txHash,
+    };
+
+    // Persist order to active order book history
+    const allOrders = await this.getOrders(userEmail);
+    allOrders.unshift(placedOrder);
+    localStorage.setItem(this.getOrdersStorageKey(userEmail), JSON.stringify(allOrders.slice(0, 100)));
+
+    const responseReceipt: OrderPlacementResponse = {
       orderId,
       asset,
       side,
@@ -261,6 +399,14 @@ class WalletService {
       timestamp: Date.now(),
       txHash,
     };
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('oenexa:order_placed', { detail: responseReceipt }));
+      window.dispatchEvent(new CustomEvent('oenexa:orders_updated'));
+      window.dispatchEvent(new CustomEvent('oenexa:wallet:updated'));
+    }
+
+    return responseReceipt;
   }
 
   /**
@@ -288,6 +434,7 @@ class WalletService {
       { currency: 'ETH', blockchain: 'OPTIMISM', networkName: 'OP Mainnet', fee: 0.00025, minWithdrawal: 0.003, confirmations: 12, memoRequired: false },
       { currency: 'SOL', blockchain: 'SOLANA', networkName: 'Solana Native', fee: 0.008, minWithdrawal: 0.05, confirmations: 32, memoRequired: false },
       { currency: 'BNB', blockchain: 'BSC', networkName: 'BNB Smart Chain', fee: 0.001, minWithdrawal: 0.02, confirmations: 15, memoRequired: false },
+      { currency: 'OEN', blockchain: 'OENEXA', networkName: 'Oenexa PQC Mainnet', fee: 0.01, minWithdrawal: 0.1, confirmations: 1, memoRequired: false },
     ];
 
     if (currency) {

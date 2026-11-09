@@ -4,6 +4,7 @@ import OrderBook from '../features/trading/components/OrderBook';
 import ChartPlaceholder from '../features/trading/components/ChartPlaceholder';
 import RecentTrades from '../features/trading/components/RecentTrades';
 import OrderEntry from '../features/trading/components/OrderEntry';
+import TradingOrdersPanel from '../features/trading/components/TradingOrdersPanel';
 import { useRealUsers } from '../hooks/useRealUsers';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -38,13 +39,13 @@ export const TradingDashboard: React.FC = () => {
         - Col 2 (320px): OrderBook
         - Col 3 (320px): Market Trades OR Verified Real Users Trust
       */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_320px_320px] gap-1 overflow-hidden">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_320px_320px] gap-1 overflow-hidden min-h-[480px]">
         {/* Left Column: Chart (top) & Order Entry (bottom) */}
         <div className="flex flex-col gap-1 overflow-hidden">
-          <div className="flex-1 min-h-[380px]">
+          <div className="flex-1 min-h-[300px]">
             <ChartPlaceholder />
           </div>
-          <div className="h-[280px] shrink-0">
+          <div className="h-[260px] shrink-0">
             <OrderEntry />
           </div>
         </div>
@@ -135,6 +136,11 @@ export const TradingDashboard: React.FC = () => {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Lower Institutional Panel: Open Orders, Order History, Wallet Balances */}
+      <div className="h-[190px] shrink-0 mt-1">
+        <TradingOrdersPanel />
       </div>
 
       {/* Bottom Proof-of-Reserves & User Trust StatusBar */}
