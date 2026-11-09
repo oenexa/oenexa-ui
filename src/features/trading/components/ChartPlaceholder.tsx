@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTheme } from '../../../hooks/useTheme';
+import { OenexaNativeChart } from './OenexaNativeChart';
 
 export const ChartPlaceholder: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -9,7 +10,12 @@ export const ChartPlaceholder: React.FC = () => {
   const activePair = rawSymbol.toUpperCase();
   const baseAsset = activePair.replace('USDT', '');
 
-  // Institutional TradingView embed URL with dynamic light/dark theme support
+  // If the active asset is OEN, render the Sovereign Native Post-Quantum Chart
+  if (baseAsset === 'OEN') {
+    return <OenexaNativeChart />;
+  }
+
+  // Institutional TradingView embed URL with dynamic light/dark theme support for external crypto assets
   const toolbarBg = theme === 'light' ? 'ffffff' : '12161f';
   const chartUrl = `https://s.tradingview.com/widgetembed/?symbol=BINANCE%3A${baseAsset}USDT&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=${toolbarBg}&studies=%5B%5D&theme=${theme}&style=1&timezone=Etc%2FUTC&locale=en`;
 

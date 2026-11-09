@@ -32,6 +32,7 @@ export interface CoinMarketData {
 }
 
 export const OFFICIAL_COINS: CoinDefinition[] = [
+  { symbol: 'OEN', name: 'Oenexa (Native)', pair: 'OENUSDT', category: 'Layer 1', precision: 4, defaultPrice: 12.50, defaultChange: 8.45 },
   { symbol: 'BTC', name: 'Bitcoin', pair: 'BTCUSDT', category: 'Popular', precision: 2, defaultPrice: 77400, defaultChange: -0.7 },
   { symbol: 'ETH', name: 'Ethereum', pair: 'ETHUSDT', category: 'Popular', precision: 2, defaultPrice: 2290, defaultChange: -0.1 },
   { symbol: 'USDT', name: 'Tether USD', pair: 'USDTUSDT', category: 'Popular', precision: 4, defaultPrice: 1.0000, defaultChange: 0.0 },

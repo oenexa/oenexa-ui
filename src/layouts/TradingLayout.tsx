@@ -10,6 +10,7 @@ import { useLanguage } from '../hooks/useLanguage';
 import { useWallet } from '../hooks/useWallet';
 import { useKyc } from '../hooks/useKyc';
 import { KycVerificationModal } from '../components/kyc/KycVerificationModal';
+import { OenexaNodeStatusModal } from '../components/node/OenexaNodeStatusModal';
 
 export const TradingLayout: React.FC = () => {
   const { isAuthenticated, userEmail, username, logout } = useAuth();
@@ -17,11 +18,13 @@ export const TradingLayout: React.FC = () => {
   const { t } = useLanguage();
   const { available } = useWallet();
   const usdtBalance = available('USDT');
+  const oenBalance = available('OEN');
   const { isTier2OrAbove, isVerified, isKycModalOpen, openKycModal, closeKycModal } = useKyc();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isNodeModalOpen, setIsNodeModalOpen] = useState(false);
 
   // Global Ctrl+K / Cmd+K shortcut
   useEffect(() => {
@@ -90,6 +93,16 @@ export const TradingLayout: React.FC = () => {
           {/* Language Selector & Dark/Day Mode Toggle */}
           <LanguageSelector compact={false} />
           <ThemeToggle />
+          {/* Oenexa L1 Node Status Pill */}
+          <button
+            onClick={() => setIsNodeModalOpen(true)}
+            type="button"
+            className="hidden lg:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
+            title="View Oenexa Layer-1 Blockchain Daemon Status"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>OEN Node :8545</span>
+          </button>
 
           {isAuthenticated ? (
             <div className="flex items-center space-x-3">
@@ -100,6 +113,12 @@ export const TradingLayout: React.FC = () => {
                 </span>
               </div>
 
+              <div className="hidden xl:flex items-center space-x-1.5 bg-bg-base/80 border border-border px-2.5 py-1.5 rounded-lg text-xs">
+                <span className="text-brand-yellow font-medium">OEN:</span>
+                <span className="font-mono font-bold text-text-primary">
+                  {oenBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              </div>
               <button
                 onClick={openKycModal}
                 title="Manage Identity Verification (KYC)"
@@ -171,6 +190,11 @@ export const TradingLayout: React.FC = () => {
       <KycVerificationModal
         isOpen={isKycModalOpen}
         onClose={closeKycModal}
+      />
+      {/* Oenexa L1 Node Status Modal */}
+      <OenexaNodeStatusModal
+        isOpen={isNodeModalOpen}
+        onClose={() => setIsNodeModalOpen(false)}
       />
     </div>
   );
