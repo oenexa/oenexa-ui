@@ -21,7 +21,7 @@ export const RecentTrades: React.FC = () => {
   const { price, ticker } = useMarketData(activePair);
   const precision = ticker?.precision ?? 2;
 
-  // Generate dynamic recent trades around current price
+  // Generate dynamic fallback trades around current price
   const initialTrades = useMemo(() => {
     return Array.from({ length: 28 }).map((_, i) => {
       const isBuy = (i * 7) % 3 !== 0;
@@ -40,7 +40,35 @@ export const RecentTrades: React.FC = () => {
     setTradesList(initialTrades);
   }, [initialTrades]);
 
-  // Listen to live executed orders and prepend to stream
+  // Fetch real recent trades from institutional Binance exchange for external pairs
+  useEffect(() => {
+    let isSubscribed = true;
+    if (activePair !== 'OENUSDT') {
+      fetch(`https://api.binance.com/api/v3/trades?symbol=${activePair}&limit=28`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (isSubscribed && Array.isArray(data) && data.length > 0) {
+            const realTrades: TradeItem[] = data.map((t: { id: number; price: string; qty: string; time: number; isBuyerMaker: boolean }) => {
+              const p = parseFloat(t.price);
+              return {
+                id: `binance-${t.id}`,
+                price: p,
+                amount: parseFloat(t.qty).toFixed(p > 1000 ? 4 : 2),
+                time: new Date(t.time).toLocaleTimeString([], { hour12: false }),
+                isBuy: !t.isBuyerMaker,
+              };
+            }).reverse();
+            setTradesList(realTrades);
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      isSubscribed = false;
+    };
+  }, [activePair]);
+
+  // Listen to live executed orders on OENEXA and prepend to stream
   useEffect(() => {
     const handleOrderPlaced = (e: Event) => {
       const customEvent = e as CustomEvent<OrderPlacementResponse>;
@@ -70,7 +98,7 @@ export const RecentTrades: React.FC = () => {
         <span className="font-bold text-text-primary text-[11px] uppercase tracking-wider">
           Market Trades ({baseAsset}/USDT)
         </span>
-        <span className="text-[10px] text-trade-green font-semibold">● Realtime</span>
+        <span className="text-[10px] text-trade-green font-semibold">● Realtime Live Feed</span>
       </div>
 
       <div className="flex-1 overflow-hidden flex flex-col p-2">

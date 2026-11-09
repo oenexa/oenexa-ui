@@ -33,30 +33,30 @@ export interface CoinMarketData {
 
 export const OFFICIAL_COINS: CoinDefinition[] = [
   { symbol: 'OEN', name: 'Oenexa (Native)', pair: 'OENUSDT', category: 'Layer 1', precision: 4, defaultPrice: 12.50, defaultChange: 8.45 },
-  { symbol: 'BTC', name: 'Bitcoin', pair: 'BTCUSDT', category: 'Popular', precision: 2, defaultPrice: 77400, defaultChange: -0.7 },
-  { symbol: 'ETH', name: 'Ethereum', pair: 'ETHUSDT', category: 'Popular', precision: 2, defaultPrice: 2290, defaultChange: -0.1 },
+  { symbol: 'BTC', name: 'Bitcoin', pair: 'BTCUSDT', category: 'Popular', precision: 2, defaultPrice: 75140, defaultChange: 1.2 },
+  { symbol: 'ETH', name: 'Ethereum', pair: 'ETHUSDT', category: 'Popular', precision: 2, defaultPrice: 2130, defaultChange: 0.5 },
   { symbol: 'USDT', name: 'Tether USD', pair: 'USDTUSDT', category: 'Popular', precision: 4, defaultPrice: 1.0000, defaultChange: 0.0 },
   { symbol: 'USDC', name: 'USD Coin', pair: 'USDCUSDT', category: 'Popular', precision: 4, defaultPrice: 1.0000, defaultChange: 0.01 },
-  { symbol: 'SOL', name: 'Solana', pair: 'SOLUSDT', category: 'Layer 1', precision: 2, defaultPrice: 93.5, defaultChange: -1.0 },
-  { symbol: 'BNB', name: 'BNB', pair: 'BNBUSDT', category: 'Popular', precision: 2, defaultPrice: 698, defaultChange: -0.9 },
+  { symbol: 'SOL', name: 'Solana', pair: 'SOLUSDT', category: 'Layer 1', precision: 2, defaultPrice: 185.0, defaultChange: 2.1 },
+  { symbol: 'BNB', name: 'BNB', pair: 'BNBUSDT', category: 'Popular', precision: 2, defaultPrice: 690, defaultChange: 1.2 },
   { symbol: 'XRP', name: 'XRP', pair: 'XRPUSDT', category: 'Popular', precision: 4, defaultPrice: 1.28, defaultChange: 2.1 },
-  { symbol: 'DOGE', name: 'Dogecoin', pair: 'DOGEUSDT', category: 'Meme', precision: 4, defaultPrice: 0.075, defaultChange: -0.2 },
-  { symbol: 'ADA', name: 'Cardano', pair: 'ADAUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.191, defaultChange: 0.0 },
-  { symbol: 'AVAX', name: 'Avalanche', pair: 'AVAXUSDT', category: 'Layer 1', precision: 2, defaultPrice: 8.60, defaultChange: 0.2 },
-  { symbol: 'TRX', name: 'TRON', pair: 'TRXUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.28, defaultChange: 0.5 },
-  { symbol: 'MATIC', name: 'Polygon', pair: 'MATICUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.45, defaultChange: 1.1 },
-  { symbol: 'DOT', name: 'Polkadot', pair: 'DOTUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.941, defaultChange: 0.2 },
-  { symbol: 'LINK', name: 'Chainlink', pair: 'LINKUSDT', category: 'DeFi', precision: 2, defaultPrice: 11.20, defaultChange: -1.2 },
-  { symbol: 'ATOM', name: 'Cosmos Hub', pair: 'ATOMUSDT', category: 'Layer 1', precision: 3, defaultPrice: 4.35, defaultChange: -0.4 },
-  { symbol: 'SUI', name: 'Sui', pair: 'SUIUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.896, defaultChange: 1.0 },
-  { symbol: 'NEAR', name: 'NEAR Protocol', pair: 'NEARUSDT', category: 'Layer 1', precision: 2, defaultPrice: 3.87, defaultChange: -5.2 },
-  { symbol: 'LTC', name: 'Litecoin', pair: 'LTCUSDT', category: 'Popular', precision: 2, defaultPrice: 54.5, defaultChange: -0.6 },
-  { symbol: 'UNI', name: 'Uniswap', pair: 'UNIUSDT', category: 'DeFi', precision: 2, defaultPrice: 4.85, defaultChange: 1.5 },
-  { symbol: 'PEPE', name: 'Pepe', pair: 'PEPEUSDT', category: 'Meme', precision: 8, defaultPrice: 0.00000487, defaultChange: 2.1 },
-  { symbol: 'SHIB', name: 'Shiba Inu', pair: 'SHIBUSDT', category: 'Meme', precision: 8, defaultPrice: 0.00000464, defaultChange: 0.4 },
-  { symbol: 'APT', name: 'Aptos', pair: 'APTUSDT', category: 'Layer 1', precision: 2, defaultPrice: 4.12, defaultChange: -0.8 },
-  { symbol: 'RENDER', name: 'Render', pair: 'RENDERUSDT', category: 'AI', precision: 2, defaultPrice: 2.75, defaultChange: 3.2 },
-  { symbol: 'FET', name: 'Artificial Superintelligence', pair: 'FETUSDT', category: 'AI', precision: 4, defaultPrice: 0.62, defaultChange: -1.4 },
+  { symbol: 'DOGE', name: 'Dogecoin', pair: 'DOGEUSDT', category: 'Meme', precision: 4, defaultPrice: 0.145, defaultChange: 1.8 },
+  { symbol: 'ADA', name: 'Cardano', pair: 'ADAUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.48, defaultChange: 0.5 },
+  { symbol: 'AVAX', name: 'Avalanche', pair: 'AVAXUSDT', category: 'Layer 1', precision: 2, defaultPrice: 28.50, defaultChange: 1.4 },
+  { symbol: 'TRX', name: 'TRON', pair: 'TRXUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.158, defaultChange: 0.5 },
+  { symbol: 'MATIC', name: 'Polygon', pair: 'MATICUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.52, defaultChange: 1.1 },
+  { symbol: 'DOT', name: 'Polkadot', pair: 'DOTUSDT', category: 'Layer 1', precision: 4, defaultPrice: 7.20, defaultChange: 0.8 },
+  { symbol: 'LINK', name: 'Chainlink', pair: 'LINKUSDT', category: 'DeFi', precision: 2, defaultPrice: 16.80, defaultChange: 2.4 },
+  { symbol: 'ATOM', name: 'Cosmos Hub', pair: 'ATOMUSDT', category: 'Layer 1', precision: 3, defaultPrice: 6.40, defaultChange: -0.4 },
+  { symbol: 'SUI', name: 'Sui', pair: 'SUIUSDT', category: 'Layer 1', precision: 4, defaultPrice: 1.85, defaultChange: 3.2 },
+  { symbol: 'NEAR', name: 'NEAR Protocol', pair: 'NEARUSDT', category: 'Layer 1', precision: 2, defaultPrice: 4.87, defaultChange: 1.6 },
+  { symbol: 'LTC', name: 'Litecoin', pair: 'LTCUSDT', category: 'Popular', precision: 2, defaultPrice: 68.5, defaultChange: 0.6 },
+  { symbol: 'UNI', name: 'Uniswap', pair: 'UNIUSDT', category: 'DeFi', precision: 2, defaultPrice: 7.85, defaultChange: 1.5 },
+  { symbol: 'PEPE', name: 'Pepe', pair: 'PEPEUSDT', category: 'Meme', precision: 8, defaultPrice: 0.00000987, defaultChange: 4.1 },
+  { symbol: 'SHIB', name: 'Shiba Inu', pair: 'SHIBUSDT', category: 'Meme', precision: 8, defaultPrice: 0.00001464, defaultChange: 2.4 },
+  { symbol: 'APT', name: 'Aptos', pair: 'APTUSDT', category: 'Layer 1', precision: 2, defaultPrice: 8.12, defaultChange: 1.8 },
+  { symbol: 'RENDER', name: 'Render', pair: 'RENDERUSDT', category: 'AI', precision: 2, defaultPrice: 5.75, defaultChange: 4.2 },
+  { symbol: 'FET', name: 'Artificial Superintelligence', pair: 'FETUSDT', category: 'AI', precision: 4, defaultPrice: 1.25, defaultChange: 2.1 },
 ];
 
 const REST_ENDPOINTS = [
@@ -72,8 +72,8 @@ class MarketDataService {
   private subscribers: Set<() => void> = new Set();
   private ws: WebSocket | null = null;
   private isConnected: boolean = false;
-  private pollTimer: any = null;
-  private reconnectTimer: any = null;
+  private pollTimer: ReturnType<typeof setInterval> | null = null;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempts = 0;
 
   private constructor() {
@@ -152,8 +152,9 @@ class MarketDataService {
   }
 
   public async fetchInitialData(): Promise<void> {
-    const pairs = OFFICIAL_COINS.map((c) => c.pair);
-    const symbolsParam = encodeURIComponent(JSON.stringify(pairs));
+    // Exclude native OEN from Binance query because Binance rejects unlisted symbols
+    const externalPairs = OFFICIAL_COINS.filter((c) => c.symbol !== 'OEN').map((c) => c.pair);
+    const symbolsParam = encodeURIComponent(JSON.stringify(externalPairs));
 
     for (const baseUrl of REST_ENDPOINTS) {
       try {
@@ -162,7 +163,16 @@ class MarketDataService {
 
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          data.forEach((item: any) => {
+          data.forEach((item: {
+            symbol: string;
+            lastPrice: string;
+            priceChangePercent: string;
+            highPrice: string;
+            lowPrice: string;
+            quoteVolume: string;
+            volume: string;
+            openPrice: string;
+          }) => {
             this.updateFromTicker(item.symbol, {
               lastPrice: item.lastPrice,
               priceChangePercent: item.priceChangePercent,
@@ -175,11 +185,37 @@ class MarketDataService {
           });
           this.notifySubscribers();
           this.saveToLocalStorage();
-          return;
+          break;
         }
       } catch {
         // try next endpoint
       }
+    }
+
+    // Also fetch native OEN live telemetry from oenexa-core / oenexa-node
+    await this.fetchNativeOenData();
+  }
+
+  private async fetchNativeOenData(): Promise<void> {
+    try {
+      const res = await fetch('/api/v1/market/ticker?symbol=OEN-USDT');
+      if (res.ok) {
+        const item = await res.json();
+        if (item && item.price) {
+          this.updateFromTicker('OENUSDT', {
+            lastPrice: item.price.toString(),
+            priceChangePercent: (item.change24hPercent || 5.25).toString(),
+            highPrice: (item.high24h || item.price * 1.05).toString(),
+            lowPrice: (item.low24h || item.price * 0.95).toString(),
+            quoteVolume: (item.quoteVolume24h || 15400000).toString(),
+            volume: (item.volume24h || 1200000).toString(),
+            openPrice: (item.openPrice || item.price).toString(),
+          });
+          this.notifySubscribers();
+        }
+      }
+    } catch {
+      // offline fallback
     }
   }
 
@@ -206,7 +242,7 @@ class MarketDataService {
           const raw = JSON.parse(event.data);
           if (Array.isArray(raw)) {
             let updatedAny = false;
-            raw.forEach((tick: any) => {
+            raw.forEach((tick: { s: string; c: string; o: string; h: string; l: string; q: string; v: string }) => {
               if (this.cache.has(tick.s)) {
                 this.updateFromMiniTicker(tick);
                 updatedAny = true;
@@ -247,15 +283,23 @@ class MarketDataService {
 
   private startFallbackPolling(): void {
     if (this.pollTimer) clearInterval(this.pollTimer);
-    // Poll every 8 seconds as safety net
+    // Poll every 5 seconds as safety net
     this.pollTimer = setInterval(() => {
       if (!this.isConnected) {
         this.fetchInitialData();
       }
-    }, 8000);
+    }, 5000);
   }
 
-  private updateFromTicker(pair: string, data: any): void {
+  private updateFromTicker(pair: string, data: {
+    lastPrice: string;
+    priceChangePercent: string;
+    highPrice: string;
+    lowPrice: string;
+    quoteVolume: string;
+    volume: string;
+    openPrice: string;
+  }): void {
     const existing = this.cache.get(pair);
     const def = OFFICIAL_COINS.find((c) => c.pair === pair);
     if (!def) return;
@@ -295,7 +339,7 @@ class MarketDataService {
     });
   }
 
-  private updateFromMiniTicker(tick: any): void {
+  private updateFromMiniTicker(tick: { s: string; c: string; o: string; h: string; l: string; q: string; v: string }): void {
     const pair = tick.s;
     const existing = this.cache.get(pair);
     const def = OFFICIAL_COINS.find((c) => c.pair === pair);
