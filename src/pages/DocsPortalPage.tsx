@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { OenexaEcosystemBar } from '../components/navigation/OenexaEcosystemBar';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { oenexaNodeService } from '../services/oenexaNodeService';
 
 const CANONICAL_ENDPOINTS = [
   { name: 'Main Portal & Coin Info', url: 'https://oenexa.com', notes: 'Landing, /coins, /coins/:symbol' },
@@ -15,6 +17,22 @@ const CANONICAL_ENDPOINTS = [
 ];
 
 export const DocsPortalPage: React.FC = () => {
+  useDocumentTitle('Developer Documentation');
+  const [rpcOutput, setRpcOutput] = useState<string | null>(null);
+  const [isTestingRpc, setIsTestingRpc] = useState(false);
+
+  const runLiveRpcTest = async () => {
+    setIsTestingRpc(true);
+    try {
+      const height = await oenexaNodeService.getBlockHeight();
+      setRpcOutput(JSON.stringify({ jsonrpc: '2.0', id: 1, result: height }, null, 2));
+    } catch (err) {
+      setRpcOutput(err instanceof Error ? err.message : 'RPC request failed');
+    } finally {
+      setIsTestingRpc(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[var(--ox-bg-canvas,#0b0e14)] text-[var(--ox-text-primary,#f0f3f6)] flex flex-col">
       <OenexaEcosystemBar activeProduct="docs" />
@@ -52,14 +70,41 @@ export const DocsPortalPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="p-5 rounded-xl bg-[var(--ox-bg-surface,#151922)] border border-[var(--ox-border-subtle,#232b3b)] space-y-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--ox-text-secondary,#8c9ba8)]">
-            ONXC Layer-1 JSON-RPC Quickstart
-          </h2>
+        <section className="p-5 rounded-xl bg-[var(--ox-bg-surface,#151922)] border border-[var(--ox-border-subtle,#232b3b)] space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--ox-text-secondary,#8c9ba8)]">
+              ONXC Layer-1 JSON-RPC Quickstart
+            </h2>
+            <button
+              type="button"
+              onClick={() => void runLiveRpcTest()}
+              disabled={isTestingRpc}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--ox-accent-primary,#f0b90b)] text-black disabled:opacity-60"
+            >
+              {isTestingRpc ? 'Querying...' : 'Test Live eth_blockNumber'}
+            </button>
+          </div>
           <pre className="p-3 rounded-lg bg-[var(--ox-bg-canvas,#0b0e14)] text-xs font-mono overflow-x-auto">
 {`curl -s -X POST https://rpc.oenexa.com \\
   -H "Content-Type: application/json" \\
   -d '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'`}
+          </pre>
+          {rpcOutput && (
+            <pre
+              data-testid="docs-rpc-output"
+              className="p-3 rounded-lg bg-emerald-950/30 border border-emerald-500/30 text-xs font-mono text-emerald-300 overflow-x-auto"
+            >
+              {rpcOutput}
+            </pre>
+          )}
+        </section>
+
+        <section className="p-5 rounded-xl bg-[var(--ox-bg-surface,#151922)] border border-[var(--ox-border-subtle,#232b3b)] space-y-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--ox-text-secondary,#8c9ba8)]">
+            SSO & Gateway Discovery
+          </h2>
+          <pre className="p-3 rounded-lg bg-[var(--ox-bg-canvas,#0b0e14)] text-xs font-mono overflow-x-auto">
+{`curl -s https://id.oenexa.com/.well-known/jwks.json`}
           </pre>
         </section>
       </main>

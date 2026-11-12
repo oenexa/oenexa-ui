@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMarketList } from '../hooks/useMarketData';
 import { CoinIcon } from '../components/common/CoinIcon';
 import { Sparkline } from '../components/common/Sparkline';
@@ -18,7 +18,9 @@ type SortField = 'rank' | 'price' | 'change24h' | 'volume24h';
 type SortOrder = 'asc' | 'desc';
 
 export const MarketsPage: React.FC = () => {
-  useDocumentTitle('Markets Overview');
+  const { symbol } = useParams<{ symbol?: string }>();
+  const normalizedSymbol = symbol ? symbol.toUpperCase() : null;
+  useDocumentTitle(normalizedSymbol ? `${normalizedSymbol} Coin Info` : 'Markets Overview');
   const { t } = useLanguage();
   const { coins, isConnected, refresh } = useMarketList();
   const { isAuthenticated, username, userEmail, logout } = useAuth();
@@ -30,7 +32,11 @@ export const MarketsPage: React.FC = () => {
   const [sortField, setSortField] = useState<SortField>('volume24h');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [selectedCoinForModal, setSelectedCoinForModal] = useState<string | null>(null);
+  const [selectedCoinForModal, setSelectedCoinForModal] = useState<string | null>(normalizedSymbol);
+
+  useEffect(() => {
+    setSelectedCoinForModal(normalizedSymbol);
+  }, [normalizedSymbol]);
 
   // Global Ctrl+K / Cmd+K listener
   React.useEffect(() => {
