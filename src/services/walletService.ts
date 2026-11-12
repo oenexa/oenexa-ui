@@ -18,7 +18,7 @@ export interface AssetBalance {
 
 export interface ActiveOrder {
   orderId: string;
-  asset: string;       // e.g. "BTCUSDT" or "OENUSDT"
+  asset: string;       // e.g. "BTCUSDT" or "ONXCUSDT"
   side: 'buy' | 'sell';
   orderType: 'limit' | 'market';
   price: number;
@@ -94,7 +94,7 @@ const DEFAULT_INITIAL_BALANCES: Record<string, { available: number; locked: numb
   ETH: { available: 12.5, locked: 0.0 },
   SOL: { available: 85.0, locked: 0.0 },
   BNB: { available: 45.0, locked: 0.0 },
-  OEN: { available: 5000.0, locked: 0.0 },
+  ONXC: { available: 5000.0, locked: 0.0 },
 };
 
 // Seed sample institutional order history
@@ -114,7 +114,7 @@ const SEED_ORDERS: ActiveOrder[] = [
   },
   {
     orderId: 'ord_1794216000000_init_2',
-    asset: 'OENUSDT',
+    asset: 'ONXCUSDT',
     side: 'buy',
     orderType: 'limit',
     price: 12.50,
@@ -434,7 +434,7 @@ class WalletService {
       { currency: 'ETH', blockchain: 'OPTIMISM', networkName: 'OP Mainnet', fee: 0.00025, minWithdrawal: 0.003, confirmations: 12, memoRequired: false },
       { currency: 'SOL', blockchain: 'SOLANA', networkName: 'Solana Native', fee: 0.008, minWithdrawal: 0.05, confirmations: 32, memoRequired: false },
       { currency: 'BNB', blockchain: 'BSC', networkName: 'BNB Smart Chain', fee: 0.001, minWithdrawal: 0.02, confirmations: 15, memoRequired: false },
-      { currency: 'OEN', blockchain: 'OENEXA', networkName: 'Oenexa PQC Mainnet', fee: 0.01, minWithdrawal: 0.1, confirmations: 1, memoRequired: false },
+      { currency: 'ONXC', blockchain: 'OENEXA', networkName: 'Oenexa PQC Mainnet', fee: 0.01, minWithdrawal: 0.1, confirmations: 1, memoRequired: false },
     ];
 
     if (currency) {

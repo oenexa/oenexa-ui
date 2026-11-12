@@ -25,7 +25,7 @@ export interface NetworkWithdrawConfig {
 }
 
 const SUPPORTED_ASSETS: Record<string, { name: string; networks: NetworkWithdrawConfig[] }> = {
-  OEN: {
+  ONXC: {
     name: 'Oenexa (Native)',
     networks: [
       {

@@ -62,7 +62,7 @@ export interface InDepthCoinInfo {
 }
 
 export const LISTED_COIN_MAPPINGS: Record<string, { id: string; name: string; category: string }> = {
-  OEN: { id: 'oenexa', name: 'Oenexa', category: 'Layer 1' },
+  ONXC: { id: 'oenexa', name: 'Oenexa', category: 'Layer 1' },
   BTC: { id: 'bitcoin', name: 'Bitcoin', category: 'Layer 1' },
   ETH: { id: 'ethereum', name: 'Ethereum', category: 'Layer 1' },
   USDT: { id: 'tether', name: 'Tether USD', category: 'Stablecoin' },
@@ -91,11 +91,11 @@ export const LISTED_COIN_MAPPINGS: Record<string, { id: string; name: string; ca
  * Ensures zero delay and robust offline resilience.
  */
 export const PRE_CACHED_COIN_PROFILES: Record<string, Partial<InDepthCoinInfo>> = {
-  OEN: {
+  ONXC: {
     id: 'oenexa',
-    symbol: 'OEN',
+    symbol: 'ONXC',
     name: 'Oenexa',
-    pair: 'OENUSDT',
+    pair: 'ONXCUSDT',
     logoUrl: '/favicon.ico',
     rank: 10,
     genesisDate: '2026-10-01',
@@ -110,14 +110,14 @@ export const PRE_CACHED_COIN_PROFILES: Record<string, Partial<InDepthCoinInfo>> 
     circulatingSupply: 10000000,
     totalSupply: 100000000,
     maxSupply: 100000000,
-    description: 'Oenexa (OEN) is the native post-quantum cryptographic Layer-1 blockchain featuring NIST FIPS 204 ML-DSA-65 signatures, ML-KEM-768 key encapsulation, pure-Go WASM virtual machine, and dual-pool zero-knowledge shielded privacy.',
+    description: 'Open Network for the Next Generation Coin (ONXC) is the native currency of the OENEXA post-quantum Layer-1 blockchain featuring NIST FIPS 204 ML-DSA-65 signatures, ML-KEM-768 key encapsulation, pure-Go WASM virtual machine, and dual-pool zero-knowledge shielded privacy.',
     keyHighlights: [
       'NIST FIPS 204 ML-DSA-65 post-quantum signature security.',
       'Sub-2 second deterministic PBFT consensus finality.',
       'Native dual-pool shielded privacy with zero-knowledge turnstile verification.',
-      'Nano-OEN base units with fixed 100,000,000 OEN hard cap supply.'
+      'Nano-ONXC base units with fixed 100,000,000 ONXC hard cap supply.'
     ],
-    tokenomicsSummary: '100,000,000 OEN max supply. 10% genesis circulating supply with dynamic base fee burning on every transaction.',
+    tokenomicsSummary: '100,000,000 ONXC max supply. 10% genesis circulating supply with dynamic base fee burning on every transaction.',
     founders: 'Oenexa Core Architecture Research Group',
     contracts: [],
     links: {

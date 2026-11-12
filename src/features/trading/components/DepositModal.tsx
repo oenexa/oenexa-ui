@@ -24,14 +24,14 @@ export interface NetworkConfig {
 }
 
 const SUPPORTED_ASSETS: Record<string, { name: string; networks: NetworkConfig[] }> = {
-  OEN: {
+  ONXC: {
     name: 'Oenexa (Native)',
     networks: [
       {
         id: 'OENEXA',
         name: 'Oenexa L1 (Post-Quantum Native)',
         protocol: 'ML-DSA-65 / ML-KEM-768 PBFT',
-        minDeposit: '1.00 OEN',
+        minDeposit: '1.00 ONXC',
         confirmations: '1 Confirmation (~2s)',
         hasTag: false,
         addressPrefix: '0x',
@@ -40,7 +40,7 @@ const SUPPORTED_ASSETS: Record<string, { name: string; networks: NetworkConfig[]
         id: 'OENEXA_SHIELDED',
         name: 'Oenexa Shielded Pool (Dual-Pool Privacy)',
         protocol: 'Zero-Knowledge Shielded Pool',
-        minDeposit: '5.00 OEN',
+        minDeposit: '5.00 ONXC',
         confirmations: '1 Confirmation (~2s)',
         hasTag: false,
         addressPrefix: '0x',

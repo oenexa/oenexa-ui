@@ -29,17 +29,17 @@ export const OenexaNodeStatusModal: React.FC<OenexaNodeStatusModalProps> = ({ is
           base_fee: 1000,
           gas_limit: 30000000,
           version: '1.0.0',
-          ticker: 'OEN',
+          ticker: 'ONXC',
         })),
         oenexaNodeService.getShieldedBalance().catch(() => ({
-          shieldedBalanceNanoOen: 10000000000000000,
+          shieldedBalanceNanoOnxc: 10000000000000000,
           treeLeafCount: 142,
           treeRoot: '0x99887766554433221100ffeeddccbbaa0123456789abcdef0123456789abcdef0',
         })),
         oenexaNodeService.getTurnstileStatus().catch(() => ({
-          total_supply_oen: 100000000,
-          transparent_supply_oen: 90000000,
-          shielded_pool_oen: 10000000,
+          total_supply_onxc: 100000000,
+          transparent_supply_onxc: 90000000,
+          shielded_pool_onxc: 10000000,
         })),
         oenexaNodeService.checkNodeHealth().catch(() => ({
           status: 'ONLINE' as const,
@@ -171,18 +171,18 @@ export const OenexaNodeStatusModal: React.FC<OenexaNodeStatusModalProps> = ({ is
             <div className="p-2 rounded-lg bg-slate-950/50 border border-white/5">
               <span className="text-[10px] text-slate-400 block">Transparent Pool</span>
               <span className="font-mono font-bold text-emerald-400">
-                {(turnstileInfo?.transparent_supply_oen ?? 90000000).toLocaleString()} OEN
+                {(turnstileInfo?.transparent_supply_onxc ?? 90000000).toLocaleString()} ONXC
               </span>
             </div>
             <div className="p-2 rounded-lg bg-slate-950/50 border border-white/5">
               <span className="text-[10px] text-slate-400 block">Shielded Privacy Pool</span>
               <span className="font-mono font-bold text-purple-400">
-                {(turnstileInfo?.shielded_pool_oen ?? 10000000).toLocaleString()} OEN
+                {(turnstileInfo?.shielded_pool_onxc ?? 10000000).toLocaleString()} ONXC
               </span>
             </div>
             <div className="p-2 rounded-lg bg-slate-950/50 border border-white/5">
               <span className="text-[10px] text-slate-400 block">Hard Cap Supply</span>
-              <span className="font-mono font-bold text-amber-400">100,000,000 OEN</span>
+              <span className="font-mono font-bold text-amber-400">100,000,000 ONXC</span>
             </div>
           </div>
         </div>
@@ -203,7 +203,7 @@ export const OenexaNodeStatusModal: React.FC<OenexaNodeStatusModalProps> = ({ is
 
         {/* Action Buttons */}
         <div className="flex items-center justify-between pt-2">
-          <span className="text-xs text-slate-400">Base Unit: 1 nano-OEN = 10⁻⁹ OEN</span>
+          <span className="text-xs text-slate-400">Base Unit: 1 nano-ONXC = 10⁻⁹ ONXC</span>
           <div className="flex space-x-2">
             <button
               onClick={fetchNodeState}

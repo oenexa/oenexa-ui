@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { userService } from '../services/userService';
+import { oenexaSessionStore, type SessionSnapshot } from '../utils/sessionStore';
 
 export interface AuthUser {
   email: string | null;
@@ -8,67 +9,71 @@ export interface AuthUser {
 }
 
 export const useAuth = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return Boolean(localStorage.getItem('oenexa_jwt'));
-  });
-  const [userEmail, setUserEmail] = useState<string | null>(() => {
-    return localStorage.getItem('oenexa_email');
-  });
-  const [username, setUsername] = useState<string | null>(() => {
-    return localStorage.getItem('oenexa_username');
-  });
+  const [session, setSession] = useState<SessionSnapshot>(() => oenexaSessionStore.getSnapshot());
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = localStorage.getItem('oenexa_jwt');
-    const storedEmail = localStorage.getItem('oenexa_email');
-    const storedUsername = localStorage.getItem('oenexa_username');
-
-    if (token) {
-      setIsAuthenticated(true);
-      setUserEmail(storedEmail);
-      setUsername(storedUsername || (storedEmail ? storedEmail.split('@')[0] : 'User'));
-    } else {
-      setIsAuthenticated(false);
-      setUserEmail(null);
-      setUsername(null);
+    const unsubscribe = oenexaSessionStore.subscribe(setSession);
+    // Hydrate non-sensitive profile if BFF cookie session exists in live browser environments
+    if (
+      !oenexaSessionStore.getSnapshot().isAuthenticated &&
+      typeof window !== 'undefined' &&
+      import.meta.env?.MODE !== 'test'
+    ) {
+      fetch('/api/v1/auth/me', { method: 'GET', credentials: 'include' })
+        .then(async (res) => {
+          if (!res.ok) return;
+          const data = await res.json();
+          oenexaSessionStore.setSession(
+            null,
+            data.email || null,
+            data.username || (data.email ? data.email.split('@')[0] : 'User'),
+            Array.isArray(data.roles) ? data.roles : ['ROLE_USER'],
+            data.kycTier || data.kyc_tier || null
+          );
+        })
+        .catch(() => {
+          // Ignore unauthenticated session probes silently
+        });
     }
+    return unsubscribe;
   }, []);
 
   const login = useCallback(
-    (token: string, email?: string | null, user?: string | null, refreshToken?: string | null) => {
-      localStorage.setItem('oenexa_jwt', token);
-      if (email) {
-        localStorage.setItem('oenexa_email', email);
-        setUserEmail(email);
-      }
+    (token: string, email?: string | null, user?: string | null, _refreshToken?: string | null) => {
       const resolvedUser = user || (email ? email.split('@')[0] : 'User');
-      localStorage.setItem('oenexa_username', resolvedUser);
-      setUsername(resolvedUser);
+      oenexaSessionStore.setSession(token, email || null, resolvedUser);
 
-      // Record in verified real users list
-      userService.registerUser({ username: resolvedUser, email: email || undefined });
-
-      if (refreshToken) {
-        localStorage.setItem('oenexa_refresh_token', refreshToken);
+      if (email && typeof window !== 'undefined' && window.localStorage) {
+        localStorage.setItem('oenexa_email', email);
+        localStorage.setItem('oenexa_username', resolvedUser);
       }
 
-      setIsAuthenticated(true);
+      userService.registerUser({ username: resolvedUser, email: email || undefined });
       navigate('/trade');
     },
     [navigate]
   );
 
   const logout = useCallback(() => {
-    localStorage.removeItem('oenexa_jwt');
-    localStorage.removeItem('oenexa_email');
-    localStorage.removeItem('oenexa_username');
-    localStorage.removeItem('oenexa_refresh_token');
-    setIsAuthenticated(false);
-    setUserEmail(null);
-    setUsername(null);
+    oenexaSessionStore.clear();
+    if (typeof window !== 'undefined' && window.localStorage) {
+      localStorage.removeItem('oenexa_email');
+      localStorage.removeItem('oenexa_username');
+    }
+    if (typeof fetch === 'function' && import.meta.env?.MODE !== 'test') {
+      fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+    }
     navigate('/login');
   }, [navigate]);
 
-  return { isAuthenticated, userEmail, username, login, logout };
+  return {
+    isAuthenticated: session.isAuthenticated,
+    userEmail: session.email,
+    username: session.username,
+    roles: session.roles,
+    kycTier: session.kycTier,
+    login,
+    logout,
+  };
 };

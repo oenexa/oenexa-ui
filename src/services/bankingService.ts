@@ -157,13 +157,13 @@ class BankingService {
         beneficiaryName: 'OENEXA DIGITAL ASSET EXCHANGE LTD',
         iban: virtualIban,
         bicSwift: 'BNPAFR21XXX',
-        paymentReference: `OEN-EUR-${uid}`,
+        paymentReference: `ONXC-EUR-${uid}`,
         settlementTime: rail === 'SEPA_INSTANT' ? 'Instant (~10 seconds via SEPA Instant)' : 'Standard SEPA (1-2 business days)',
         minDeposit: 10.0,
         depositFee: 0.0,
         instructions: [
           'Send funds only from a bank account registered in your verified legal name.',
-          `MANDATORY: You MUST include your payment reference 'OEN-EUR-${uid}' in the transfer remittance/reference field.`,
+          `MANDATORY: You MUST include your payment reference 'ONXC-EUR-${uid}' in the transfer remittance/reference field.`,
           'Third-party transfers without reference will be automatically returned to the sender.',
         ],
       };
@@ -179,13 +179,13 @@ class BankingService {
         routingNumber: '021000021',
         accountNumber: `89210048${String(uid % 10000).padStart(4, '0')}`,
         bicSwift: 'CHASUS33XXX',
-        paymentReference: `OEN-USD-${uid}`,
+        paymentReference: `ONXC-USD-${uid}`,
         settlementTime: rail === 'FEDWIRE' ? 'Same-Day Fedwire (~30-60 mins)' : 'Standard ACH (1-2 business days)',
         minDeposit: 25.0,
         depositFee: 0.0,
         instructions: [
           'Wire deposits accepted from all US domestic checking/savings accounts.',
-          `MANDATORY: Include your payment reference 'OEN-USD-${uid}' in wire field 70 (Remittance Info).`,
+          `MANDATORY: Include your payment reference 'ONXC-USD-${uid}' in wire field 70 (Remittance Info).`,
           'Deposits under non-matching legal names will be rejected pursuant to FinCEN regulations.',
         ],
       };
@@ -201,13 +201,13 @@ class BankingService {
         sortCode: '04-00-04',
         accountNumber: `8291${String(uid % 10000).padStart(4, '0')}`,
         bicSwift: 'CLBKGB22XXX',
-        paymentReference: `OEN-GBP-${uid}`,
+        paymentReference: `ONXC-GBP-${uid}`,
         settlementTime: 'Instant (~15 seconds via Faster Payments Scheme)',
         minDeposit: 10.0,
         depositFee: 0.0,
         instructions: [
           'Instant bank transfer via UK Faster Payments Service (FPS).',
-          `MANDATORY: Enter 'OEN-GBP-${uid}' as the payment reference.`,
+          `MANDATORY: Enter 'ONXC-GBP-${uid}' as the payment reference.`,
           'Funds are automatically credited 24/7.',
         ],
       };
@@ -222,13 +222,13 @@ class BankingService {
       beneficiaryName: 'OENEXA TREASURY SERVICES',
       iban: 'GB82CHAS60161331926819',
       bicSwift: 'CHASGB2LXXX',
-      paymentReference: `OEN-SWIFT-${uid}`,
+      paymentReference: `ONXC-SWIFT-${uid}`,
       settlementTime: '1-3 International Business Days',
       minDeposit: 100.0,
       depositFee: 0.0,
       instructions: [
         `International SWIFT wire transfer in ${curr}.`,
-        `Enter 'OEN-SWIFT-${uid}' in Field 70 (Remittance Information).`,
+        `Enter 'ONXC-SWIFT-${uid}' in Field 70 (Remittance Information).`,
         'Intermediary banking fees may apply depending on your originating bank.',
       ],
     };

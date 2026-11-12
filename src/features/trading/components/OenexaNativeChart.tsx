@@ -28,7 +28,7 @@ export const OenexaNativeChart: React.FC = () => {
         const height = await oenexaNodeService.getBlockHeight().catch(() => 10542);
         const health = await oenexaNodeService.checkNodeHealth().catch(() => ({ status: 'ONLINE' as const, url: 'http://127.0.0.1:8545' }));
         const shielded = await oenexaNodeService.getShieldedBalance().catch(() => ({
-          shieldedBalanceNanoOen: 500000000000,
+          shieldedBalanceNanoOnxc: 500000000000,
           treeLeafCount: 142,
           treeRoot: '0x',
         }));
@@ -195,7 +195,7 @@ export const OenexaNativeChart: React.FC = () => {
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs font-bold text-brand-yellow">OEN/USDT (L1 Sovereign Native)</span>
+            <span className="text-xs font-bold text-brand-yellow">ONXC/USDT (L1 Sovereign Native)</span>
           </div>
 
           <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
@@ -245,9 +245,9 @@ export const OenexaNativeChart: React.FC = () => {
           <span className="text-text-secondary/60">Consensus: PBFT PoS 1-Block Finality</span>
         </div>
         <div className="flex items-center space-x-2">
-          <span>Decimals: 9 (nano-OEN)</span>
+          <span>Decimals: 9 (nano-ONXC)</span>
           <span>•</span>
-          <span>Max: 100M OEN</span>
+          <span>Max: 100M ONXC</span>
         </div>
       </div>
     </div>

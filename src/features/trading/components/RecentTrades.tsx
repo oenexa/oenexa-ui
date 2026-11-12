@@ -43,7 +43,7 @@ export const RecentTrades: React.FC = () => {
   // Fetch real recent trades from institutional Binance exchange for external pairs
   useEffect(() => {
     let isSubscribed = true;
-    if (activePair !== 'OENUSDT') {
+    if (activePair !== 'ONXCUSDT') {
       fetch(`https://api.binance.com/api/v3/trades?symbol=${activePair}&limit=28`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {

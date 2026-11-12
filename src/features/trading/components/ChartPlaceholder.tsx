@@ -10,8 +10,8 @@ export const ChartPlaceholder: React.FC = () => {
   const activePair = rawSymbol.toUpperCase();
   const baseAsset = activePair.replace('USDT', '');
 
-  // If the active asset is OEN, render the Sovereign Native Post-Quantum Chart
-  if (baseAsset === 'OEN') {
+  // If the active asset is ONXC, render the Sovereign Native Post-Quantum Chart
+  if (baseAsset === 'ONXC') {
     return <OenexaNativeChart />;
   }
 

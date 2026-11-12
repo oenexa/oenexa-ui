@@ -3,9 +3,9 @@
  * 
  * Provides direct RPC and REST interaction with oenexa-node daemon (port 8545).
  * Connects to:
- * - JSON-RPC: oen_chainInfo, oen_blockHeight, oen_blockByHeight, oen_getBalance,
- *             oen_getShieldedBalance, oen_getTurnstileStatus, oen_sendRawTransaction,
- *             oen_feeEstimate, eth_blockNumber, eth_getBalance
+ * - JSON-RPC: onxc_chainInfo, onxc_blockHeight, onxc_blockByHeight, onxc_getBalance,
+ *             onxc_getShieldedBalance, onxc_getTurnstileStatus, onxc_sendRawTransaction,
+ *             onxc_feeEstimate, eth_blockNumber, eth_getBalance
  * - REST: /healthz, /api/status
  */
 
@@ -65,20 +65,20 @@ export interface OenexaFeeEstimate {
 }
 
 export interface OenexaAccountBalance {
-  balanceNanoOen: number;
-  balanceOen: number;
+  balanceNanoOnxc: number;
+  balanceOnxc: number;
 }
 
 export interface OenexaShieldedBalance {
-  shieldedBalanceNanoOen: number;
+  shieldedBalanceNanoOnxc: number;
   treeLeafCount: number;
   treeRoot: string;
 }
 
 export interface OenexaTurnstileStatus {
-  total_supply_oen: number;
-  transparent_supply_oen: number;
-  shielded_pool_oen: number;
+  total_supply_onxc: number;
+  transparent_supply_onxc: number;
+  shielded_pool_onxc: number;
 }
 
 export class OenexaNodeService {
@@ -126,12 +126,12 @@ export class OenexaNodeService {
   }
 
   public async getChainInfo(): Promise<OenexaChainInfo> {
-    return this.callJsonRpc<OenexaChainInfo>('oen_chainInfo', []);
+    return this.callJsonRpc<OenexaChainInfo>('onxc_chainInfo', []);
   }
 
   public async getBlockHeight(): Promise<number> {
     try {
-      const height = await this.callJsonRpc<number>('oen_blockHeight', []);
+      const height = await this.callJsonRpc<number>('onxc_blockHeight', []);
       return typeof height === 'number' ? height : parseInt(String(height), 16) || 0;
     } catch {
       const hex = await this.callJsonRpc<string>('eth_blockNumber', []);
@@ -140,39 +140,41 @@ export class OenexaNodeService {
   }
 
   public async getBlockByHeight(height: number): Promise<OenexaBlockInfo> {
-    return this.callJsonRpc<OenexaBlockInfo>('oen_blockByHeight', [height]);
+    return this.callJsonRpc<OenexaBlockInfo>('onxc_blockByHeight', [height]);
   }
 
   public async getBalance(address: string): Promise<OenexaAccountBalance> {
-    const res = await this.callJsonRpc<Record<string, unknown>>('oen_getBalance', [address]);
-    const nanoOen = Number(res?.balance_nano_oen ?? res?.balance ?? 0);
-    const oen = typeof res?.balance_oen === 'number' ? res.balance_oen : nanoOen / 1_000_000_000;
+    const res = await this.callJsonRpc<Record<string, unknown>>('onxc_getBalance', [address]);
+    const nanoOnxc = Number(res?.balance_nano_onxc ?? res?.balance ?? 0);
+    const onxc = typeof res?.balance_onxc === 'number' ? res.balance_onxc : nanoOnxc / 1_000_000_000;
     return {
-      balanceNanoOen: nanoOen,
-      balanceOen: oen,
+      balanceNanoOnxc: nanoOnxc,
+      balanceOnxc: onxc,
     };
   }
 
   public async getShieldedBalance(): Promise<OenexaShieldedBalance> {
-    const res = await this.callJsonRpc<Record<string, unknown>>('oen_getShieldedBalance', []);
+    const res = await this.callJsonRpc<Record<string, unknown>>('onxc_getShieldedBalance', []);
     return {
-      shieldedBalanceNanoOen: Number(res?.shielded_balance_nano_oen ?? 0),
+      shieldedBalanceNanoOnxc: Number(res?.shielded_balance_nano_onxc ?? 0),
       treeLeafCount: Number(res?.tree_leaf_count ?? 0),
       treeRoot: String(res?.tree_root ?? ''),
     };
   }
 
   public async getTurnstileStatus(): Promise<OenexaTurnstileStatus> {
-    const res = await this.callJsonRpc<Record<string, unknown>>('oen_getTurnstileStatus', []);
+    const res = await this.callJsonRpc<Record<string, unknown>>('onxc_getTurnstileStatus', []);
+    const toOnxc = (nanoVal: unknown, unitVal: unknown) =>
+      nanoVal !== undefined ? Number(nanoVal) / 1_000_000_000 : Number(unitVal ?? 0);
     return {
-      total_supply_oen: Number(res?.total_supply_oen ?? 0),
-      transparent_supply_oen: Number(res?.transparent_supply_oen ?? 0),
-      shielded_pool_oen: Number(res?.shielded_pool_oen ?? 0),
+      total_supply_onxc: toOnxc(res?.total_supply_nano_onxc, res?.total_supply_onxc),
+      transparent_supply_onxc: toOnxc(res?.transparent_supply_nano_onxc, res?.transparent_supply_onxc),
+      shielded_pool_onxc: toOnxc(res?.shielded_supply_nano_onxc, res?.shielded_pool_onxc),
     };
   }
 
   public async estimateFee(): Promise<OenexaFeeEstimate> {
-    return this.callJsonRpc<OenexaFeeEstimate>('oen_feeEstimate', []);
+    return this.callJsonRpc<OenexaFeeEstimate>('onxc_feeEstimate', []);
   }
 
   public async checkNodeHealth(): Promise<{ status: 'ONLINE' | 'OFFLINE'; url: string; height?: number }> {

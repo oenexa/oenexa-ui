@@ -32,7 +32,7 @@ export interface CoinMarketData {
 }
 
 export const OFFICIAL_COINS: CoinDefinition[] = [
-  { symbol: 'OEN', name: 'Oenexa (Native)', pair: 'OENUSDT', category: 'Layer 1', precision: 4, defaultPrice: 12.50, defaultChange: 8.45 },
+  { symbol: 'ONXC', name: 'Oenexa (Native)', pair: 'ONXCUSDT', category: 'Layer 1', precision: 4, defaultPrice: 12.50, defaultChange: 8.45 },
   { symbol: 'BTC', name: 'Bitcoin', pair: 'BTCUSDT', category: 'Popular', precision: 2, defaultPrice: 75140, defaultChange: 1.2 },
   { symbol: 'ETH', name: 'Ethereum', pair: 'ETHUSDT', category: 'Popular', precision: 2, defaultPrice: 2130, defaultChange: 0.5 },
   { symbol: 'USDT', name: 'Tether USD', pair: 'USDTUSDT', category: 'Popular', precision: 4, defaultPrice: 1.0000, defaultChange: 0.0 },
@@ -152,8 +152,8 @@ class MarketDataService {
   }
 
   public async fetchInitialData(): Promise<void> {
-    // Exclude native OEN from Binance query because Binance rejects unlisted symbols
-    const externalPairs = OFFICIAL_COINS.filter((c) => c.symbol !== 'OEN').map((c) => c.pair);
+    // Exclude native ONXC from Binance query because Binance rejects unlisted symbols
+    const externalPairs = OFFICIAL_COINS.filter((c) => c.symbol !== 'ONXC').map((c) => c.pair);
     const symbolsParam = encodeURIComponent(JSON.stringify(externalPairs));
 
     for (const baseUrl of REST_ENDPOINTS) {
@@ -192,17 +192,17 @@ class MarketDataService {
       }
     }
 
-    // Also fetch native OEN live telemetry from oenexa-core / oenexa-node
-    await this.fetchNativeOenData();
+    // Also fetch native ONXC live telemetry from oenexa-core / oenexa-node
+    await this.fetchNativeOnxcData();
   }
 
-  private async fetchNativeOenData(): Promise<void> {
+  private async fetchNativeOnxcData(): Promise<void> {
     try {
-      const res = await fetch('/api/v1/market/ticker?symbol=OEN-USDT');
+      const res = await fetch('/api/v1/market/ticker?symbol=ONXC-USDT');
       if (res.ok) {
         const item = await res.json();
         if (item && item.price) {
-          this.updateFromTicker('OENUSDT', {
+          this.updateFromTicker('ONXCUSDT', {
             lastPrice: item.price.toString(),
             priceChangePercent: (item.change24hPercent || 5.25).toString(),
             highPrice: (item.high24h || item.price * 1.05).toString(),

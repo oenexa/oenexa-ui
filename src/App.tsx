@@ -9,6 +9,7 @@ import MarketsPage from './pages/MarketsPage';
 import KycPage from './pages/KycPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import { SecurityCenterPage } from './pages/SecurityCenterPage';
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
             
             {/* Identity & KYC Verification Hub */}
             <Route path="/kyc" element={<KycPage />} />
+            <Route path="/security" element={<SecurityCenterPage />} />
             
             {/* Full-Page Auth Routes */}
             <Route path="/login" element={<Login />} />

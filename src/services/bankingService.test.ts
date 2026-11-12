@@ -25,7 +25,7 @@ describe('bankingService Suite', () => {
     expect(instructions.bankingRail).toBe('SEPA_INSTANT');
     expect(instructions.iban).toMatch(/^FR76/);
     expect(instructions.bicSwift).toBe('BNPAFR21XXX');
-    expect(instructions.paymentReference).toMatch(/^OEN-EUR-/);
+    expect(instructions.paymentReference).toMatch(/^ONXC-EUR-/);
     expect(instructions.instructions.length).toBeGreaterThan(0);
   });
 
@@ -35,14 +35,14 @@ describe('bankingService Suite', () => {
     expect(instructions.bankingRail).toBe('FEDWIRE');
     expect(instructions.routingNumber).toBe('021000021');
     expect(instructions.bankName).toBe('JPMorgan Chase Bank, N.A.');
-    expect(instructions.paymentReference).toMatch(/^OEN-USD-/);
+    expect(instructions.paymentReference).toMatch(/^ONXC-USD-/);
   });
 
   it('retrieves GBP Faster Payments instructions with sort code', async () => {
     const instructions = await bankingService.getDepositInstructions('GBP', 'FASTER_PAYMENTS');
     expect(instructions.currency).toBe('GBP');
     expect(instructions.sortCode).toBe('04-00-04');
-    expect(instructions.paymentReference).toMatch(/^OEN-GBP-/);
+    expect(instructions.paymentReference).toMatch(/^ONXC-GBP-/);
   });
 
   it('confirms bank deposit, generates transaction reference, and credits ledger balance', async () => {
@@ -53,7 +53,7 @@ describe('bankingService Suite', () => {
       amount: 5000,
       currency: 'EUR',
       bankingRail: 'SEPA_INSTANT',
-      paymentReference: 'OEN-EUR-1042',
+      paymentReference: 'ONXC-EUR-1042',
       senderLegalName: 'Alexander Vance',
       senderIban: 'FR7630006000011234567890189',
     });

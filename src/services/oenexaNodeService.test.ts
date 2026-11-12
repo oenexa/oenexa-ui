@@ -19,7 +19,7 @@ describe('OenexaNodeService Suite', () => {
     expect(service.getRpcUrl()).toBe('http://192.168.1.100:8545');
   });
 
-  it('retrieves chain info via oen_chainInfo', async () => {
+  it('retrieves chain info via onxc_chainInfo', async () => {
     const mockChainInfo = {
       chain_id: 1101,
       network_id: 1101,
@@ -30,7 +30,7 @@ describe('OenexaNodeService Suite', () => {
       base_fee: 1000,
       gas_limit: 30000000,
       version: '1.0.0',
-      ticker: 'OEN',
+      ticker: 'ONXC',
     };
 
     global.fetch = vi.fn().mockResolvedValue({
@@ -44,14 +44,14 @@ describe('OenexaNodeService Suite', () => {
 
     const info = await service.getChainInfo();
     expect(info.chain_id).toBe(1101);
-    expect(info.ticker).toBe('OEN');
+    expect(info.ticker).toBe('ONXC');
     expect(info.height).toBe(42000);
     expect(fetch).toHaveBeenCalledWith('http://127.0.0.1:8545', expect.objectContaining({
       method: 'POST',
     }));
   });
 
-  it('retrieves block height via oen_blockHeight', async () => {
+  it('retrieves block height via onxc_blockHeight', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -65,7 +65,7 @@ describe('OenexaNodeService Suite', () => {
     expect(height).toBe(98765);
   });
 
-  it('falls back to eth_blockNumber if oen_blockHeight fails', async () => {
+  it('falls back to eth_blockNumber if onxc_blockHeight fails', async () => {
     global.fetch = vi
       .fn()
       .mockRejectedValueOnce(new Error('Method not found'))
@@ -127,22 +127,22 @@ describe('OenexaNodeService Suite', () => {
     expect(block.transactions?.[0].amount).toBe(5000000000);
   });
 
-  it('retrieves account balance and converts nano-OEN to OEN', async () => {
+  it('retrieves account balance and converts nano-ONXC to ONXC', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
         jsonrpc: '2.0',
         id: 1,
         result: {
-          balance_nano_oen: 15000000000, // 15 OEN
-          balance_oen: 15.0,
+          balance_nano_onxc: 15000000000, // 15 ONXC
+          balance_onxc: 15.0,
         },
       }),
     } as Response);
 
     const bal = await service.getBalance('0x1234567890abcdef');
-    expect(bal.balanceNanoOen).toBe(15000000000);
-    expect(bal.balanceOen).toBe(15.0);
+    expect(bal.balanceNanoOnxc).toBe(15000000000);
+    expect(bal.balanceOnxc).toBe(15.0);
   });
 
   it('retrieves shielded pool balance and tree info', async () => {
@@ -152,7 +152,7 @@ describe('OenexaNodeService Suite', () => {
         jsonrpc: '2.0',
         id: 1,
         result: {
-          shielded_balance_nano_oen: 500000000000,
+          shielded_balance_nano_onxc: 500000000000,
           tree_leaf_count: 142,
           tree_root: '0xtreeroot123456',
         },
@@ -160,7 +160,7 @@ describe('OenexaNodeService Suite', () => {
     } as Response);
 
     const shielded = await service.getShieldedBalance();
-    expect(shielded.shieldedBalanceNanoOen).toBe(500000000000);
+    expect(shielded.shieldedBalanceNanoOnxc).toBe(500000000000);
     expect(shielded.treeLeafCount).toBe(142);
     expect(shielded.treeRoot).toBe('0xtreeroot123456');
   });

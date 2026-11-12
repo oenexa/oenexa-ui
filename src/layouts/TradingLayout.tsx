@@ -11,6 +11,7 @@ import { useWallet } from '../hooks/useWallet';
 import { useKyc } from '../hooks/useKyc';
 import { KycVerificationModal } from '../components/kyc/KycVerificationModal';
 import { OenexaNodeStatusModal } from '../components/node/OenexaNodeStatusModal';
+import { OenexaEcosystemBar } from '../components/navigation/OenexaEcosystemBar';
 
 export const TradingLayout: React.FC = () => {
   const { isAuthenticated, userEmail, username, logout } = useAuth();
@@ -18,7 +19,7 @@ export const TradingLayout: React.FC = () => {
   const { t } = useLanguage();
   const { available } = useWallet();
   const usdtBalance = available('USDT');
-  const oenBalance = available('OEN');
+  const onxcBalance = available('ONXC');
   const { isTier2OrAbove, isVerified, isKycModalOpen, openKycModal, closeKycModal } = useKyc();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,6 +58,7 @@ export const TradingLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-bg-base text-text-primary">
+      <OenexaEcosystemBar activeProduct="exchange" />
       {/* Top Navigation Bar */}
       <header className="h-16 flex items-center px-4 bg-bg-panel border-b border-border justify-between shrink-0">
         <div className="flex items-center space-x-6">
@@ -101,7 +103,7 @@ export const TradingLayout: React.FC = () => {
             title="View Oenexa Layer-1 Blockchain Daemon Status"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>OEN Node :8545</span>
+            <span>ONXC Node :8545</span>
           </button>
 
           {isAuthenticated ? (
@@ -114,9 +116,9 @@ export const TradingLayout: React.FC = () => {
               </div>
 
               <div className="hidden xl:flex items-center space-x-1.5 bg-bg-base/80 border border-border px-2.5 py-1.5 rounded-lg text-xs">
-                <span className="text-brand-yellow font-medium">OEN:</span>
+                <span className="text-brand-yellow font-medium">ONXC:</span>
                 <span className="font-mono font-bold text-text-primary">
-                  {oenBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {onxcBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
               <button

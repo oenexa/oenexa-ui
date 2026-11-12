@@ -3,30 +3,49 @@
 @tailwind utilities;
 
 :root {
-  --color-bg-base: #0b0e14;
-  --color-bg-panel: #151922;
-  --color-bg-hover: #1f2533;
-  --color-text-primary: #f0f3f6;
-  --color-text-secondary: #8c9ba8;
-  --color-text-muted: #5a6878;
-  --color-border: #232b3b;
+  --ox-bg-canvas: #0b0e14;
+  --ox-bg-surface: #151922;
+  --ox-bg-elevated: #1f2533;
+  --ox-text-primary: #f0f3f6;
+  --ox-text-secondary: #8c9ba8;
+  --ox-text-muted: #5a6878;
+  --ox-border-subtle: #232b3b;
+  --ox-accent-primary: #f0b90b;
+  --ox-accent-positive: #10b981;
+  --ox-accent-danger: #ef4444;
+
+  --color-bg-base: var(--ox-bg-canvas);
+  --color-bg-panel: var(--ox-bg-surface);
+  --color-bg-hover: var(--ox-bg-elevated);
+  --color-text-primary: var(--ox-text-primary);
+  --color-text-secondary: var(--ox-text-secondary);
+  --color-text-muted: var(--ox-text-muted);
+  --color-border: var(--ox-border-subtle);
 }
 
 html.dark, body.dark {
-  --color-bg-base: #0b0e14;
-  --color-bg-panel: #151922;
-  --color-bg-hover: #1f2533;
-  --color-text-primary: #f0f3f6;
+  --ox-bg-canvas: #0b0e14;
+  --ox-bg-surface: #151922;
+  --ox-bg-elevated: #1f2533;
+  --ox-text-primary: #f0f3f6;
+  --color-bg-base: var(--ox-bg-canvas);
+  --color-bg-panel: var(--ox-bg-surface);
+  --color-bg-hover: var(--ox-bg-elevated);
+  --color-text-primary: var(--ox-text-primary);
   --color-text-secondary: #8c9ba8;
   --color-text-muted: #5a6878;
   --color-border: #232b3b;
 }
 
 html.light, body.light {
-  --color-bg-base: #f4f6fa;
-  --color-bg-panel: #ffffff;
-  --color-bg-hover: #eaedf2;
-  --color-text-primary: #0f1419;
+  --ox-bg-canvas: #f4f6fa;
+  --ox-bg-surface: #ffffff;
+  --ox-bg-elevated: #eaedf2;
+  --ox-text-primary: #0f1419;
+  --color-bg-base: var(--ox-bg-canvas);
+  --color-bg-panel: var(--ox-bg-surface);
+  --color-bg-hover: var(--ox-bg-elevated);
+  --color-text-primary: var(--ox-text-primary);
   --color-text-secondary: #4b5866;
   --color-text-muted: #788696;
   --color-border: #dbe0e8;

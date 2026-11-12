@@ -117,7 +117,7 @@ describe('DepositModal Suite', () => {
       beneficiaryName: 'OENEXA DIGITAL ASSET EXCHANGE LTD',
       iban: 'FR7630006000010000000104289',
       bicSwift: 'BNPAFR21XXX',
-      paymentReference: 'OEN-EUR-1042',
+      paymentReference: 'ONXC-EUR-1042',
       settlementTime: 'Instant (~10 seconds via SEPA Instant)',
       minDeposit: 10.0,
       depositFee: 0.0,
@@ -132,7 +132,7 @@ describe('DepositModal Suite', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/BNP Paribas/i)).toBeInTheDocument();
-      expect(screen.getAllByText(/OEN-EUR-1042/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/ONXC-EUR-1042/i).length).toBeGreaterThan(0);
       expect(screen.getByRole('button', { name: /Confirm Inbound Transfer & Credit Asset/i })).toBeInTheDocument();
     });
   });
@@ -146,7 +146,7 @@ describe('DepositModal Suite', () => {
       beneficiaryName: 'OENEXA',
       iban: 'FR7630006000010000000104289',
       bicSwift: 'BNPAFR21XXX',
-      paymentReference: 'OEN-EUR-9999',
+      paymentReference: 'ONXC-EUR-9999',
       settlementTime: 'Instant (~10 seconds)',
       minDeposit: 10.0,
       depositFee: 0.0,
@@ -158,7 +158,7 @@ describe('DepositModal Suite', () => {
       amount: 5000,
       currency: 'EUR',
       bankingRail: 'SEPA_INSTANT',
-      paymentReference: 'OEN-EUR-9999',
+      paymentReference: 'ONXC-EUR-9999',
       senderLegalName: 'Alexander Vance',
       bankTransactionReference: 'SEPA-E2E-TEST1234',
       status: 'CONFIRMED',

@@ -17,7 +17,7 @@ export const TradingOrdersPanel: React.FC<TradingOrdersPanelProps> = ({
   const [copiedTx, setCopiedTx] = useState<string | null>(null);
 
   const { orders, openOrders, cancelOrder, balances } = useWallet();
-  const { price: oenPrice } = useMarketData('OENUSDT');
+  const { price: onxcPrice } = useMarketData('ONXCUSDT');
   const { price: btcPrice } = useMarketData('BTCUSDT');
   const { price: ethPrice } = useMarketData('ETHUSDT');
   const { price: solPrice } = useMarketData('SOLUSDT');
@@ -42,7 +42,7 @@ export const TradingOrdersPanel: React.FC<TradingOrdersPanelProps> = ({
 
   const assetList = [
     { symbol: 'USDT', name: 'Tether USD', rate: 1.0 },
-    { symbol: 'OEN', name: 'Oenexa Native Coin', rate: oenPrice || 12.50 },
+    { symbol: 'ONXC', name: 'Open Network for the Next Generation Coin', rate: onxcPrice || 12.50 },
     { symbol: 'BTC', name: 'Bitcoin', rate: btcPrice || 68450 },
     { symbol: 'ETH', name: 'Ethereum', rate: ethPrice || 3520 },
     { symbol: 'SOL', name: 'Solana', rate: solPrice || 185 },

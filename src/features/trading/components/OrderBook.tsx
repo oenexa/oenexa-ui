@@ -62,7 +62,7 @@ export const OrderBook: React.FC = () => {
   // Fetch real order book depth from institutional exchange API for external pairs
   useEffect(() => {
     let isSubscribed = true;
-    if (activePair !== 'OENUSDT') {
+    if (activePair !== 'ONXCUSDT') {
       fetch(`https://api.binance.com/api/v3/depth?symbol=${activePair}&limit=12`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {

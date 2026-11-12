@@ -47,7 +47,7 @@ describe('TradingOrdersPanel Component Suite', () => {
     await waitFor(() => {
       expect(screen.getByText(/Total Balance/i)).toBeInTheDocument();
       expect(screen.getByText(/Tether USD/i)).toBeInTheDocument();
-      expect(screen.getByText(/Oenexa Native Coin/i)).toBeInTheDocument();
+      expect(screen.getByText(/Open Network for the Next Generation Coin/i)).toBeInTheDocument();
     });
   });
 
