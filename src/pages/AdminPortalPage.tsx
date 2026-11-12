@@ -1,0 +1,95 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { OenexaEcosystemBar } from '../components/navigation/OenexaEcosystemBar';
+import { useAuth } from '../hooks/useAuth';
+
+const ADMIN_ROLES = new Set(['ADMIN', 'ROLE_ADMIN', 'SUPER_ADMIN', 'ROLE_SUPER_ADMIN']);
+
+export const AdminPortalPage: React.FC = () => {
+  const { isAuthenticated, username, userEmail, roles } = useAuth();
+  const isAdmin = isAuthenticated && roles.some((role) => ADMIN_ROLES.has(role.toUpperCase()));
+
+  return (
+    <div className="min-h-screen bg-[var(--ox-bg-canvas,#0b0e14)] text-[var(--ox-text-primary,#f0f3f6)] flex flex-col">
+      <OenexaEcosystemBar activeProduct="admin" />
+      <main className="max-w-5xl w-full mx-auto px-6 py-10 space-y-6">
+        <div className="flex items-center justify-between border-b border-[var(--ox-border-subtle,#232b3b)] pb-4">
+          <div>
+            <h1 className="text-2xl font-bold">OENEXA Admin & Governance Portal</h1>
+            <p className="text-sm text-[var(--ox-text-secondary,#8c9ba8)]">
+              Canonical Origin: admin.oenexa.com · Role-Gated Operations Console
+            </p>
+          </div>
+          <Link
+            to="/trade"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--ox-bg-elevated,#1f2533)] hover:opacity-90"
+          >
+            Back to Workspace
+          </Link>
+        </div>
+
+        {!isAdmin ? (
+          <section
+            data-testid="admin-access-gate"
+            className="p-6 rounded-xl bg-[var(--ox-bg-surface,#151922)] border border-amber-500/30 space-y-3"
+          >
+            <h2 className="text-base font-semibold text-amber-400">Administrator Role Required</h2>
+            <p className="text-sm text-[var(--ox-text-secondary,#8c9ba8)]">
+              {isAuthenticated
+                ? `Signed in as ${username || userEmail || 'User'}, but your session does not carry ADMIN privileges.`
+                : 'Sign in through OENXA ID (id.oenexa.com) with an authorized administrator account to access governance controls.'}
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              {!isAuthenticated && (
+                <Link
+                  to="/login"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--ox-accent-primary,#f0b90b)] text-black"
+                >
+                  Sign In with OENXA ID
+                </Link>
+              )}
+              <Link
+                to="/security"
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--ox-bg-elevated,#1f2533)] border border-[var(--ox-border-subtle,#232b3b)]"
+              >
+                Inspect Active Session
+              </Link>
+            </div>
+          </section>
+        ) : (
+          <div data-testid="admin-console-grid" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <section className="p-5 rounded-xl bg-[var(--ox-bg-surface,#151922)] border border-[var(--ox-border-subtle,#232b3b)] space-y-2">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--ox-text-secondary,#8c9ba8)]">
+                Asset & Ledger Governance
+              </h2>
+              <p className="text-xs text-[var(--ox-text-secondary,#8c9ba8)]">
+                Gateway endpoints: <code>/api/v1/admin/assets</code>, <code>/api/v1/admin/ledger</code>
+              </p>
+              <Link
+                to="/coins"
+                className="inline-block mt-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--ox-bg-elevated,#1f2533)]"
+              >
+                Open Coin Registry
+              </Link>
+            </section>
+
+            <section className="p-5 rounded-xl bg-[var(--ox-bg-surface,#151922)] border border-[var(--ox-border-subtle,#232b3b)] space-y-2">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--ox-text-secondary,#8c9ba8)]">
+                Custody & KYC Oversight
+              </h2>
+              <p className="text-xs text-[var(--ox-text-secondary,#8c9ba8)]">
+                Gateway endpoints: <code>/api/v1/admin/custody</code>, <code>/api/v1/kyc</code>
+              </p>
+              <Link
+                to="/kyc"
+                className="inline-block mt-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--ox-bg-elevated,#1f2533)]"
+              >
+                Open KYC Console
+              </Link>
+            </section>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};

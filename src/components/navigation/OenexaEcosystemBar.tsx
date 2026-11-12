@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 export type OenexaProductKey =
   | 'portal'
+  | 'coins'
   | 'exchange'
   | 'wallet'
   | 'pay'
@@ -10,6 +11,7 @@ export type OenexaProductKey =
   | 'ai'
   | 'oengo'
   | 'security'
+  | 'admin'
   | 'docs';
 
 interface EcosystemItem {
@@ -21,14 +23,16 @@ interface EcosystemItem {
 
 const ECOSYSTEM_ITEMS: EcosystemItem[] = [
   { id: 'portal', label: 'Portal', href: '/', internal: true },
-  { id: 'exchange', label: 'Exchange', href: '/trade', internal: true },
-  { id: 'wallet', label: 'Wallet', href: '/trade', internal: true },
+  { id: 'coins', label: 'Coins', href: '/coins', internal: true },
+  { id: 'exchange', label: 'Exchange', href: '/exchange', internal: true },
+  { id: 'wallet', label: 'Wallet', href: '/wallet', internal: true },
   { id: 'pay', label: 'Pay', href: import.meta.env.VITE_OENEXA_PAY_URL || 'https://pay.oenexa.com' },
   { id: 'chain', label: 'Blockchain', href: import.meta.env.VITE_OENEXA_EXPLORER_URL || 'https://explorer.oenexa.com' },
   { id: 'ai', label: 'OENXA AI', href: import.meta.env.VITE_OENEXA_AI_URL || 'https://ai.oenexa.com' },
   { id: 'oengo', label: 'OENGO', href: import.meta.env.VITE_OENEXA_OENGO_URL || 'https://oengo.oenexa.com' },
   { id: 'security', label: 'Security Center', href: '/security', internal: true },
-  { id: 'docs', label: 'Docs', href: import.meta.env.VITE_OENEXA_DOCS_URL || 'https://docs.oenexa.com' },
+  { id: 'admin', label: 'Admin', href: '/admin', internal: true },
+  { id: 'docs', label: 'Docs', href: '/docs', internal: true },
 ];
 
 export const OenexaEcosystemBar: React.FC<{ activeProduct?: OenexaProductKey }> = ({
