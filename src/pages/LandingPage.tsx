@@ -11,6 +11,7 @@ import { LanguageSelector } from '../components/common/LanguageSelector';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { useLanguage } from '../hooks/useLanguage';
 import { QuickSearchModal } from '../components/common/QuickSearchModal';
+import { OenexaEcosystemBar } from '../components/navigation/OenexaEcosystemBar';
 
 export const LandingPage: React.FC = () => {
   useDocumentTitle();
@@ -39,6 +40,9 @@ export const LandingPage: React.FC = () => {
       {/* Quick Search Modal */}
       <QuickSearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
+      {/* Global OENEXA Unified Ecosystem Navigation */}
+      <OenexaEcosystemBar activeProduct="portal" />
+
       {/* Navbar (Clean Institutional Header) */}
       <header className="h-16 flex items-center px-4 sm:px-6 justify-between shrink-0 relative z-20 backdrop-blur-md bg-bg-panel/75 border-b border-border/70 transition-colors duration-200">
         <div className="flex items-center space-x-6 lg:space-x-8">
@@ -48,10 +52,11 @@ export const LandingPage: React.FC = () => {
           
           <nav className="hidden lg:flex space-x-6">
             <Link to="/markets" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Markets</Link>
+            <Link to="/coins" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Coins</Link>
             <Link to="/kyc" className="text-sm font-semibold hover:text-brand-yellow transition-colors">KYC</Link>
             <Link to="/trade" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Trade ⌄</Link>
-            <Link to="/trade?symbol=BTCUSDT" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Spot</Link>
-            <Link to="/trade/auth" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Portfolio ⌄</Link>
+            <Link to="/docs" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Docs</Link>
+            <Link to="/admin" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Admin</Link>
           </nav>
         </div>
 

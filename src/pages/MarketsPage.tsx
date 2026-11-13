@@ -12,6 +12,7 @@ import { ThemeToggle } from '../components/common/ThemeToggle';
 import { QuickSearchModal } from '../components/common/QuickSearchModal';
 import { CoinDetailModal } from '../components/common/CoinDetailModal';
 import { useLanguage } from '../hooks/useLanguage';
+import { OenexaEcosystemBar } from '../components/navigation/OenexaEcosystemBar';
 
 type CategoryFilter = 'All' | 'Popular' | 'Layer 1' | 'DeFi' | 'Meme' | 'AI';
 type SortField = 'rank' | 'price' | 'change24h' | 'volume24h';
@@ -121,6 +122,9 @@ export const MarketsPage: React.FC = () => {
     <div className="min-h-screen bg-bg-base text-text-primary flex flex-col relative overflow-x-hidden selection:bg-brand-yellow selection:text-black">
       {/* Studio Lighting Backdrop */}
       <StudioBackdrop showEmbers={true} beamOpacity={0.65} />
+
+      {/* Unified OENEXA Ecosystem Navigation */}
+      <OenexaEcosystemBar activeProduct="coins" />
 
       {/* Top Navbar */}
       <header className="h-16 flex items-center px-6 justify-between shrink-0 relative z-20 backdrop-blur-md bg-bg-base/70 border-b border-border/40">

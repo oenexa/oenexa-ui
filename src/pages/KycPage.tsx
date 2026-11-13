@@ -9,6 +9,7 @@ import { useKyc } from '../hooks/useKyc';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../hooks/useLanguage';
+import { OenexaEcosystemBar } from '../components/navigation/OenexaEcosystemBar';
 
 export const KycPage: React.FC = () => {
   useDocumentTitle('Identity Verification (KYC/AML) | OENEXA');
@@ -64,6 +65,9 @@ export const KycPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary flex flex-col font-sans transition-colors duration-200">
+      {/* Global OENEXA Unified Ecosystem Bar */}
+      <OenexaEcosystemBar activeProduct="security" />
+
       {/* Navigation Header */}
       <header className="h-16 flex items-center px-4 sm:px-6 justify-between shrink-0 bg-bg-panel border-b border-border transition-colors duration-200">
         <div className="flex items-center space-x-6 lg:space-x-8">
