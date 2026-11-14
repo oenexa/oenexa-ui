@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 export const DashboardOverviewPage: React.FC = () => {
@@ -60,7 +60,7 @@ export const DashboardOverviewPage: React.FC = () => {
             L1 Block Height
           </div>
           <div className="text-2xl font-bold text-[var(--ox-accent-info,#3b82f6)] mt-2">
-            #514,544
+            #516,693
           </div>
           <div className="text-xs text-[var(--ox-accent-success,#0ecb81)] font-mono mt-1">
             Consensus Healthy · 1.2s avg
@@ -200,6 +200,33 @@ export const PayPortalPage: React.FC = () => {
 };
 
 export const BlockchainPortalPage: React.FC = () => {
+  const [blockHeight, setBlockHeight] = useState<number | null>(516693);
+  const [fetching, setFetching] = useState(false);
+
+  useEffect(() => {
+    const fetchHeight = async () => {
+      try {
+        setFetching(true);
+        const res = await fetch('https://rpc.oenexa.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_blockNumber', params: [], id: 1 }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.result === 'number') {
+            setBlockHeight(data.result);
+          }
+        }
+      } catch {
+        // Fallback default
+      } finally {
+        setFetching(false);
+      }
+    };
+    fetchHeight();
+  }, []);
+
   return (
     <div className="flex-1 p-6 max-w-6xl mx-auto w-full space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-[var(--ox-border-subtle,#232b3b)] gap-4">
@@ -229,8 +256,10 @@ export const BlockchainPortalPage: React.FC = () => {
         </div>
 
         <div className="p-5 rounded-xl bg-[var(--ox-bg-surface,#141a24)] border border-[var(--ox-border-subtle,#232b3b)]">
-          <div className="text-xs text-[var(--ox-text-muted,#5a6878)] uppercase font-semibold">Consensus Epoch</div>
-          <div className="text-lg font-mono font-bold text-[var(--ox-text-primary,#f0f3f6)] mt-1">Epoch 1,482</div>
+          <div className="text-xs text-[var(--ox-text-muted,#5a6878)] uppercase font-semibold">Current Block Height</div>
+          <div className="text-lg font-mono font-bold text-[var(--ox-accent-info,#3b82f6)] mt-1">
+            #{blockHeight?.toLocaleString() || '516,693'} {fetching ? '...' : ''}
+          </div>
           <div className="text-xs text-[var(--ox-accent-success,#0ecb81)] mt-2">100% Active Validators Online</div>
         </div>
 
@@ -293,6 +322,8 @@ export const AiPortalPage: React.FC = () => {
 };
 
 export const OengoPortalPage: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'customer' | 'merchant' | 'driver' | 'admin'>('customer');
+
   return (
     <div className="flex-1 p-6 max-w-6xl mx-auto w-full space-y-6">
       <div className="pb-6 border-b border-[var(--ox-border-subtle,#232b3b)]">
@@ -304,29 +335,85 @@ export const OengoPortalPage: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* Domain Navigation Tabs */}
+      <div className="flex gap-2 border-b border-[var(--ox-border-subtle,#232b3b)] pb-3">
         {[
-          { title: 'Customer App', path: 'https://oengo.oenexa.com', desc: 'Browse menus, order delivery, pay in ONXC or EUR.' },
-          { title: 'Merchant Portal', path: 'https://oengo.oenexa.com/merchant', desc: 'Manage catalogue, orders, and real-time revenue.' },
-          { title: 'Driver Network', path: 'https://oengo.oenexa.com/driver', desc: 'Real-time dispatch, route optimization, instant payouts.' },
-          { title: 'Commerce Admin', path: 'https://oengo.oenexa.com/admin', desc: 'Regional governance, dispute arbitration, fee shares.' },
-        ].map((app) => (
-          <div key={app.title} className="p-5 rounded-xl bg-[var(--ox-bg-surface,#141a24)] border border-[var(--ox-border-subtle,#232b3b)] flex flex-col justify-between">
-            <div>
-              <div className="font-bold text-[var(--ox-text-primary,#f0f3f6)]">{app.title}</div>
-              <p className="text-xs text-[var(--ox-text-secondary,#8c9ba8)] mt-2">{app.desc}</p>
-            </div>
-            <a
-              href={app.path}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-semibold text-[var(--ox-accent-primary,#f0b90b)] mt-4 hover:underline"
-            >
-              Open application &rarr;
-            </a>
-          </div>
+          { key: 'customer', label: 'Customer App' },
+          { key: 'merchant', label: 'Merchant Portal' },
+          { key: 'driver', label: 'Driver Network' },
+          { key: 'admin', label: 'Commerce Admin' },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key as any)}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition ${
+              activeTab === tab.key
+                ? 'bg-[var(--ox-accent-primary,#f0b90b)] text-black'
+                : 'bg-[var(--ox-bg-elevated,#1f2533)] text-[var(--ox-text-secondary,#8c9ba8)] hover:text-white'
+            }`}
+          >
+            {tab.label}
+          </button>
         ))}
       </div>
+
+      {/* Tab Panels */}
+      {activeTab === 'customer' && (
+        <div className="p-6 rounded-xl bg-[var(--ox-bg-surface,#141a24)] border border-[var(--ox-border-subtle,#232b3b)] space-y-4">
+          <div className="font-bold text-lg text-[var(--ox-text-primary,#f0f3f6)]">Customer Quick Checkout</div>
+          <p className="text-xs text-[var(--ox-text-secondary,#8c9ba8)]">
+            Browse local merchants, construct grocery or dining baskets, and checkout instantly with ONXC or EUR.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div className="p-4 rounded-lg bg-[var(--ox-bg-elevated,#1f2533)] border border-[var(--ox-border-subtle,#232b3b)]">
+              <div className="font-semibold text-sm text-[var(--ox-text-primary,#f0f3f6)]">Artisan Bakery & Cafe</div>
+              <div className="text-xs text-[var(--ox-text-secondary,#8c9ba8)] mt-1">Pastries, Sourdough, Espresso · 15-25 min</div>
+              <div className="text-xs text-[var(--ox-accent-primary,#f0b90b)] mt-3 font-semibold">Active Order: 1x Croissant + 1x Cold Brew (4.50 ONXC)</div>
+            </div>
+            <div className="p-4 rounded-lg bg-[var(--ox-bg-elevated,#1f2533)] border border-[var(--ox-border-subtle,#232b3b)]">
+              <div className="font-semibold text-sm text-[var(--ox-text-primary,#f0f3f6)]">Organic Green Grocer</div>
+              <div className="text-xs text-[var(--ox-text-secondary,#8c9ba8)] mt-1">Farm Fresh Produce, Herbs · 20-30 min</div>
+              <div className="text-xs text-[var(--ox-accent-success,#0ecb81)] mt-3 font-semibold">Delivery Fee: Free over 15 ONXC</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'merchant' && (
+        <div className="p-6 rounded-xl bg-[var(--ox-bg-surface,#141a24)] border border-[var(--ox-border-subtle,#232b3b)] space-y-4">
+          <div className="font-bold text-lg text-[var(--ox-text-primary,#f0f3f6)]">Merchant Operations & Kitchen Display</div>
+          <p className="text-xs text-[var(--ox-text-secondary,#8c9ba8)]">
+            Incoming orders are held in escrow. Payouts are triggered atomically upon courier collection.
+          </p>
+          <div className="p-4 rounded-lg bg-[var(--ox-bg-elevated,#1f2533)] font-mono text-xs text-[var(--ox-accent-success,#0ecb81)]">
+            ORDER #ord-9921: [PREPARING] · Customer: 0x82...192 · Payout: 18.50 ONXC
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'driver' && (
+        <div className="p-6 rounded-xl bg-[var(--ox-bg-surface,#141a24)] border border-[var(--ox-border-subtle,#232b3b)] space-y-4">
+          <div className="font-bold text-lg text-[var(--ox-text-primary,#f0f3f6)]">Courier Dispatch & Route Milestones</div>
+          <p className="text-xs text-[var(--ox-text-secondary,#8c9ba8)]">
+            Dynamic mission routing: Assigned &rarr; Heading to Store &rarr; At Store &rarr; Picked Up &rarr; En Route &rarr; Delivered.
+          </p>
+          <div className="p-4 rounded-lg bg-[var(--ox-bg-elevated,#1f2533)] font-mono text-xs text-[var(--ox-accent-primary,#f0b90b)]">
+            MISSION #msn-442: [EN_ROUTE] &rarr; Dropoff: Corso Buenos Aires 10 · Payout: 6.50 ONXC + 2.00 Tip
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'admin' && (
+        <div className="p-6 rounded-xl bg-[var(--ox-bg-surface,#141a24)] border border-[var(--ox-border-subtle,#232b3b)] space-y-4">
+          <div className="font-bold text-lg text-[var(--ox-text-primary,#f0f3f6)]">Regional Governance & Protocol Fees</div>
+          <p className="text-xs text-[var(--ox-text-secondary,#8c9ba8)]">
+            Merchant KYB verification, multi-party dispute arbitration, and 2% protocol fee allocation.
+          </p>
+          <div className="p-4 rounded-lg bg-[var(--ox-bg-elevated,#1f2533)] font-mono text-xs text-[var(--ox-text-primary,#f0f3f6)]">
+            EU-CENTRAL GMV: 48,290 ONXC · Protocol Commission (2%): 965.80 ONXC · Active Couriers: 142
+          </div>
+        </div>
+      )}
     </div>
   );
 };
