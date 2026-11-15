@@ -2,6 +2,33 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 export const DashboardOverviewPage: React.FC = () => {
+  const [blockHeight, setBlockHeight] = useState<number | null>(516923);
+
+  useEffect(() => {
+    let active = true;
+    const fetchHeight = async () => {
+      try {
+        const res = await fetch('https://rpc.oenexa.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_blockNumber', params: [], id: 1 }),
+        });
+        if (res.ok && active) {
+          const data = await res.json();
+          if (data && typeof data.result === 'number') {
+            setBlockHeight(data.result);
+          }
+        }
+      } catch {
+        // Fallback default
+      }
+    };
+    fetchHeight();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-[var(--ox-border-subtle,#232b3b)] gap-4">
@@ -59,8 +86,8 @@ export const DashboardOverviewPage: React.FC = () => {
           <div className="text-xs font-semibold text-[var(--ox-text-muted,#5a6878)] uppercase tracking-wider">
             L1 Block Height
           </div>
-          <div className="text-2xl font-bold text-[var(--ox-accent-info,#3b82f6)] mt-2">
-            #516,693
+          <div className="text-2xl font-bold text-[var(--ox-accent-info,#3b82f6)] mt-2 font-mono">
+            #{blockHeight ? blockHeight.toLocaleString() : '516,923'}
           </div>
           <div className="text-xs text-[var(--ox-accent-success,#0ecb81)] font-mono mt-1">
             Consensus Healthy · 1.2s avg
