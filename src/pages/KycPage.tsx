@@ -127,7 +127,7 @@ export const KycPage: React.FC = () => {
               <Link to="/login" className="text-xs sm:text-sm font-semibold bg-bg-panel border border-border px-3 sm:px-4 py-2 rounded-lg hover:border-brand-yellow transition-colors">
                 {t('nav.login')}
               </Link>
-              <Link to="/register" className="text-xs sm:text-sm font-semibold bg-brand-yellow text-bg-panel px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors font-semibold shadow-sm">
+              <Link to="/register" className="text-xs sm:text-sm font-bold bg-brand-yellow text-slate-950 px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-sm">
                 {t('nav.register')}
               </Link>
             </div>
@@ -164,7 +164,7 @@ export const KycPage: React.FC = () => {
             </button>
             <button
               onClick={openKycModal}
-              className="px-5 py-2 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-lg text-sm transition-all shadow-md flex items-center space-x-2 cursor-pointer"
+              className="px-5 py-2 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-lg text-sm transition-all shadow-md flex items-center space-x-2 cursor-pointer"
             >
               <span>🛡️</span>
               <span>{isTier2OrAbove ? 'Upgrade Verification' : 'Start Verification'}</span>
@@ -355,7 +355,7 @@ export const KycPage: React.FC = () => {
                 ? 'bg-emerald-500/10 border-emerald-500/50 shadow-md ring-1 ring-emerald-500/30'
                 : 'bg-bg-panel border-border'
             }`}>
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-yellow text-bg-panel text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full shadow-sm">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-yellow text-slate-950 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full shadow-sm">
                 Recommended
               </div>
               <div className="space-y-3">
@@ -380,7 +380,7 @@ export const KycPage: React.FC = () => {
                 {!isTier2OrAbove && (
                   <button
                     onClick={openKycModal}
-                    className="w-full py-2 bg-brand-yellow hover:bg-yellow-400 text-bg-panel rounded-lg text-xs font-bold transition-all shadow cursor-pointer"
+                    className="w-full py-2 bg-brand-yellow hover:bg-yellow-400 text-slate-950 rounded-lg text-xs font-bold transition-all shadow cursor-pointer"
                   >
                     Verify Tier 2 Now
                   </button>

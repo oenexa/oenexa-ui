@@ -76,7 +76,7 @@ export const LandingPage: React.FC = () => {
             <div className="flex items-center space-x-3">
               <Link
                 to="/trade"
-                className="text-xs sm:text-sm font-semibold bg-brand-yellow text-bg-panel px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md"
+                className="text-xs sm:text-sm font-bold bg-brand-yellow text-slate-950 px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md"
               >
                 Go to Terminal
               </Link>
@@ -100,7 +100,7 @@ export const LandingPage: React.FC = () => {
               <Link to="/login" className="text-xs sm:text-sm font-semibold bg-bg-hover/80 backdrop-blur px-3 sm:px-4 py-2 rounded-lg hover:bg-border transition-colors">
                 Log In
               </Link>
-              <Link to="/register" className="text-xs sm:text-sm font-semibold bg-brand-yellow text-bg-panel px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
+              <Link to="/register" className="text-xs sm:text-sm font-bold bg-brand-yellow text-slate-950 px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
                 {t('nav.register')}
               </Link>
             </>

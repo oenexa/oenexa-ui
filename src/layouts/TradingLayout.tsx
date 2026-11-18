@@ -116,7 +116,7 @@ export const TradingLayout: React.FC = () => {
               </div>
 
               <div className="hidden xl:flex items-center space-x-1.5 bg-bg-base/80 border border-border px-2.5 py-1.5 rounded-lg text-xs">
-                <span className="text-brand-yellow font-medium">ONXC:</span>
+                <span className="text-amber-600 dark:text-brand-yellow font-medium">ONXC:</span>
                 <span className="font-mono font-bold text-text-primary">
                   {onxcBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
@@ -127,10 +127,10 @@ export const TradingLayout: React.FC = () => {
                 type="button"
                 className={`hidden md:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                   isTier2OrAbove
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25'
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25'
                     : isVerified
-                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-400 hover:bg-amber-500/25'
-                    : 'bg-yellow-500/20 border-yellow-500/50 text-brand-yellow hover:bg-yellow-500/30'
+                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25'
+                    : 'bg-yellow-500/20 border-yellow-500/50 text-amber-700 dark:text-brand-yellow hover:bg-yellow-500/30'
                 }`}
               >
                 <span>{isTier2OrAbove ? '🛡️ Tier 2' : isVerified ? '⚡ Tier 1' : '⚠️ Verify KYC'}</span>
@@ -160,7 +160,7 @@ export const TradingLayout: React.FC = () => {
               </button>
               <button
                 onClick={() => setAuthModalMode('register')}
-                className="text-sm font-medium bg-brand-yellow text-bg-panel px-4 py-1.5 rounded hover:bg-yellow-400 transition-colors font-semibold shadow-sm cursor-pointer"
+                className="text-sm font-bold bg-brand-yellow text-slate-950 px-4 py-1.5 rounded hover:bg-yellow-400 transition-colors shadow-sm cursor-pointer"
               >
                 {t('nav.register')}
               </button>

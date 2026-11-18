@@ -16,15 +16,15 @@ export const TradingDashboard: React.FC = () => {
   const getBadgeStyle = (badge: string) => {
     switch (badge) {
       case 'Founding Member':
-        return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+        return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30';
       case 'Core Architect':
-        return 'bg-blue-500/15 text-blue-400 border-blue-500/30';
+        return 'bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30';
       case 'Sovereign Validator':
-        return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
       case 'Institutional Trader':
-        return 'bg-purple-500/15 text-purple-400 border-purple-500/30';
+        return 'bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/30';
       default:
-        return 'bg-brand-yellow/15 text-brand-yellow border-brand-yellow/30';
+        return 'bg-amber-500/15 text-amber-700 dark:text-brand-yellow border-amber-500/30';
     }
   };
 
@@ -64,7 +64,7 @@ export const TradingDashboard: React.FC = () => {
                 onClick={() => setRightTab('trades')}
                 className={`text-[11px] font-bold pb-0.5 cursor-pointer transition-colors ${
                   rightTab === 'trades'
-                    ? 'text-brand-yellow border-b-2 border-brand-yellow'
+                    ? 'text-amber-600 dark:text-brand-yellow border-b-2 border-amber-600 dark:border-brand-yellow'
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
@@ -74,7 +74,7 @@ export const TradingDashboard: React.FC = () => {
                 onClick={() => setRightTab('community')}
                 className={`text-[11px] font-bold pb-0.5 cursor-pointer transition-colors flex items-center space-x-1.5 ${
                   rightTab === 'community'
-                    ? 'text-brand-yellow border-b-2 border-brand-yellow'
+                    ? 'text-amber-600 dark:text-brand-yellow border-b-2 border-amber-600 dark:border-brand-yellow'
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >

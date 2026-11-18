@@ -190,7 +190,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
           onClick={() => switchTab('login')}
           className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             tab === 'login'
-              ? 'bg-brand-yellow text-bg-panel shadow-md'
+              ? 'bg-brand-yellow text-slate-950 font-bold shadow-md'
               : 'text-text-secondary hover:text-text-primary'
           }`}
         >
@@ -201,7 +201,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
           onClick={() => switchTab('register')}
           className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
             tab === 'register'
-              ? 'bg-brand-yellow text-bg-panel shadow-md'
+              ? 'bg-brand-yellow text-slate-950 font-bold shadow-md'
               : 'text-text-secondary hover:text-text-primary'
           }`}
         >
@@ -251,7 +251,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
               <label className="text-[11px] font-semibold text-text-secondary">
                 {t('auth.password')}
               </label>
-              <span className="text-[11px] text-brand-yellow hover:underline cursor-pointer">
+              <span className="text-[11px] text-amber-600 dark:text-brand-yellow hover:underline cursor-pointer">
                 {t('auth.forgotPassword')}
               </span>
             </div>
@@ -268,7 +268,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold py-2.5 rounded-lg text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 mt-2 flex items-center justify-center space-x-2"
+            className="w-full bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold py-2.5 rounded-lg text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 mt-2 flex items-center justify-center space-x-2"
           >
             {isLoading ? <span>{t('auth.loggingIn')}</span> : <span>{t('auth.loginBtn')}</span>}
           </button>
@@ -285,7 +285,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
               onClick={() => setAccountType('individual')}
               className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                 accountType === 'individual'
-                  ? 'bg-bg-panel text-brand-yellow shadow-sm border border-border/40'
+                  ? 'bg-bg-panel text-amber-600 dark:text-brand-yellow font-bold shadow-sm border border-border/40'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -296,7 +296,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
               onClick={() => setAccountType('entity')}
               className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                 accountType === 'entity'
-                  ? 'bg-bg-panel text-brand-yellow shadow-sm border border-border/40'
+                  ? 'bg-bg-panel text-amber-600 dark:text-brand-yellow font-bold shadow-sm border border-border/40'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -307,7 +307,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
           {/* Entity Specific Notice & Fields */}
           {accountType === 'entity' && (
             <div className="space-y-2.5 bg-brand-yellow/5 border border-brand-yellow/20 rounded-xl p-3">
-              <div className="text-[11px] text-brand-yellow font-semibold flex items-center space-x-1.5">
+              <div className="text-[11px] text-amber-700 dark:text-brand-yellow font-semibold flex items-center space-x-1.5">
                 <span>🛡️</span>
                 <span>{t('auth.entityBenefit')}</span>
               </div>
@@ -459,7 +459,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
           <button
             type="submit"
             disabled={isLoading || !agreedToTerms}
-            className="w-full bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold py-2.5 rounded-lg text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 mt-2 flex items-center justify-center space-x-2"
+            className="w-full bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold py-2.5 rounded-lg text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 mt-2 flex items-center justify-center space-x-2"
           >
             {isLoading ? <span>{t('auth.creatingAccount')}</span> : <span>{t('auth.registerBtn')}</span>}
           </button>
@@ -474,7 +474,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
             <button
               type="button"
               onClick={() => switchTab('register')}
-              className="text-brand-yellow font-semibold hover:underline cursor-pointer ml-1"
+              className="text-amber-600 dark:text-brand-yellow font-semibold hover:underline cursor-pointer ml-1"
             >
               {t('auth.registerNow')}
             </button>
@@ -485,7 +485,7 @@ export const DashboardAuthCard: React.FC<DashboardAuthCardProps> = ({
             <button
               type="button"
               onClick={() => switchTab('login')}
-              className="text-brand-yellow font-semibold hover:underline cursor-pointer ml-1"
+              className="text-amber-600 dark:text-brand-yellow font-semibold hover:underline cursor-pointer ml-1"
             >
               {t('auth.loginBtn')}
             </button>

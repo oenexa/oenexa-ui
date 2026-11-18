@@ -144,7 +144,7 @@ const Login: React.FC = () => {
                     <label className="text-xs font-semibold text-text-secondary">
                       {t('auth.password')}
                     </label>
-                    <span className="text-xs text-brand-yellow hover:underline cursor-pointer">
+                    <span className="text-xs text-amber-600 dark:text-brand-yellow hover:underline cursor-pointer">
                       {t('auth.forgotPassword')}
                     </span>
                   </div>
@@ -161,7 +161,7 @@ const Login: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-brand-yellow text-bg-panel font-bold py-3 rounded-xl hover:bg-yellow-400 transition-all text-xs mt-3 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed shadow-md"
+                  className="w-full bg-brand-yellow text-slate-950 font-bold py-3 rounded-xl hover:bg-yellow-400 transition-all text-xs mt-3 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed shadow-md"
                 >
                   {isLoading ? (
                     <span>{t('auth.loggingIn')}</span>

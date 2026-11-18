@@ -24,7 +24,7 @@ export const ChartPlaceholder: React.FC = () => {
       {/* Chart Header Bar */}
       <div className="px-4 py-2 border-b border-border/60 bg-bg-base/70 flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <span className="text-xs font-bold text-brand-yellow border-b-2 border-brand-yellow pb-1">
+          <span className="text-xs font-bold text-amber-600 dark:text-brand-yellow border-b-2 border-amber-600 dark:border-brand-yellow pb-1">
             TradingView {baseAsset}/USDT
           </span>
           <span className="text-xs text-text-secondary">Binance Feed</span>

@@ -376,7 +376,7 @@ export const OengoPortalPage: React.FC = () => {
             className={`px-4 py-2 rounded-lg text-xs font-semibold transition ${
               activeTab === tab.key
                 ? 'bg-[var(--ox-accent-primary,#f0b90b)] text-black'
-                : 'bg-[var(--ox-bg-elevated,#1f2533)] text-[var(--ox-text-secondary,#8c9ba8)] hover:text-white'
+                : 'bg-[var(--ox-bg-elevated,#1f2533)] text-[var(--ox-text-secondary,#8c9ba8)] hover:text-[var(--ox-text-primary,#f0f3f6)]'
             }`}
           >
             {tab.label}

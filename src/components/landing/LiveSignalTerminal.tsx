@@ -83,7 +83,7 @@ export const LiveSignalTerminal: React.FC = () => {
         </div>
 
         <div className="flex items-center space-x-2 text-[11px] text-text-secondary">
-          <span className="px-2 py-0.5 rounded bg-bg-base/80 border border-border text-[10px] font-mono font-semibold text-emerald-400">
+          <span className="px-2 py-0.5 rounded bg-bg-base/80 border border-border text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
             0.72ms Latency
           </span>
           <span className="hidden sm:inline-block text-[10px] text-text-muted">
@@ -110,13 +110,13 @@ export const LiveSignalTerminal: React.FC = () => {
                   <span className="text-sm font-bold text-text-primary tracking-tight font-mono">
                     {sig.pair}
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                     {sig.type}
                   </span>
                 </div>
 
                 <div className="text-right">
-                  <span className="text-sm font-bold text-emerald-400 font-mono">
+                  <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400 font-mono">
                     {sig.price}
                   </span>
                 </div>
@@ -141,7 +141,7 @@ export const LiveSignalTerminal: React.FC = () => {
                       style={{ width: `${sig.confidence}%` }}
                     />
                   </div>
-                  <span className="font-mono font-bold text-emerald-400">
+                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
                     {sig.confidence}%
                   </span>
                 </div>
@@ -160,7 +160,7 @@ export const LiveSignalTerminal: React.FC = () => {
 
         <Link
           to="/trade"
-          className="text-xs font-bold text-brand-yellow hover:text-yellow-400 flex items-center space-x-1 transition-colors"
+          className="text-xs font-bold text-amber-600 dark:text-brand-yellow hover:text-amber-700 dark:hover:text-yellow-400 flex items-center space-x-1 transition-colors"
         >
           <span>Trade Signals</span>
           <span>→</span>

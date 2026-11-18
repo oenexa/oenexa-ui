@@ -559,7 +559,7 @@ export const CoinDetailModal: React.FC<CoinDetailModalProps> = ({
                           onClose();
                           navigate(`/trade?symbol=${cleanSymbol}USDT`);
                         }}
-                        className="w-full py-2.5 px-4 rounded-xl bg-brand-yellow text-bg-panel font-bold text-xs hover:bg-yellow-400 transition-colors shadow-md cursor-pointer text-center"
+                        className="w-full py-2.5 px-4 rounded-xl bg-brand-yellow text-slate-950 font-bold text-xs hover:bg-yellow-400 transition-colors shadow-md cursor-pointer text-center"
                       >
                         Trade {cleanSymbol}/USDT
                       </button>

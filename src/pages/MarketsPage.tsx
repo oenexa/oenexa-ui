@@ -157,7 +157,7 @@ export const MarketsPage: React.FC = () => {
             <div className="flex items-center space-x-3">
               <Link
                 to="/trade"
-                className="text-xs font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md"
+                className="text-xs font-bold bg-brand-yellow text-slate-950 px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md"
               >
                 Go to Terminal
               </Link>
@@ -176,7 +176,7 @@ export const MarketsPage: React.FC = () => {
               <Link to="/login" className="text-xs font-semibold bg-bg-hover px-4 py-2 rounded-lg hover:bg-border transition-colors">
                 {t('nav.login')}
               </Link>
-              <Link to="/register" className="text-xs font-semibold bg-brand-yellow text-bg-panel px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
+              <Link to="/register" className="text-xs font-bold bg-brand-yellow text-slate-950 px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
                 {t('nav.register')}
               </Link>
             </div>
@@ -278,7 +278,7 @@ export const MarketsPage: React.FC = () => {
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   activeCategory === cat
-                    ? 'bg-brand-yellow text-bg-panel shadow-md'
+                    ? 'bg-brand-yellow text-slate-950 font-bold shadow-md'
                     : 'bg-bg-panel/60 border border-border/60 text-text-secondary hover:text-text-primary hover:bg-bg-hover'
                 }`}
               >
@@ -433,7 +433,7 @@ export const MarketsPage: React.FC = () => {
                             </button>
                             <Link
                               to={`/trade?symbol=${coin.pair}`}
-                              className="px-3 py-1.5 rounded-lg bg-brand-yellow/15 text-brand-yellow border border-brand-yellow/30 font-bold text-xs hover:bg-brand-yellow hover:text-bg-panel transition-all"
+                              className="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-brand-yellow border border-amber-500/30 font-bold text-xs hover:bg-brand-yellow hover:text-slate-950 transition-all"
                             >
                               Trade
                             </Link>

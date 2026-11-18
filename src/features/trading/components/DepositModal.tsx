@@ -393,7 +393,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
               <button
                 onClick={openKycModal}
                 type="button"
-                className="px-2 py-0.5 rounded bg-brand-yellow text-bg-panel font-bold text-[11px] hover:bg-yellow-400 transition-colors cursor-pointer"
+                className="px-2 py-0.5 rounded bg-brand-yellow text-slate-950 font-bold text-[11px] hover:bg-yellow-400 transition-colors cursor-pointer"
               >
                 {isVerified ? 'Upgrade Tier 2' : 'Verify Identity'}
               </button>
@@ -527,7 +527,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
                         <button
                           type="button"
                           onClick={handleCopyAddress}
-                          className="px-3 py-2 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-lg text-xs transition-colors shrink-0 cursor-pointer shadow-sm"
+                          className="px-3 py-2 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-lg text-xs transition-colors shrink-0 cursor-pointer shadow-sm"
                         >
                           {copiedAddr ? 'Copied!' : 'Copy'}
                         </button>
@@ -751,7 +751,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
                         <button
                           type="button"
                           onClick={() => handleCopyText(bankInstructions.paymentReference, 'ref')}
-                          className="px-3 py-1.5 bg-brand-yellow text-bg-panel font-bold rounded-lg text-xs hover:bg-yellow-400 transition-all cursor-pointer shadow"
+                          className="px-3 py-1.5 bg-brand-yellow text-slate-950 font-bold rounded-lg text-xs hover:bg-yellow-400 transition-all cursor-pointer shadow"
                         >
                           {copiedField === 'ref' ? 'Copied!' : 'Copy Reference'}
                         </button>
@@ -794,7 +794,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
                     type="button"
                     disabled={isSubmitting}
                     onClick={handleConfirmBankDeposit}
-                    className="w-full py-2.5 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-1.5"
+                    className="w-full py-2.5 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-1.5"
                   >
                     <span>{isSubmitting ? 'Verifying Wire...' : 'Confirm Inbound Transfer & Credit Asset'}</span>
                     <span>🏦</span>
@@ -842,7 +842,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
                 type="button"
                 onClick={handleExecuteDeposit}
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-xl transition-all cursor-pointer text-xs disabled:opacity-50 shadow-md flex items-center space-x-1.5"
+                className="px-5 py-2 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-xl transition-all cursor-pointer text-xs disabled:opacity-50 shadow-md flex items-center space-x-1.5"
               >
                 <span>{isSubmitting ? 'Processing On-Chain...' : 'Confirm Deposit Credit'}</span>
                 <span>⚡</span>

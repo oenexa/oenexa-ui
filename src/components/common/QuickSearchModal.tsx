@@ -235,7 +235,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({ isOpen, onCl
                               onClose();
                             }}
                             type="button"
-                            className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-brand-yellow text-bg-panel hover:bg-yellow-400 transition-colors cursor-pointer shadow-sm"
+                            className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-brand-yellow text-slate-950 hover:bg-yellow-400 transition-colors cursor-pointer shadow-sm"
                             title={`Trade ${coin.symbol}/USDT`}
                           >
                             Trade

@@ -247,7 +247,7 @@ export const OAuthModal: React.FC<OAuthModalProps> = ({
         <button
           onClick={onClose}
           type="button"
-          className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-bg-panel border border-border text-text-secondary hover:text-white flex items-center justify-center font-bold z-20 shadow-lg cursor-pointer transition-colors"
+          className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-bg-panel border border-border text-text-secondary hover:text-text-primary flex items-center justify-center font-bold z-20 shadow-lg cursor-pointer transition-colors"
           title="Close"
         >
           ✕

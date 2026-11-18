@@ -58,7 +58,7 @@ export const TradingOrdersPanel: React.FC<TradingOrdersPanelProps> = ({
             onClick={() => setActiveTab('open')}
             className={`pb-1 text-[11px] font-bold cursor-pointer transition-colors ${
               activeTab === 'open'
-                ? 'text-brand-yellow border-b-2 border-brand-yellow'
+                ? 'text-amber-600 dark:text-brand-yellow border-b-2 border-amber-600 dark:border-brand-yellow'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -68,7 +68,7 @@ export const TradingOrdersPanel: React.FC<TradingOrdersPanelProps> = ({
             onClick={() => setActiveTab('history')}
             className={`pb-1 text-[11px] font-bold cursor-pointer transition-colors ${
               activeTab === 'history'
-                ? 'text-brand-yellow border-b-2 border-brand-yellow'
+                ? 'text-amber-600 dark:text-brand-yellow border-b-2 border-amber-600 dark:border-brand-yellow'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -78,7 +78,7 @@ export const TradingOrdersPanel: React.FC<TradingOrdersPanelProps> = ({
             onClick={() => setActiveTab('assets')}
             className={`pb-1 text-[11px] font-bold cursor-pointer transition-colors ${
               activeTab === 'assets'
-                ? 'text-brand-yellow border-b-2 border-brand-yellow'
+                ? 'text-amber-600 dark:text-brand-yellow border-b-2 border-amber-600 dark:border-brand-yellow'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -88,7 +88,7 @@ export const TradingOrdersPanel: React.FC<TradingOrdersPanelProps> = ({
             onClick={() => setActiveTab('reserves')}
             className={`pb-1 text-[11px] font-bold cursor-pointer transition-colors hidden sm:inline-block ${
               activeTab === 'reserves'
-                ? 'text-brand-yellow border-b-2 border-brand-yellow'
+                ? 'text-amber-600 dark:text-brand-yellow border-b-2 border-amber-600 dark:border-brand-yellow'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >

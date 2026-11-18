@@ -159,7 +159,7 @@ export const OrderEntry: React.FC = () => {
               nextParams.set('auth', 'login');
               setSearchParams(nextParams);
             }}
-            className="w-full py-2.5 rounded-lg bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold text-xs transition-all shadow-md cursor-pointer"
+            className="w-full py-2.5 rounded-lg bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold text-xs transition-all shadow-md cursor-pointer"
           >
             Log In to Trade
           </button>
@@ -224,7 +224,7 @@ export const OrderEntry: React.FC = () => {
               setPercentage(null);
             }}
             className={`px-3 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-              side === 'buy' ? 'bg-trade-green text-bg-panel' : 'text-text-secondary hover:text-text-primary'
+              side === 'buy' ? 'bg-trade-green text-white font-bold' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             Buy {baseAsset}
@@ -236,7 +236,7 @@ export const OrderEntry: React.FC = () => {
               setPercentage(null);
             }}
             className={`px-3 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-              side === 'sell' ? 'bg-trade-red text-white' : 'text-text-secondary hover:text-text-primary'
+              side === 'sell' ? 'bg-trade-red text-white font-bold' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             Sell {baseAsset}
@@ -350,8 +350,8 @@ export const OrderEntry: React.FC = () => {
           onClick={handleOrderSubmit}
           className={`w-full py-2.5 rounded-lg font-bold text-sm tracking-wide transition-all shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
             side === 'buy'
-              ? 'bg-trade-green hover:bg-emerald-400 text-bg-panel'
-              : 'bg-trade-red hover:bg-rose-500 text-white'
+              ? 'bg-trade-green hover:bg-trade-greenHover text-white'
+              : 'bg-trade-red hover:bg-trade-redHover text-white'
           }`}
         >
           {isSubmitting
@@ -425,7 +425,7 @@ export const OrderEntry: React.FC = () => {
 
           <button
             onClick={() => setExecutionReceipt(null)}
-            className="w-full py-2 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-lg transition-colors cursor-pointer text-xs"
+            className="w-full py-2 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-lg transition-colors cursor-pointer text-xs"
           >
             Done
           </button>

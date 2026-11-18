@@ -593,7 +593,7 @@ export const KycVerificationModal: React.FC<KycVerificationModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-6 py-2 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="px-6 py-2 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'Validating...' : 'Continue to Document Verification →'}
                 </button>
@@ -761,7 +761,7 @@ export const KycVerificationModal: React.FC<KycVerificationModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer"
+                  className="px-6 py-2 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer"
                 >
                   Proceed to 3D Biometric Liveness →
                 </button>
@@ -820,7 +820,7 @@ export const KycVerificationModal: React.FC<KycVerificationModalProps> = ({
                       <button
                         type="button"
                         onClick={startCamera}
-                        className="px-4 py-2 bg-brand-yellow text-bg-panel font-bold rounded-lg text-xs hover:bg-yellow-400 transition-all cursor-pointer"
+                        className="px-4 py-2 bg-brand-yellow text-slate-950 font-bold rounded-lg text-xs hover:bg-yellow-400 transition-all cursor-pointer"
                       >
                         Start Camera
                       </button>
@@ -864,7 +864,7 @@ export const KycVerificationModal: React.FC<KycVerificationModalProps> = ({
                   <button
                     type="button"
                     onClick={capturePhoto}
-                    className="px-5 py-2.5 bg-brand-yellow text-bg-panel font-bold rounded-xl text-xs hover:bg-yellow-400 transition-all shadow-md cursor-pointer flex items-center space-x-1.5"
+                    className="px-5 py-2.5 bg-brand-yellow text-slate-950 font-bold rounded-xl text-xs hover:bg-yellow-400 transition-all shadow-md cursor-pointer flex items-center space-x-1.5"
                   >
                     <span>📸</span>
                     <span>Capture Photo</span>
@@ -915,7 +915,7 @@ export const KycVerificationModal: React.FC<KycVerificationModalProps> = ({
                   type="button"
                   disabled={biometricScanning || !selfieImage}
                   onClick={handleStep3Submit}
-                  className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 text-bg-panel font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 text-white font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {biometricScanning ? 'Clearing Compliance...' : 'Submit & Clear Compliance →'}
                 </button>
@@ -985,7 +985,7 @@ export const KycVerificationModal: React.FC<KycVerificationModalProps> = ({
                     stopCamera();
                     onClose();
                   }}
-                  className="w-full sm:w-auto px-8 py-3 bg-brand-yellow hover:bg-yellow-400 text-bg-panel font-bold rounded-xl text-sm transition-all shadow-lg cursor-pointer"
+                  className="w-full sm:w-auto px-8 py-3 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-xl text-sm transition-all shadow-lg cursor-pointer"
                 >
                   Done & Return to Terminal
                 </button>

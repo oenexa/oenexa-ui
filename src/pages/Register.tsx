@@ -359,7 +359,7 @@ const Register: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading || !agreedToTerms}
-                  className="w-full bg-brand-yellow text-bg-panel font-bold py-3 rounded-xl hover:bg-yellow-400 transition-all text-xs mt-3 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed shadow-md"
+                  className="w-full bg-brand-yellow text-slate-950 font-bold py-3 rounded-xl hover:bg-yellow-400 transition-all text-xs mt-3 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed shadow-md"
                 >
                   {isLoading ? (
                     <span>{t('auth.creatingAccount')}</span>
@@ -371,7 +371,7 @@ const Register: React.FC = () => {
 
               <div className="mt-6 text-center text-xs text-text-secondary">
                 {t('auth.alreadyHaveAccount')}{' '}
-                <Link to="/login" className="text-brand-yellow hover:underline ml-1 font-bold">
+                <Link to="/login" className="text-amber-600 dark:text-brand-yellow hover:underline ml-1 font-bold">
                   {t('auth.loginBtn')}
                 </Link>
               </div>

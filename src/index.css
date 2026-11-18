@@ -21,6 +21,14 @@
   --color-text-secondary: var(--ox-text-secondary);
   --color-text-muted: var(--ox-text-muted);
   --color-border: var(--ox-border-subtle);
+
+  --color-trade-green: #0ecb81;
+  --color-trade-green-hover: #0b9e65;
+  --color-trade-red: #f6465d;
+  --color-trade-red-hover: #c93346;
+  --color-brand-yellow: #fcd535;
+  --color-brand-yellow-hover: #f0b90b;
+  --color-brand-text-accent: #fcd535;
 }
 
 html.dark, body.dark {
@@ -28,6 +36,13 @@ html.dark, body.dark {
   --ox-bg-surface: #151922;
   --ox-bg-elevated: #1f2533;
   --ox-text-primary: #f0f3f6;
+  --ox-text-secondary: #8c9ba8;
+  --ox-text-muted: #5a6878;
+  --ox-border-subtle: #232b3b;
+  --ox-accent-primary: #f0b90b;
+  --ox-accent-positive: #10b981;
+  --ox-accent-danger: #ef4444;
+
   --color-bg-base: var(--ox-bg-canvas);
   --color-bg-panel: var(--ox-bg-surface);
   --color-bg-hover: var(--ox-bg-elevated);
@@ -35,20 +50,43 @@ html.dark, body.dark {
   --color-text-secondary: #8c9ba8;
   --color-text-muted: #5a6878;
   --color-border: #232b3b;
+
+  --color-trade-green: #0ecb81;
+  --color-trade-green-hover: #0b9e65;
+  --color-trade-red: #f6465d;
+  --color-trade-red-hover: #c93346;
+  --color-brand-yellow: #fcd535;
+  --color-brand-yellow-hover: #f0b90b;
+  --color-brand-text-accent: #fcd535;
 }
 
 html.light, body.light {
-  --ox-bg-canvas: #f4f6fa;
+  --ox-bg-canvas: #f6f8fb;
   --ox-bg-surface: #ffffff;
-  --ox-bg-elevated: #eaedf2;
-  --ox-text-primary: #0f1419;
+  --ox-bg-elevated: #eef1f6;
+  --ox-text-primary: #0f172a;
+  --ox-text-secondary: #334155;
+  --ox-text-muted: #64748b;
+  --ox-border-subtle: #dbe0e8;
+  --ox-accent-primary: #b45309;
+  --ox-accent-positive: #059669;
+  --ox-accent-danger: #dc2626;
+
   --color-bg-base: var(--ox-bg-canvas);
   --color-bg-panel: var(--ox-bg-surface);
   --color-bg-hover: var(--ox-bg-elevated);
   --color-text-primary: var(--ox-text-primary);
-  --color-text-secondary: #4b5866;
-  --color-text-muted: #788696;
-  --color-border: #dbe0e8;
+  --color-text-secondary: var(--ox-text-secondary);
+  --color-text-muted: var(--ox-text-muted);
+  --color-border: var(--ox-border-subtle);
+
+  --color-trade-green: #059669;
+  --color-trade-green-hover: #047857;
+  --color-trade-red: #e11d48;
+  --color-trade-red-hover: #be123c;
+  --color-brand-yellow: #f59e0b;
+  --color-brand-yellow-hover: #d97706;
+  --color-brand-text-accent: #b45309;
 }
 
 @layer base {
@@ -97,4 +135,87 @@ html.light, body.light {
     background-color: var(--color-bg-panel);
     flex-shrink: 0;
   }
+}
+
+/* ========================================================
+   LIGHT MODE CONTRAST & ACCESSIBILITY GUARDS
+   Prevents letters/text from washing out on light surfaces
+   ======================================================== */
+
+/* Guarantee dark readable text on any yellow CTA button */
+.bg-brand-yellow.text-bg-panel,
+.bg-brand-yellow .text-bg-panel,
+button.bg-brand-yellow,
+a.bg-brand-yellow {
+  color: #0f172a;
+}
+
+html.light .text-brand-yellow {
+  color: #b45309 !important;
+}
+
+html.light .hover\:text-brand-yellow:hover {
+  color: #b45309 !important;
+}
+
+html.light .group:hover .group-hover\:text-brand-yellow {
+  color: #b45309 !important;
+}
+
+html.light .border-brand-yellow {
+  border-color: #d97706 !important;
+}
+
+/* Accessible text colors for neon/light pastels in Light Mode */
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html.light .text-amber-400 {
+  color: #b45309 !important;
+}
+
+html.light .text-yellow-300,
+html.light .text-yellow-400 {
+  color: #a16207 !important;
+}
+
+html.light .text-cyan-400 {
+  color: #0369a1 !important;
+}
+
+html.light .text-purple-400 {
+  color: #6d28d9 !important;
+}
+
+html.light .text-blue-400 {
+  color: #1d4ed8 !important;
+}
+
+html.light .text-indigo-400 {
+  color: #4338ca !important;
+}
+
+html.light .text-red-400 {
+  color: #dc2626 !important;
+}
+
+html.light .text-slate-400 {
+  color: #475569 !important;
+}
+
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-gray-400 {
+  color: #4b5563 !important;
+}
+
+html.light .text-gray-300 {
+  color: #374151 !important;
+}
+
+html.light .hover\:text-white:hover {
+  color: #0f172a !important;
 }

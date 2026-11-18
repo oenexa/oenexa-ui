@@ -287,17 +287,16 @@ export const OenexaLogo: React.FC<OenexaLogoProps> = ({
       <div className="shrink-0 flex items-center justify-center">{EmblemSVG}</div>
       <div className="flex flex-col justify-center leading-none">
         <span
-          className={`font-black tracking-wider uppercase bg-gradient-to-b from-white via-[#f6e6bc] via-[44%] to-[#9c7b44] bg-clip-text text-transparent font-['Montserrat',sans-serif] ${currentSize.textClass}`}
+          className={`font-black tracking-wider uppercase bg-gradient-to-b dark:from-white dark:via-[#f6e6bc] dark:via-[44%] dark:to-[#9c7b44] from-[#0f172a] via-[#a16207] via-[44%] to-[#b45309] bg-clip-text text-transparent font-['Montserrat',sans-serif] ${currentSize.textClass}`}
           style={{
-            WebkitTextStroke: '0.5px rgba(255, 255, 255, 0.4)',
-            filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8))',
+            WebkitTextStroke: '0.4px rgba(240, 185, 11, 0.3)',
           }}
         >
           OENEXA
         </span>
         {subtitle && (
           <span
-            className={`font-semibold tracking-[0.38em] text-[#d8d6ce]/80 uppercase mt-0.5 font-['Montserrat',sans-serif] ${currentSize.subClass}`}
+            className={`font-semibold tracking-[0.38em] text-slate-500 dark:text-[#d8d6ce]/80 uppercase mt-0.5 font-['Montserrat',sans-serif] ${currentSize.subClass}`}
           >
             {subtitle}
           </span>

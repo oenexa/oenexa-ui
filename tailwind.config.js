@@ -13,10 +13,10 @@ export default {
           dark: '#1e2026',
         },
         trade: {
-          green: '#0ecb81',
-          greenHover: '#0b9e65',
-          red: '#f6465d',
-          redHover: '#c93346',
+          green: 'var(--color-trade-green, #0ecb81)',
+          greenHover: 'var(--color-trade-green-hover, #0b9e65)',
+          red: 'var(--color-trade-red, #f6465d)',
+          redHover: 'var(--color-trade-red-hover, #c93346)',
         },
         bg: {
           base: 'var(--color-bg-base)',
@@ -27,6 +27,7 @@ export default {
           primary: 'var(--color-text-primary)',
           secondary: 'var(--color-text-secondary)',
           muted: 'var(--color-text-muted)',
+          accent: 'var(--color-brand-text-accent, #fcd535)',
         },
         border: {
           DEFAULT: 'var(--color-border)',
