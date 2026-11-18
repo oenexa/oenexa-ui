@@ -6,6 +6,7 @@ import { useWallet } from '../../../hooks/useWallet';
 import type { OrderPlacementResponse } from '../../../services/walletService';
 import { DepositModal } from './DepositModal';
 import { WithdrawModal } from './WithdrawModal';
+import { ExecutionReceiptModal } from './ExecutionReceiptModal';
 
 export const OrderEntry: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -18,9 +19,11 @@ export const OrderEntry: React.FC = () => {
   const { price, ticker } = useMarketData(activePair);
   const precision = ticker?.precision ?? 2;
 
-  const [orderType, setOrderType] = useState<'limit' | 'market'>('limit');
+  const [orderType, setOrderType] = useState<'limit' | 'market' | 'stop_limit' | 'trailing_stop'>('limit');
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
   const [limitPrice, setLimitPrice] = useState<string>('');
+  const [stopPrice, setStopPrice] = useState<string>('');
+  const [trailingDelta, setTrailingDelta] = useState<string>('');
   const [amount, setAmount] = useState<string>('');
   const [percentage, setPercentage] = useState<number | null>(null);
 
@@ -53,33 +56,34 @@ export const OrderEntry: React.FC = () => {
     return () => window.removeEventListener('oenexa:select_price', handleSelectPrice);
   }, [precision]);
 
-  // Real live available balance from double-entry ledger
   const currentAvailable = side === 'buy' ? available('USDT') : available(baseAsset);
 
   const handlePercentageClick = (pct: number) => {
     setPercentage(pct);
     setErrorMessage(null);
-    const execPrice = orderType === 'limit' ? (parseFloat(limitPrice) || price) : price;
+    const execPrice = (orderType === 'limit' || orderType === 'stop_limit')
+      ? (parseFloat(limitPrice) || price)
+      : price;
 
     if (side === 'buy') {
       if (execPrice > 0 && currentAvailable > 0) {
-        // Reserve 0.1% for fee
         const maxSpendUsdt = (currentAvailable * pct) / 100;
         const netSpendUsdt = maxSpendUsdt / 1.001;
-        const calculatedAmount = (netSpendUsdt / execPrice).toFixed(4);
-        setAmount(calculatedAmount);
+        setAmount((netSpendUsdt / execPrice).toFixed(4));
       } else {
         setAmount('0.00');
       }
     } else {
-      const calculatedAmount = ((currentAvailable * pct) / 100).toFixed(4);
-      setAmount(calculatedAmount);
+      setAmount(((currentAvailable * pct) / 100).toFixed(4));
     }
   };
 
   const calculatedTotal =
-    (parseFloat(orderType === 'limit' ? (limitPrice || price.toString()) : price.toString()) || 0) *
-    (parseFloat(amount) || 0);
+    (parseFloat(
+      (orderType === 'limit' || orderType === 'stop_limit')
+        ? (limitPrice || price.toString())
+        : price.toString()
+    ) || 0) * (parseFloat(amount) || 0);
 
   const handleOrderSubmit = async () => {
     setErrorMessage(null);
@@ -91,13 +95,30 @@ export const OrderEntry: React.FC = () => {
       return;
     }
 
-    const execPrice = orderType === 'limit' ? parseFloat(limitPrice) : price;
+    const execPrice = (orderType === 'limit' || orderType === 'stop_limit')
+      ? parseFloat(limitPrice)
+      : price;
     if (!execPrice || execPrice <= 0) {
       setErrorMessage('Invalid market price. Waiting for market feed.');
       return;
     }
 
-    // Balance check
+    if (orderType === 'stop_limit') {
+      const parsedStop = parseFloat(stopPrice);
+      if (!parsedStop || parsedStop <= 0) {
+        setErrorMessage('Please specify a valid stop trigger price.');
+        return;
+      }
+    }
+
+    if (orderType === 'trailing_stop') {
+      const parsedDelta = parseFloat(trailingDelta);
+      if (!parsedDelta || parsedDelta <= 0) {
+        setErrorMessage('Please specify a valid trailing delta amount.');
+        return;
+      }
+    }
+
     if (side === 'buy') {
       const requiredUsdt = calculatedTotal * 1.001;
       if (currentAvailable < requiredUsdt) {
@@ -123,6 +144,8 @@ export const OrderEntry: React.FC = () => {
         orderType,
         price: execPrice,
         amount: parsedAmount,
+        stopPrice: orderType === 'stop_limit' ? parseFloat(stopPrice) : undefined,
+        trailingDelta: orderType === 'trailing_stop' ? parseFloat(trailingDelta) : undefined,
       });
 
       setExecutionReceipt(receipt);
@@ -136,7 +159,6 @@ export const OrderEntry: React.FC = () => {
     }
   };
 
-  // Prompt user to log in or register inside the dashboard if unauthenticated
   if (!isAuthenticated) {
     return (
       <div className="bg-bg-panel border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-y-auto p-4 justify-between">
@@ -186,36 +208,26 @@ export const OrderEntry: React.FC = () => {
     <div className="bg-bg-panel border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-hidden relative">
       {/* Top Selector: Order Type and Buy/Sell Mode */}
       <div className="px-4 py-2 border-b border-border/60 bg-bg-base/70 flex justify-between items-center shrink-0">
-        <div className="flex space-x-4">
-          <button
-            className={`font-bold pb-1 cursor-pointer transition-colors ${
-              orderType === 'limit'
-                ? 'text-brand-yellow border-b-2 border-brand-yellow'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-            onClick={() => {
-              setOrderType('limit');
-              setErrorMessage(null);
-            }}
-          >
-            Limit
-          </button>
-          <button
-            className={`font-bold pb-1 cursor-pointer transition-colors ${
-              orderType === 'market'
-                ? 'text-brand-yellow border-b-2 border-brand-yellow'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-            onClick={() => {
-              setOrderType('market');
-              setErrorMessage(null);
-            }}
-          >
-            Market
-          </button>
+        <div className="flex space-x-2.5">
+          {(['limit', 'market', 'stop_limit', 'trailing_stop'] as const).map((t) => (
+            <button
+              key={t}
+              className={`font-bold pb-1 cursor-pointer transition-colors text-[11px] capitalize ${
+                orderType === t
+                  ? 'text-brand-yellow border-b-2 border-brand-yellow'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+              onClick={() => {
+                setOrderType(t);
+                setErrorMessage(null);
+              }}
+            >
+              {t === 'stop_limit' ? 'Stop-Limit' : t === 'trailing_stop' ? 'Trailing' : t}
+            </button>
+          ))}
         </div>
 
-        {/* Side Tabs for Mobile/Compact View */}
+        {/* Side Tabs */}
         <div className="flex bg-bg-panel p-0.5 rounded-lg border border-border/60">
           <button
             onClick={() => {
@@ -224,7 +236,7 @@ export const OrderEntry: React.FC = () => {
               setPercentage(null);
             }}
             className={`px-3 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-              side === 'buy' ? 'bg-trade-green text-white font-bold' : 'text-text-secondary hover:text-text-primary'
+              side === 'buy' ? 'bg-trade-green text-white' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             Buy {baseAsset}
@@ -236,7 +248,7 @@ export const OrderEntry: React.FC = () => {
               setPercentage(null);
             }}
             className={`px-3 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
-              side === 'sell' ? 'bg-trade-red text-white font-bold' : 'text-text-secondary hover:text-text-primary'
+              side === 'sell' ? 'bg-trade-red text-white' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             Sell {baseAsset}
@@ -257,22 +269,56 @@ export const OrderEntry: React.FC = () => {
             <button
               onClick={() => setShowDepositModal(true)}
               className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-yellow/15 hover:bg-brand-yellow/25 text-brand-yellow border border-brand-yellow/40 transition-colors cursor-pointer"
-              title="Deposit testnet funds"
             >
               + Deposit
             </button>
             <button
               onClick={() => setShowWithdrawModal(true)}
               className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 transition-colors cursor-pointer"
-              title="Withdraw on-chain funds"
             >
               - Withdraw
             </button>
           </div>
         </div>
 
-        {/* Limit Price Input */}
-        {orderType === 'limit' ? (
+        {/* Conditional Stop Price for Stop-Limit */}
+        {orderType === 'stop_limit' && (
+          <div className="bg-bg-base border border-amber-500/50 rounded-lg flex items-center px-3 py-1.5">
+            <span className="text-amber-400 w-16 font-semibold">Stop Trigger</span>
+            <input
+              type="text"
+              value={stopPrice}
+              onChange={(e) => {
+                setStopPrice(e.target.value);
+                setErrorMessage(null);
+              }}
+              placeholder={price.toFixed(precision)}
+              className="bg-transparent flex-1 text-right outline-none text-text-primary font-mono text-sm"
+            />
+            <span className="text-text-secondary ml-2 font-semibold">USDT</span>
+          </div>
+        )}
+
+        {/* Conditional Trailing Delta for Trailing-Stop */}
+        {orderType === 'trailing_stop' && (
+          <div className="bg-bg-base border border-amber-500/50 rounded-lg flex items-center px-3 py-1.5">
+            <span className="text-amber-400 w-16 font-semibold">Trailing Δ</span>
+            <input
+              type="text"
+              value={trailingDelta}
+              onChange={(e) => {
+                setTrailingDelta(e.target.value);
+                setErrorMessage(null);
+              }}
+              placeholder="50.00"
+              className="bg-transparent flex-1 text-right outline-none text-text-primary font-mono text-sm"
+            />
+            <span className="text-text-secondary ml-2 font-semibold">USDT</span>
+          </div>
+        )}
+
+        {/* Price Input or Market Display */}
+        {orderType === 'limit' || orderType === 'stop_limit' ? (
           <div className="bg-bg-base border border-border rounded-lg flex items-center px-3 py-1.5">
             <span className="text-text-secondary w-14">Price</span>
             <input
@@ -362,74 +408,12 @@ export const OrderEntry: React.FC = () => {
         </button>
       </div>
 
-      {/* Execution Confirmation Toast / Modal */}
+      {/* Execution Confirmation Modal */}
       {executionReceipt && (
-        <div className="absolute inset-0 bg-bg-panel/95 backdrop-blur-sm z-30 p-4 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <div className="flex items-center space-x-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-trade-green animate-ping" />
-                <span className="font-bold text-emerald-400 text-xs uppercase tracking-wider">
-                  Order Filled & Settled
-                </span>
-              </div>
-              <button
-                onClick={() => setExecutionReceipt(null)}
-                className="text-text-secondary hover:text-text-primary cursor-pointer text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="mt-3 space-y-1.5 text-xs">
-              <div className="flex justify-between">
-                <span className="text-text-secondary">Order ID:</span>
-                <span className="font-mono text-text-primary font-semibold">{executionReceipt.orderId}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-secondary">Pair:</span>
-                <span className="font-semibold text-text-primary">{executionReceipt.asset}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-secondary">Side:</span>
-                <span
-                  className={`font-bold uppercase ${
-                    executionReceipt.side === 'buy' ? 'text-emerald-400' : 'text-rose-400'
-                  }`}
-                >
-                  {executionReceipt.side}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-secondary">Executed Price:</span>
-                <span className="font-mono text-text-primary">
-                  ${executionReceipt.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-secondary">Executed Size:</span>
-                <span className="font-mono text-text-primary">{executionReceipt.amount}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-secondary">Exchange Fee (0.1%):</span>
-                <span className="font-mono text-text-secondary">${executionReceipt.fee.toFixed(4)} USDT</span>
-              </div>
-              <div className="flex justify-between items-center pt-1 border-t border-border/40">
-                <span className="text-text-secondary">TxHash:</span>
-                <span className="font-mono text-[10px] text-brand-yellow truncate max-w-[150px]">
-                  {executionReceipt.txHash}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setExecutionReceipt(null)}
-            className="w-full py-2 bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold rounded-lg transition-colors cursor-pointer text-xs"
-          >
-            Done
-          </button>
-        </div>
+        <ExecutionReceiptModal
+          receipt={executionReceipt}
+          onClose={() => setExecutionReceipt(null)}
+        />
       )}
 
       {/* Institutional Multi-Coin & USDT Deposit Modal */}

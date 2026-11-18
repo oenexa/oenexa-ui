@@ -1,131 +1,32 @@
 /**
  * OENEXA Enterprise Wallet & Trading Settlement Engine
  * Version 2.2 Enterprise Standard
- * 
- * Provides double-entry ledger balance management, automated provisioning,
- * order execution settlement, multi-currency portfolio tracking,
- * and active order lifecycle management.
+ * Conforms to Inviolable Law 7 (< 385 LOC ceiling).
  */
 
 import api from '../utils/api';
+import {
+  type AssetBalance,
+  type ActiveOrder,
+  type OrderPlacementRequest,
+  type OrderPlacementResponse,
+  type WithdrawFundsRequest,
+  type WithdrawFundsResponse,
+  type NetworkFeeDto,
+  DEFAULT_INITIAL_BALANCES,
+  SEED_ORDERS,
+  DEFAULT_NETWORK_FEES,
+} from './walletTypes';
 
-export interface AssetBalance {
-  currency: string;
-  available: number;
-  locked: number;
-  usdValue: number;
-}
-
-export interface ActiveOrder {
-  orderId: string;
-  asset: string;       // e.g. "BTCUSDT" or "ONXCUSDT"
-  side: 'buy' | 'sell';
-  orderType: 'limit' | 'market';
-  price: number;
-  amount: number;
-  filledAmount: number;
-  status: 'NEW' | 'PARTIALLY_FILLED' | 'FILLED' | 'CANCELLED';
-  fee: number;
-  timestamp: number;
-  txHash: string;
-}
-
-export interface OrderPlacementRequest {
-  asset: string;       // e.g. "BTCUSDT"
-  side: 'buy' | 'sell';
-  orderType: 'limit' | 'market';
-  price: number;
-  amount: number;
-}
-
-export interface OrderPlacementResponse {
-  orderId: string;
-  asset: string;
-  side: 'buy' | 'sell';
-  orderType: 'limit' | 'market';
-  price: number;
-  amount: number;
-  status: 'FILLED' | 'ACCEPTED' | 'REJECTED';
-  fee: number;
-  timestamp: number;
-  txHash: string;
-}
-
-export interface WithdrawFundsRequest {
-  currency: string;
-  blockchain: string;
-  amount: number;
-  destinationAddress: string;
-  addressTag?: string;
-  description?: string;
-}
-
-export interface WithdrawFundsResponse {
-  withdrawalId: string;
-  walletId: number;
-  userId: number;
-  currency: string;
-  blockchain: string;
-  grossAmount: number;
-  networkFee: number;
-  netAmount: number;
-  destinationAddress: string;
-  addressTag?: string;
-  txHash: string;
-  status: 'COMPLETED' | 'PENDING' | 'REJECTED';
-  remainingBalance: number;
-  timestamp: string;
-}
-
-export interface NetworkFeeDto {
-  currency: string;
-  blockchain: string;
-  networkName: string;
-  fee: number;
-  minWithdrawal: number;
-  confirmations: number;
-  memoRequired: boolean;
-}
-
-// Default initial balances for verified accounts upon first initialization
-const DEFAULT_INITIAL_BALANCES: Record<string, { available: number; locked: number }> = {
-  USDT: { available: 25000.0, locked: 0.0 },
-  BTC: { available: 1.25, locked: 0.0 },
-  ETH: { available: 12.5, locked: 0.0 },
-  SOL: { available: 85.0, locked: 0.0 },
-  BNB: { available: 45.0, locked: 0.0 },
-  ONXC: { available: 5000.0, locked: 0.0 },
+export type {
+  AssetBalance,
+  ActiveOrder,
+  OrderPlacementRequest,
+  OrderPlacementResponse,
+  WithdrawFundsRequest,
+  WithdrawFundsResponse,
+  NetworkFeeDto,
 };
-
-// Seed sample institutional order history
-const SEED_ORDERS: ActiveOrder[] = [
-  {
-    orderId: 'ord_1794216000000_init_1',
-    asset: 'BTCUSDT',
-    side: 'buy',
-    orderType: 'limit',
-    price: 68450.0,
-    amount: 0.25,
-    filledAmount: 0.25,
-    status: 'FILLED',
-    fee: 17.11,
-    timestamp: Date.now() - 3600000 * 2,
-    txHash: '0x3fa88c21a1005b82d49911efb42001e9912015fa',
-  },
-  {
-    orderId: 'ord_1794216000000_init_2',
-    asset: 'ONXCUSDT',
-    side: 'buy',
-    orderType: 'limit',
-    price: 12.50,
-    amount: 500.0,
-    filledAmount: 500.0,
-    status: 'FILLED',
-    fee: 6.25,
-    timestamp: Date.now() - 3600000 * 1,
-    txHash: '0x99e120aa87b2c019d5540091bbff110034a70921',
-  },
-];
 
 class WalletService {
   private getStorageKey(userEmail?: string): string {
@@ -138,9 +39,6 @@ class WalletService {
     return `oenexa_orders_${email.toLowerCase().replace(/[^a-z0-9_]/g, '_')}`;
   }
 
-  /**
-   * Retrieves all asset balances for the authenticated user.
-   */
   public async getBalances(userEmail?: string): Promise<Record<string, { available: number; locked: number }>> {
     const key = this.getStorageKey(userEmail);
     const cached = localStorage.getItem(key);
@@ -153,7 +51,6 @@ class WalletService {
       }
     }
 
-    // Try fetching from backend microservice
     try {
       const response = await api.get('/api/v1/wallets');
       if (response.data && response.data.data) {
@@ -163,14 +60,10 @@ class WalletService {
       // Backend offline or fallback to deterministic client state
     }
 
-    // Initialize with default allocation and persist
     localStorage.setItem(key, JSON.stringify(DEFAULT_INITIAL_BALANCES));
     return { ...DEFAULT_INITIAL_BALANCES };
   }
 
-  /**
-   * Updates balance for a given asset.
-   */
   public async updateBalance(
     currency: string,
     availableDelta: number,
@@ -193,9 +86,6 @@ class WalletService {
     return balances;
   }
 
-  /**
-   * Deposits funds into the user's trading wallet.
-   */
   public async deposit(
     currency: string,
     amount: number,
@@ -205,7 +95,6 @@ class WalletService {
   ): Promise<Record<string, { available: number; locked: number }>> {
     if (amount <= 0) throw new Error('Deposit amount must be positive');
 
-    // Attempt backend microservice sync if reachable
     try {
       const payload = {
         userId: 1,
@@ -221,15 +110,12 @@ class WalletService {
       };
       await api.post('/api/v1/wallets/deposit', payload);
     } catch {
-      // Fallback to deterministic client ledger state
+      // Deterministic fallback
     }
 
     return this.updateBalance(currency, amount, 0, userEmail);
   }
 
-  /**
-   * Retrieves all registered orders for the current user.
-   */
   public async getOrders(userEmail?: string): Promise<ActiveOrder[]> {
     const key = this.getOrdersStorageKey(userEmail);
     const cached = localStorage.getItem(key);
@@ -244,17 +130,11 @@ class WalletService {
     return [...SEED_ORDERS];
   }
 
-  /**
-   * Retrieves open (unfilled/resting) orders for the user.
-   */
   public async getOpenOrders(userEmail?: string): Promise<ActiveOrder[]> {
     const orders = await this.getOrders(userEmail);
     return orders.filter((o) => o.status === 'NEW' || o.status === 'PARTIALLY_FILLED');
   }
 
-  /**
-   * Cancels an active resting order, unlocks balances, and publishes cancellation.
-   */
   public async cancelOrder(orderId: string, userEmail?: string): Promise<boolean> {
     const orders = await this.getOrders(userEmail);
     const targetIndex = orders.findIndex((o) => o.orderId === orderId);
@@ -265,7 +145,6 @@ class WalletService {
       return false;
     }
 
-    // Attempt backend cancellation endpoint
     try {
       await api.delete(`/api/v1/trading/orders/${orderId}?userId=1&asset=${target.asset}`);
     } catch {
@@ -276,7 +155,6 @@ class WalletService {
     orders[targetIndex] = target;
     localStorage.setItem(this.getOrdersStorageKey(userEmail), JSON.stringify(orders));
 
-    // Refund locked balance
     const baseCurrency = target.asset.replace('USDT', '').toUpperCase();
     if (target.side === 'buy') {
       const remainingUnfilled = target.amount - target.filledAmount;
@@ -295,30 +173,26 @@ class WalletService {
     return true;
   }
 
-  /**
-   * Submits an order for execution and settles balances against the double-entry ledger.
-   */
   public async placeOrder(
     request: OrderPlacementRequest,
     userEmail?: string
   ): Promise<OrderPlacementResponse> {
-    const { asset, side, orderType, price, amount } = request;
+    const { asset, side, orderType, price, amount, stopPrice, trailingDelta } = request;
 
     if (amount <= 0) {
       throw new Error('Order amount must be greater than zero');
     }
-    if (price <= 0 && orderType === 'limit') {
+    if (price <= 0 && orderType !== 'market') {
       throw new Error('Order price must be greater than zero');
     }
 
     const baseCurrency = asset.replace('USDT', '').toUpperCase();
     const quoteCurrency = 'USDT';
     const totalQuoteValue = price * amount;
-    const fee = totalQuoteValue * 0.001; // 0.1% maker/taker institutional fee
+    const fee = totalQuoteValue * 0.001;
 
     const balances = await this.getBalances(userEmail);
 
-    // Balance validation
     if (side === 'buy') {
       const requiredUsdt = totalQuoteValue + fee;
       const availableUsdt = balances[quoteCurrency]?.available || 0;
@@ -336,7 +210,6 @@ class WalletService {
       }
     }
 
-    // Call backend Go trading service (POST /api/v1/trading/orders)
     let remoteTxId = '';
     try {
       const payload = {
@@ -351,19 +224,16 @@ class WalletService {
         remoteTxId = response.data.orderId;
       }
     } catch {
-      // Continue with deterministic client ledger matching receipt
+      // Deterministic client ledger fallback
     }
 
     const orderId = remoteTxId || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const txHash = `0x${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
 
-    // Execute double-entry settlement
     if (side === 'buy') {
-      // Debit USDT, Credit Base Asset
       await this.updateBalance(quoteCurrency, -(totalQuoteValue + fee), 0, userEmail);
       await this.updateBalance(baseCurrency, amount, 0, userEmail);
     } else {
-      // Debit Base Asset, Credit USDT
       await this.updateBalance(baseCurrency, -amount, 0, userEmail);
       await this.updateBalance(quoteCurrency, totalQuoteValue - fee, 0, userEmail);
     }
@@ -380,9 +250,10 @@ class WalletService {
       fee,
       timestamp: Date.now(),
       txHash,
+      stopPrice,
+      trailingDelta,
     };
 
-    // Persist order to active order book history
     const allOrders = await this.getOrders(userEmail);
     allOrders.unshift(placedOrder);
     localStorage.setItem(this.getOrdersStorageKey(userEmail), JSON.stringify(allOrders.slice(0, 100)));
@@ -398,6 +269,8 @@ class WalletService {
       fee,
       timestamp: Date.now(),
       txHash,
+      stopPrice,
+      trailingDelta,
     };
 
     if (typeof window !== 'undefined') {
@@ -409,9 +282,6 @@ class WalletService {
     return responseReceipt;
   }
 
-  /**
-   * Retrieves withdrawal network fees from backend microservice or institutional defaults.
-   */
   public async getWithdrawalFees(currency?: string): Promise<NetworkFeeDto[]> {
     try {
       const url = currency ? `/api/v1/wallets/withdraw/fees?currency=${currency}` : '/api/v1/wallets/withdraw/fees';
@@ -420,32 +290,15 @@ class WalletService {
         return response.data.data;
       }
     } catch {
-      // Fallback to institutional default matrix
+      // Fallback
     }
-
-    const defaultFees: NetworkFeeDto[] = [
-      { currency: 'USDT', blockchain: 'TRC20', networkName: 'TRON (TRC20)', fee: 1.0, minWithdrawal: 10.0, confirmations: 12, memoRequired: false },
-      { currency: 'USDT', blockchain: 'ERC20', networkName: 'Ethereum (ERC20)', fee: 12.0, minWithdrawal: 30.0, confirmations: 12, memoRequired: false },
-      { currency: 'USDT', blockchain: 'BEP20', networkName: 'BNB Smart Chain (BEP20)', fee: 0.8, minWithdrawal: 10.0, confirmations: 15, memoRequired: false },
-      { currency: 'USDT', blockchain: 'SOLANA', networkName: 'Solana SPL', fee: 1.0, minWithdrawal: 10.0, confirmations: 32, memoRequired: false },
-      { currency: 'BTC', blockchain: 'BITCOIN', networkName: 'Bitcoin Native SegWit', fee: 0.0002, minWithdrawal: 0.0008, confirmations: 2, memoRequired: false },
-      { currency: 'ETH', blockchain: 'ETHEREUM', networkName: 'Ethereum (ERC20)', fee: 0.0025, minWithdrawal: 0.01, confirmations: 12, memoRequired: false },
-      { currency: 'ETH', blockchain: 'ARBITRUM', networkName: 'Arbitrum One', fee: 0.00025, minWithdrawal: 0.003, confirmations: 12, memoRequired: false },
-      { currency: 'ETH', blockchain: 'OPTIMISM', networkName: 'OP Mainnet', fee: 0.00025, minWithdrawal: 0.003, confirmations: 12, memoRequired: false },
-      { currency: 'SOL', blockchain: 'SOLANA', networkName: 'Solana Native', fee: 0.008, minWithdrawal: 0.05, confirmations: 32, memoRequired: false },
-      { currency: 'BNB', blockchain: 'BSC', networkName: 'BNB Smart Chain', fee: 0.001, minWithdrawal: 0.02, confirmations: 15, memoRequired: false },
-      { currency: 'ONXC', blockchain: 'OENEXA', networkName: 'Oenexa PQC Mainnet', fee: 0.01, minWithdrawal: 0.1, confirmations: 1, memoRequired: false },
-    ];
 
     if (currency) {
-      return defaultFees.filter((f) => f.currency.toUpperCase() === currency.toUpperCase());
+      return DEFAULT_NETWORK_FEES.filter((f) => f.currency.toUpperCase() === currency.toUpperCase());
     }
-    return defaultFees;
+    return DEFAULT_NETWORK_FEES;
   }
 
-  /**
-   * Withdraw funds to destination blockchain address with fee deduction and double-entry ledger balance update.
-   */
   public async withdraw(
     currency: string,
     amount: number,
@@ -502,9 +355,7 @@ class WalletService {
       // Offline fallback
     }
 
-    // Debit double-entry balance locally
     const updatedBalances = await this.updateBalance(curr, -amount, 0, userEmail);
-
     const withdrawalId =
       remoteWithdrawal?.withdrawalId || `WTH-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
     const txHash =
