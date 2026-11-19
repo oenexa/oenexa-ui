@@ -152,6 +152,10 @@ html.light, body.light {
     background-color: var(--color-bg-panel);
     flex-shrink: 0;
   }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* ========================================================

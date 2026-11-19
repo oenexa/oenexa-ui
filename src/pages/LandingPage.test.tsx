@@ -25,7 +25,7 @@ describe('LandingPage Suite', () => {
     );
 
     expect(screen.getAllByRole('link', { name: /Markets/i })[0]).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Trade/i })[0]).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Trade/i })).toBeInTheDocument();
     expect(screen.getAllByText(/100%/i)[0]).toBeInTheDocument();
   });
 

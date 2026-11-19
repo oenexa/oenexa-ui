@@ -13,7 +13,7 @@ describe('MarketsPage Suite', () => {
     document.body.className = '';
   });
 
-  it('renders markets overview metrics and table', () => {
+  it('renders multi-asset markets overview metrics, benchmarks, and table', () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -24,12 +24,14 @@ describe('MarketsPage Suite', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/24h Total Volume/i)).toBeInTheDocument();
-    expect(screen.getByText(/Highest Liquidity Pair/i)).toBeInTheDocument();
-    expect(screen.getByText(/institutional market assets/i)).toBeInTheDocument();
+    expect(screen.getByText(/Markets Overview & Multi-Asset Screener/i)).toBeInTheDocument();
+    expect(screen.getByText(/Global Indices/i)).toBeInTheDocument();
+    expect(screen.getByText('Calendar')).toBeInTheDocument();
+    expect(screen.getByText('Initial jobless claims')).toBeInTheDocument();
+    expect(screen.getByText('BTCUSDT')).toBeInTheDocument();
   });
 
-  it('filters assets by category and search query', () => {
+  it('filters assets by category tabs (Stocks, Commodities, Crypto)', () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -40,14 +42,18 @@ describe('MarketsPage Suite', () => {
       </MemoryRouter>
     );
 
-    const searchInput = screen.getByPlaceholderText(/search coin by name or symbol/i);
-    fireEvent.change(searchInput, { target: { value: 'ETH' } });
+    const stocksTab = screen.getByRole('button', { name: /Stocks \(TradFi\)/i });
+    fireEvent.click(stocksTab);
 
-    expect(screen.getByText(/Showing 1 institutional market assets/i)).toBeInTheDocument();
-    expect(screen.getByText('ETH')).toBeInTheDocument();
+    expect(screen.getByText('TSLAonUSDT')).toBeInTheDocument();
+    expect(screen.getByText('MSTRonUSDT')).toBeInTheDocument();
+
+    const allTypeBtn = screen.getByRole('button', { name: /^All$/i });
+    fireEvent.click(allTypeBtn);
+    expect(screen.getByText('NVDAonUSDT')).toBeInTheDocument();
   });
 
-  it('sorts assets by price and 24h change', () => {
+  it('filters assets by search query and opens Details drawer', () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -58,8 +64,17 @@ describe('MarketsPage Suite', () => {
       </MemoryRouter>
     );
 
-    const priceSortHeader = screen.getByText(/Last Price/i);
-    fireEvent.click(priceSortHeader);
-    expect(priceSortHeader).toBeInTheDocument();
+    const searchInput = screen.getByPlaceholderText(/search coin \/ pair \/ sector/i);
+    fireEvent.change(searchInput, { target: { value: 'BTC' } });
+
+    expect(screen.getByText('BTCUSDT')).toBeInTheDocument();
+
+    const detailsButtons = screen.getAllByRole('button', { name: /Details/i });
+    fireEvent.click(detailsButtons[0]);
+
+    // Drawer should open and display OENEXA AI Sentiment and Tier-2 tokenomics
+    expect(screen.getByText(/OENEXA AI Sentiment/i)).toBeInTheDocument();
+    expect(screen.getByText(/Institutional Market Data/i)).toBeInTheDocument();
+    expect(screen.getByText(/Trade BTC Now/i)).toBeInTheDocument();
   });
 });
