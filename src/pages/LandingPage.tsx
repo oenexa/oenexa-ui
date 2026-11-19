@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import HeroSection from '../components/landing/HeroSection';
 import MarketWidget from '../components/landing/MarketWidget';
 import LiveSignalTerminal from '../components/landing/LiveSignalTerminal';
+import BitgetTickerRibbon from '../components/landing/BitgetTickerRibbon';
+import AiStrategySwarmShowcase from '../components/landing/AiStrategySwarmShowcase';
+import BitgetTrustSection from '../components/landing/BitgetTrustSection';
 import { OenexaLogo } from '../components/common/OenexaLogo';
 import { TradingFloor3DBackdrop } from '../components/cinematic/TradingFloor3DBackdrop';
 import { useAuth } from '../hooks/useAuth';
@@ -43,7 +46,7 @@ export const LandingPage: React.FC = () => {
       {/* Global OENEXA Unified Ecosystem Navigation */}
       <OenexaEcosystemBar activeProduct="portal" />
 
-      {/* Navbar (Clean Institutional Header) */}
+      {/* Navbar (Bitget-Style Pro Header) */}
       <header className="h-16 flex items-center px-4 sm:px-6 justify-between shrink-0 relative z-20 backdrop-blur-md bg-bg-panel/75 border-b border-border/70 transition-colors duration-200">
         <div className="flex items-center space-x-6 lg:space-x-8">
           <Link to="/" className="flex items-center space-x-2 group">
@@ -51,12 +54,12 @@ export const LandingPage: React.FC = () => {
           </Link>
           
           <nav className="hidden lg:flex space-x-6">
-            <Link to="/markets" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Markets</Link>
-            <Link to="/coins" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Coins</Link>
-            <Link to="/kyc" className="text-sm font-semibold hover:text-brand-yellow transition-colors">KYC</Link>
-            <Link to="/trade" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Trade ⌄</Link>
-            <Link to="/docs" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Docs</Link>
-            <Link to="/admin" className="text-sm font-semibold hover:text-brand-yellow transition-colors">Admin</Link>
+            <Link to="/markets" className="text-sm font-semibold hover:text-brand-cyan transition-colors">Markets</Link>
+            <Link to="/coins" className="text-sm font-semibold hover:text-brand-cyan transition-colors">Coins</Link>
+            <Link to="/kyc" className="text-sm font-semibold hover:text-brand-cyan transition-colors">KYC</Link>
+            <Link to="/trade" className="text-sm font-semibold hover:text-brand-cyan transition-colors">Trade ⌄</Link>
+            <Link to="/docs" className="text-sm font-semibold hover:text-brand-cyan transition-colors">Docs</Link>
+            <Link to="/admin" className="text-sm font-semibold hover:text-brand-cyan transition-colors">Admin</Link>
           </nav>
         </div>
 
@@ -66,7 +69,7 @@ export const LandingPage: React.FC = () => {
             onClick={() => setIsSearchOpen(true)}
             type="button"
             aria-label="Search markets and assets"
-            className="text-xl text-text-primary hover:text-brand-yellow transition-colors cursor-pointer"
+            className="text-xl text-text-primary hover:text-brand-cyan transition-colors cursor-pointer"
             title="Search any coin, pair, or asset (Ctrl+K)"
           >
             <span role="img" aria-label="search">🔍</span>
@@ -76,12 +79,12 @@ export const LandingPage: React.FC = () => {
             <div className="flex items-center space-x-3">
               <Link
                 to="/trade"
-                className="text-xs sm:text-sm font-bold bg-brand-yellow text-slate-950 px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md"
+                className="text-xs sm:text-sm font-bold bg-brand-cyan hover:bg-brand-cyanHover text-slate-950 px-3 sm:px-4 py-2 rounded-lg transition-colors shadow-md shadow-brand-cyan/20"
               >
                 Go to Terminal
               </Link>
               <div className="hidden sm:flex items-center space-x-2 bg-bg-hover/80 backdrop-blur px-3 py-1.5 rounded-lg border border-border">
-                <div className="w-5 h-5 rounded-full bg-brand-yellow/20 text-brand-yellow flex items-center justify-center text-xs font-bold">
+                <div className="w-5 h-5 rounded-full bg-brand-cyan/20 text-brand-cyan flex items-center justify-center text-xs font-bold">
                   {displayName.charAt(0).toUpperCase()}
                 </div>
                 <span className="text-xs font-medium text-text-primary max-w-[120px] truncate">
@@ -100,7 +103,7 @@ export const LandingPage: React.FC = () => {
               <Link to="/login" className="text-xs sm:text-sm font-semibold bg-bg-hover/80 backdrop-blur px-3 sm:px-4 py-2 rounded-lg hover:bg-border transition-colors">
                 Log In
               </Link>
-              <Link to="/register" className="text-xs sm:text-sm font-bold bg-brand-yellow text-slate-950 px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-400 transition-colors shadow-md">
+              <Link to="/register" className="text-xs sm:text-sm font-bold bg-brand-cyan hover:bg-brand-cyanHover text-slate-950 px-3 sm:px-4 py-2 rounded-lg transition-colors shadow-md shadow-brand-cyan/20">
                 {t('nav.register')}
               </Link>
             </>
@@ -115,10 +118,10 @@ export const LandingPage: React.FC = () => {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col pt-6 pb-16 relative z-10">
-        <div className="max-w-7xl w-full mx-auto px-4 flex flex-col space-y-12">
+        <div className="max-w-7xl w-full mx-auto px-4 flex flex-col space-y-10">
           
           {/* Top Showcase: Hero Left + Live Signal Terminal HUD Right */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-2 lg:pt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-2 lg:pt-4">
             <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-center">
               <HeroSection />
             </div>
@@ -128,9 +131,24 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Bitget-Style Live Multi-Coin Ticker Ribbon */}
+          <div className="w-full">
+            <BitgetTickerRibbon />
+          </div>
+
           {/* Clean Real-Time Market Overview & Ticker Feed */}
-          <div className="w-full pt-2">
+          <div className="w-full">
             <MarketWidget />
+          </div>
+
+          {/* Bitget-Style Copy Trading & AI Swarm Strategy Showcase */}
+          <div className="w-full">
+            <AiStrategySwarmShowcase />
+          </div>
+
+          {/* Bitget-Style 100% Proof of Reserves & $350M Protection Fund */}
+          <div className="w-full">
+            <BitgetTrustSection />
           </div>
         </div>
       </main>
@@ -143,10 +161,10 @@ export const LandingPage: React.FC = () => {
             <span>&copy; {new Date().getFullYear()} OENEXA Sovereign Ecosystem. All rights reserved.</span>
           </div>
           <div className="flex items-center space-x-6">
-            <Link to="/markets" className="hover:text-brand-yellow transition-colors">Markets</Link>
-            <Link to="/trade" className="hover:text-brand-yellow transition-colors">Trading Terminal</Link>
-            <Link to="/login" className="hover:text-brand-yellow transition-colors">Sign In</Link>
-            <Link to="/register" className="hover:text-brand-yellow transition-colors">Register</Link>
+            <Link to="/markets" className="hover:text-brand-cyan transition-colors">Markets</Link>
+            <Link to="/trade" className="hover:text-brand-cyan transition-colors">Trading Terminal</Link>
+            <Link to="/login" className="hover:text-brand-cyan transition-colors">Sign In</Link>
+            <Link to="/register" className="hover:text-brand-cyan transition-colors">Register</Link>
           </div>
         </div>
       </footer>

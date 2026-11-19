@@ -9,9 +9,14 @@ export default {
     extend: {
       colors: {
         brand: {
+          cyan: 'var(--color-brand-cyan, #00f0ff)',
+          cyanHover: 'var(--color-brand-cyan-hover, #00dfc0)',
+          cyanMuted: 'var(--color-brand-cyan-muted, rgba(0, 240, 255, 0.15))',
           yellow: 'var(--color-brand-yellow, #f0b90b)',
           yellowHover: 'var(--color-brand-yellow-hover, #d99b00)',
           dark: '#0b0e14',
+          surface: '#151a24',
+          elevated: '#1f2633',
         },
         trade: {
           green: 'var(--color-trade-green, #0ecb81)',

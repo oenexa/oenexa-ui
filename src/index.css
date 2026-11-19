@@ -33,6 +33,9 @@
   --color-trade-green-hover: #0b9e65;
   --color-trade-red: #f6465d;
   --color-trade-red-hover: #c93346;
+  --color-brand-cyan: #00f0ff;
+  --color-brand-cyan-hover: #00dfc0;
+  --color-brand-cyan-muted: rgba(0, 240, 255, 0.15);
   --color-brand-yellow: #f0b90b;
   --color-brand-yellow-hover: #e0a800;
   --color-brand-text-accent: #f0b90b;
@@ -62,6 +65,9 @@ html.dark, body.dark {
   --color-trade-green-hover: #0b9e65;
   --color-trade-red: #f6465d;
   --color-trade-red-hover: #c93346;
+  --color-brand-cyan: #00f0ff;
+  --color-brand-cyan-hover: #00dfc0;
+  --color-brand-cyan-muted: rgba(0, 240, 255, 0.15);
   --color-brand-yellow: #f0b90b;
   --color-brand-yellow-hover: #e0a800;
   --color-brand-text-accent: #f0b90b;
@@ -92,6 +98,9 @@ html.light, body.light {
   --color-trade-green-hover: #047857;
   --color-trade-red: #dc2626;
   --color-trade-red-hover: #b91c1c;
+  --color-brand-cyan: #008fa0;
+  --color-brand-cyan-hover: #007382;
+  --color-brand-cyan-muted: rgba(0, 143, 160, 0.12);
   --color-brand-yellow: #f59e0b;
   --color-brand-yellow-hover: #d97706;
   --color-brand-text-accent: #b45309;
@@ -150,17 +159,23 @@ html.light, body.light {
    Enforces sharp, crisp typography in both Dark and Light modes
    ======================================================== */
 
-/* 1. BUTTONS: Guarantee deep black font on any yellow CTA button in BOTH modes */
+/* 1. BUTTONS: Guarantee deep black font on any yellow or cyan CTA button in BOTH modes */
 button.bg-brand-yellow,
 a.bg-brand-yellow,
 [class*="bg-brand-yellow"]:not([class*="/"]):not([class*="hover"]):not([class*="group"]):not([class*="dark:"]),
-.bg-brand-yellow {
+.bg-brand-yellow,
+button.bg-brand-cyan,
+a.bg-brand-cyan,
+[class*="bg-brand-cyan"]:not([class*="/"]):not([class*="hover"]):not([class*="group"]):not([class*="dark:"]),
+.bg-brand-cyan {
   color: #0b0e14 !important;
   font-weight: 700 !important;
 }
 
 button.bg-brand-yellow:hover,
-a.bg-brand-yellow:hover {
+a.bg-brand-yellow:hover,
+button.bg-brand-cyan:hover,
+a.bg-brand-cyan:hover {
   color: #0b0e14 !important;
 }
 

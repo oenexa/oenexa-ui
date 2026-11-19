@@ -82,7 +82,7 @@ export const MarketWidget: React.FC = () => {
               }}
               className={`text-xs sm:text-sm font-semibold pb-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === tab && !searchQuery
-                  ? 'text-brand-yellow border-brand-yellow drop-shadow-[0_0_8px_rgba(240,185,11,0.4)]'
+                  ? 'text-brand-cyan border-brand-cyan drop-shadow-[0_0_8px_rgba(0,240,255,0.4)]'
                   : 'text-text-secondary border-transparent hover:text-text-primary'
               }`}
             >
@@ -192,8 +192,8 @@ export const MarketWidget: React.FC = () => {
                   <Sparkline data={coin.sparkline} isPositive={isPositive} width={75} height={26} />
                 </div>
 
-                {/* 24h Change Pill */}
-                <div className="col-span-3 sm:col-span-3 flex justify-end">
+                {/* 24h Change Pill & Quick Trade Link */}
+                <div className="col-span-3 sm:col-span-3 flex items-center justify-end space-x-2">
                   <div
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-transform group-hover:scale-105 inline-flex items-center space-x-0.5 ${
                       isPositive
@@ -204,6 +204,9 @@ export const MarketWidget: React.FC = () => {
                     <span>{isPositive ? '+' : ''}</span>
                     <span>{coin.change24h.toFixed(2)}%</span>
                   </div>
+                  <span className="hidden lg:inline-flex text-[11px] font-bold text-brand-cyan opacity-0 group-hover:opacity-100 transition-opacity">
+                    Trade ›
+                  </span>
                 </div>
               </div>
             );
