@@ -12,7 +12,7 @@ const CANONICAL_ENDPOINTS = [
   { name: 'Blockchain Explorer', url: 'https://explorer.oenexa.com', notes: 'ONXC Layer-1 Blocks & Txs' },
   { name: 'Blockchain Node RPC', url: 'https://rpc.oenexa.com', notes: 'JSON-RPC 2.0 (aliases: node., chain.)' },
   { name: 'Admin Portal', url: 'https://admin.oenexa.com', notes: 'Role-gated governance (/admin)' },
-  { name: 'OENGO Commerce', url: 'https://oengo.oenexa.com', notes: 'Next.js storefront & escrow API' },
+  { name: 'Sovereign Wallet', url: 'https://wallet.oenexa.com', notes: 'Post-Quantum custody & key management' },
 ];
 
 export const DocsPortalPage: React.FC = () => {

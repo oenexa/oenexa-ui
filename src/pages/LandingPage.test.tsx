@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '../contexts/ThemeContext';
@@ -13,7 +13,7 @@ describe('LandingPage Suite', () => {
     document.body.className = '';
   });
 
-  it('renders landing page hero, navigation, and market widget', () => {
+  it('renders landing page hero, navigation links, and live market snapshot', () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -24,12 +24,15 @@ describe('LandingPage Suite', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByRole('link', { name: /Markets/i })[0]).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Trade/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/100%/i)[0]).toBeInTheDocument();
+    expect(screen.getAllByText('OENEXA')[0]).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Markets$/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Trade$/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Portfolio$/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/REAL-TIME/i)[0]).toBeInTheDocument();
+    expect(screen.getByText(/Live Market Snapshot/i)).toBeInTheDocument();
   });
 
-  it('renders interactive search button and opens QuickSearchModal on click', () => {
+  it('renders direct onboarding card with continue routing to signup', () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -40,26 +43,15 @@ describe('LandingPage Suite', () => {
       </MemoryRouter>
     );
 
-    // Find the search button near login
-    const searchBtn = screen.getByLabelText(/Search markets and assets/i);
-    expect(searchBtn).toBeInTheDocument();
+    expect(screen.getByText('Create your OENEXA account')).toBeInTheDocument();
+    const input = screen.getByPlaceholderText(/name@domain.com/i);
+    expect(input).toBeInTheDocument();
 
-    // Modal is initially not visible
-    expect(screen.queryByRole('dialog')).toBeNull();
-
-    // Click search button
-    fireEvent.click(searchBtn);
-
-    // Modal dialog is now visible
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('searchbox')).toBeInTheDocument();
-
-    // Press Escape to close modal
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    const continueBtn = screen.getByRole('button', { name: /Continue/i });
+    expect(continueBtn).toBeInTheDocument();
   });
 
-  it('switches between dark mode and light mode seamlessly', () => {
+  it('opens quick search modal when search trigger is clicked', () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -70,27 +62,13 @@ describe('LandingPage Suite', () => {
       </MemoryRouter>
     );
 
-    const themeToggle = screen.getByRole('button', { name: /toggle theme mode/i });
+    const searchTrigger = screen.getByRole('button', { name: /Search coin/i });
+    fireEvent.click(searchTrigger);
 
-    // Initial theme is dark
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(screen.getByPlaceholderText(/Search coin name or symbol/i)).toBeInTheDocument();
+    expect(screen.getByText('ESC')).toBeInTheDocument();
 
-    // Toggle to Light Mode
-    act(() => {
-      fireEvent.click(themeToggle);
-    });
-
-    expect(document.documentElement.classList.contains('light')).toBe(true);
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(document.documentElement.style.colorScheme).toBe('light');
-
-    // Toggle back to Dark Mode
-    act(() => {
-      fireEvent.click(themeToggle);
-    });
-
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(document.documentElement.classList.contains('light')).toBe(false);
-    expect(document.documentElement.style.colorScheme).toBe('dark');
+    fireEvent.click(screen.getByText('ESC'));
+    expect(screen.queryByPlaceholderText(/Search coin name or symbol/i)).toBeNull();
   });
 });

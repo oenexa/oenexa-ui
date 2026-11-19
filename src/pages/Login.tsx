@@ -104,7 +104,7 @@ export const Login: React.FC = () => {
             </h1>
             <p className="text-xs text-[#848E9C] mt-1.5">
               Don't have an account?{' '}
-              <Link to="/register" className="text-[#00F0FF] hover:underline font-bold">
+              <Link to="/signup" className="text-[#00F0FF] hover:underline font-bold">
                 Sign up
               </Link>
             </p>

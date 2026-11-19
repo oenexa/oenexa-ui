@@ -1,20 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import GlobalHeader from '../components/navigation/GlobalHeader';
-import CinematicHero from '../components/landing/CinematicHero';
-import CredibilityPressBar from '../components/landing/CredibilityPressBar';
-import BitgetTickerRibbon from '../components/landing/BitgetTickerRibbon';
-import MarketWidget from '../components/landing/MarketWidget';
-import AiStrategySwarmShowcase from '../components/landing/AiStrategySwarmShowcase';
-import BitgetTrustSection from '../components/landing/BitgetTrustSection';
+import InstitutionalHero from '../components/landing/InstitutionalHero';
+import LiveMarketStrip from '../components/landing/LiveMarketStrip';
 import EnterpriseFooter from '../components/common/EnterpriseFooter';
-import { QuickSearchModal } from '../components/common/QuickSearchModal';
+import QuickSearchModal from '../components/common/QuickSearchModal';
+import { useRealMarketData } from '../hooks/useRealMarketData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export const LandingPage: React.FC = () => {
-  useDocumentTitle();
+  useDocumentTitle('OENEXA · Sovereign Real-Time Digital Asset Exchange');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { coins, loading, currency, setCurrency } = useRealMarketData();
 
-  // Global Ctrl+K / Cmd+K shortcut
+  // Global Ctrl+K / Cmd+K listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -27,43 +25,28 @@ export const LandingPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans overflow-x-hidden relative selection:bg-[#00F0FF] selection:text-black">
-      {/* Quick Search Modal */}
-      <QuickSearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans overflow-x-hidden selection:bg-[#00F0FF] selection:text-black">
+      {/* Search Modal */}
+      <QuickSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        coins={coins}
+      />
 
-      {/* Global Navigation Bar & Mega-Dropdowns */}
-      <GlobalHeader onOpenSearch={() => setIsSearchOpen(true)} />
+      {/* Global Minimal Header */}
+      <GlobalHeader
+        onOpenSearch={() => setIsSearchOpen(true)}
+        currency={currency}
+        onCurrencyChange={setCurrency}
+      />
 
-      {/* Full-Bleed Cinematic Split Hero */}
-      <CinematicHero />
+      {/* Focused Institutional Hero */}
+      <InstitutionalHero />
 
-      {/* 4-Column Credibility & Press Ticker Bar */}
-      <CredibilityPressBar />
+      {/* Live Market Snapshot Strip */}
+      <LiveMarketStrip coins={coins} loading={loading} />
 
-      {/* Main Interactive Trading & Market Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10 space-y-12 relative z-10">
-        {/* Live Multi-Coin Market Ticker Ribbon */}
-        <div className="w-full">
-          <BitgetTickerRibbon />
-        </div>
-
-        {/* Live Market Screener & Ticker Feed */}
-        <div className="w-full">
-          <MarketWidget />
-        </div>
-
-        {/* Autonomous AI Strategy Swarm Showcase */}
-        <div className="w-full">
-          <AiStrategySwarmShowcase />
-        </div>
-
-        {/* Proof of Reserves & Sovereign Custody Trust Banner */}
-        <div className="w-full">
-          <BitgetTrustSection />
-        </div>
-      </main>
-
-      {/* Enterprise Dark Footer with 5-Column Navigation and System Telemetry */}
+      {/* Institutional Enterprise Footer */}
       <EnterpriseFooter />
     </div>
   );

@@ -16,7 +16,7 @@ const DOMAIN_TOPOLOGY = [
   { domain: 'rpc.oenexa.com', role: 'L1 JSON-RPC 2.0 (aliases: node., chain.)', status: 'Active' },
   { domain: 'admin.oenexa.com', role: 'Role-Gated Operations Console', status: 'Hardened' },
   { domain: 'docs.oenexa.com', role: 'Developer & API Reference Hub', status: 'Active' },
-  { domain: 'oengo.oenexa.com', role: 'OENGO Commerce & Escrow', status: 'Active' },
+  { domain: 'wallet.oenexa.com', role: 'Post-Quantum Sovereign Custody', status: 'Active' },
 ];
 
 export const AdminPortalPage: React.FC = () => {

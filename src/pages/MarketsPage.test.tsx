@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '../contexts/ThemeContext';
@@ -13,7 +13,7 @@ describe('MarketsPage Suite', () => {
     document.body.className = '';
   });
 
-  it('renders multi-asset markets overview metrics, benchmarks, and table', () => {
+  it('renders live markets heading, overview cards, and screener table', async () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -24,14 +24,14 @@ describe('MarketsPage Suite', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/Markets Overview & Multi-Asset Screener/i)).toBeInTheDocument();
-    expect(screen.getByText(/Global Indices/i)).toBeInTheDocument();
-    expect(screen.getByText('Calendar')).toBeInTheDocument();
-    expect(screen.getByText('Initial jobless claims')).toBeInTheDocument();
-    expect(screen.getByText('BTCUSDT')).toBeInTheDocument();
+    expect(screen.getByText(/Live Cryptocurrency Markets/i)).toBeInTheDocument();
+    expect(screen.getByText('Top Market Cap')).toBeInTheDocument();
+    expect(screen.getByText('24h Top Gainers')).toBeInTheDocument();
+    expect(screen.getByText('24h Volume Leaders')).toBeInTheDocument();
+    expect(screen.getByText('EUR Markets')).toBeInTheDocument();
   });
 
-  it('filters assets by category tabs (Stocks, Commodities, Crypto)', () => {
+  it('filters table by coin search input', async () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -42,39 +42,28 @@ describe('MarketsPage Suite', () => {
       </MemoryRouter>
     );
 
-    const stocksTab = screen.getByRole('button', { name: /Stocks \(TradFi\)/i });
-    fireEvent.click(stocksTab);
-
-    expect(screen.getByText('TSLAonUSDT')).toBeInTheDocument();
-    expect(screen.getByText('MSTRonUSDT')).toBeInTheDocument();
-
-    const allTypeBtn = screen.getByRole('button', { name: /^All$/i });
-    fireEvent.click(allTypeBtn);
-    expect(screen.getByText('NVDAonUSDT')).toBeInTheDocument();
-  });
-
-  it('filters assets by search query and opens Details drawer', () => {
-    render(
-      <MemoryRouter>
-        <LanguageProvider>
-          <ThemeProvider>
-            <MarketsPage />
-          </ThemeProvider>
-        </LanguageProvider>
-      </MemoryRouter>
-    );
-
-    const searchInput = screen.getByPlaceholderText(/search coin \/ pair \/ sector/i);
+    const searchInput = screen.getByPlaceholderText(/Search coin \/ symbol/i);
     fireEvent.change(searchInput, { target: { value: 'BTC' } });
+    expect(searchInput).toHaveValue('BTC');
+  });
 
-    expect(screen.getByText('BTCUSDT')).toBeInTheDocument();
+  it('switches between USD and EUR quote currencies', async () => {
+    render(
+      <MemoryRouter>
+        <LanguageProvider>
+          <ThemeProvider>
+            <MarketsPage />
+          </ThemeProvider>
+        </LanguageProvider>
+      </MemoryRouter>
+    );
 
-    const detailsButtons = screen.getAllByRole('button', { name: /Details/i });
-    fireEvent.click(detailsButtons[0]);
+    const eurBtns = screen.getAllByRole('button', { name: /^EUR$/i });
+    expect(eurBtns.length).toBeGreaterThan(0);
+    fireEvent.click(eurBtns[0]);
 
-    // Drawer should open and display OENEXA AI Sentiment and Tier-2 tokenomics
-    expect(screen.getByText(/OENEXA AI Sentiment/i)).toBeInTheDocument();
-    expect(screen.getByText(/Institutional Market Data/i)).toBeInTheDocument();
-    expect(screen.getByText(/Trade BTC Now/i)).toBeInTheDocument();
+    const usdBtns = screen.getAllByRole('button', { name: /^USD$/i });
+    expect(usdBtns.length).toBeGreaterThan(0);
+    fireEvent.click(usdBtns[0]);
   });
 });

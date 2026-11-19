@@ -8,7 +8,6 @@ export type OenexaProductKey =
   | 'pay'
   | 'chain'
   | 'ai'
-  | 'oengo'
   | 'security'
   | 'admin'
   | 'docs';

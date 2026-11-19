@@ -13,7 +13,7 @@ describe('Login Page Suite', () => {
     );
 
     expect(screen.getByRole('heading', { name: /Log in/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Sign up/i })).toHaveAttribute('href', '/register');
+    expect(screen.getByRole('link', { name: /Sign up/i })).toHaveAttribute('href', '/signup');
     expect(screen.getByRole('button', { name: /Email\/Mobile/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sub-account/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Next/i })).toBeInTheDocument();

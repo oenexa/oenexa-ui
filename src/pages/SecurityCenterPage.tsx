@@ -65,7 +65,7 @@ export const SecurityCenterPage: React.FC = () => {
               Verification Tier: {kycTier || (isTier2OrAbove ? 'TIER2+' : isVerified ? 'TIER1' : 'UNVERIFIED')}
             </p>
             <p className="text-xs text-[var(--ox-text-secondary,#8c9ba8)]">
-              Cross-product trust applies across Exchange, Wallet, Pay, OENXA AI, and OENGO Commerce.
+              Cross-product trust applies across Exchange, Wallet, Pay, and OENEXA AI.
             </p>
             <Link
               to="/kyc"

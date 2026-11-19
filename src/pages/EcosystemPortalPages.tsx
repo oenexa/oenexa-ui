@@ -125,10 +125,10 @@ export const DashboardOverviewPage: React.FC = () => {
             badge: 'SEPARATE APP',
           },
           {
-            title: 'OENGO Platform',
-            url: 'https://oengo.com',
+            title: 'OENEXA Explorer',
+            url: 'https://explorer.oenexa.com',
             isExternal: true,
-            desc: 'Decentralized quick commerce, food delivery & merchant network.',
+            desc: 'Post-quantum Layer-1 block explorer, smart contracts & telemetry.',
             badge: 'SEPARATE APP',
           },
         ].map((svc) => (
@@ -294,38 +294,6 @@ export const AiPortalPage: React.FC = () => {
   );
 };
 
-export const OengoPortalPage: React.FC = () => {
-  return (
-    <div className="flex-1 p-6 max-w-6xl mx-auto w-full space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-border gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-text-primary">
-            OENGO · Decentralized Commerce & Delivery
-          </h1>
-          <p className="text-sm text-text-secondary mt-1">
-            Connecting merchants, customers, and delivery drivers with automated smart-contract escrow.
-          </p>
-        </div>
-        <a
-          href="https://oengo.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-5 py-2.5 rounded-xl bg-brand-cyan hover:bg-brand-cyanHover text-slate-950 font-bold text-sm shadow-md transition inline-flex items-center gap-1.5"
-        >
-          <span>Launch Separate OENGO Platform</span>
-          <span>↗</span>
-        </a>
-      </div>
-
-      <div className="p-6 rounded-xl bg-bg-panel border border-border space-y-3">
-        <div className="font-bold text-base text-text-primary">Commerce Microservices</div>
-        <p className="text-xs text-text-secondary">
-          OENGO is deployed independently across customer, merchant, and courier portals at <span className="font-mono text-brand-cyan">oengo.com</span>.
-        </p>
-      </div>
-    </div>
-  );
-};
 
 export const SettingsPortalPage: React.FC = () => {
   return (

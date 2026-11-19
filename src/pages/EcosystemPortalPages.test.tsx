@@ -6,7 +6,6 @@ import {
   PayPortalPage,
   BlockchainPortalPage,
   AiPortalPage,
-  OengoPortalPage,
   SettingsPortalPage,
 } from './EcosystemPortalPages';
 
@@ -48,17 +47,15 @@ describe('Ecosystem Portal Canonical Pages', () => {
     expect(screen.getByText('https://rpc.oenexa.com')).toBeInTheDocument();
   });
 
-  it('renders AiPortalPage and OengoPortalPage correctly', () => {
+  it('renders AiPortalPage and SettingsPortalPage correctly', () => {
     render(
       <MemoryRouter>
         <AiPortalPage />
-        <OengoPortalPage />
         <SettingsPortalPage />
       </MemoryRouter>
     );
 
     expect(screen.getByText(/OENXA AI · Autonomous Engineering Studio/)).toBeInTheDocument();
-    expect(screen.getByText(/OENGO · Decentralized Commerce & Delivery/)).toBeInTheDocument();
     expect(screen.getByText('Account & Ecosystem Settings')).toBeInTheDocument();
   });
 });
