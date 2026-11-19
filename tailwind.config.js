@@ -9,8 +9,9 @@ export default {
     extend: {
       colors: {
         brand: {
-          yellow: '#fcd535',
-          dark: '#1e2026',
+          yellow: 'var(--color-brand-yellow, #f0b90b)',
+          yellowHover: 'var(--color-brand-yellow-hover, #d99b00)',
+          dark: '#0b0e14',
         },
         trade: {
           green: 'var(--color-trade-green, #0ecb81)',
@@ -27,14 +28,14 @@ export default {
           primary: 'var(--color-text-primary)',
           secondary: 'var(--color-text-secondary)',
           muted: 'var(--color-text-muted)',
-          accent: 'var(--color-brand-text-accent, #fcd535)',
+          accent: 'var(--color-brand-text-accent, #f0b90b)',
         },
         border: {
           DEFAULT: 'var(--color-border)',
         }
       },
       fontFamily: {
-        sans: ['BinancePlex', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'BinancePlex', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -7,9 +7,10 @@ import type { OrderPlacementResponse } from '../../../services/walletService';
 import { DepositModal } from './DepositModal';
 import { WithdrawModal } from './WithdrawModal';
 import { ExecutionReceiptModal } from './ExecutionReceiptModal';
+import { OrderEntryAuthFallback } from './OrderEntryAuthFallback';
 
 export const OrderEntry: React.FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const rawSymbol = searchParams.get('symbol') || 'BTCUSDT';
   const activePair = rawSymbol.toUpperCase();
   const baseAsset = activePair.replace('USDT', '');
@@ -61,14 +62,11 @@ export const OrderEntry: React.FC = () => {
   const handlePercentageClick = (pct: number) => {
     setPercentage(pct);
     setErrorMessage(null);
-    const execPrice = (orderType === 'limit' || orderType === 'stop_limit')
-      ? (parseFloat(limitPrice) || price)
-      : price;
+    const execPrice = (orderType === 'limit' || orderType === 'stop_limit') ? (parseFloat(limitPrice) || price) : price;
 
     if (side === 'buy') {
       if (execPrice > 0 && currentAvailable > 0) {
-        const maxSpendUsdt = (currentAvailable * pct) / 100;
-        const netSpendUsdt = maxSpendUsdt / 1.001;
+        const netSpendUsdt = ((currentAvailable * pct) / 100) / 1.001;
         setAmount((netSpendUsdt / execPrice).toFixed(4));
       } else {
         setAmount('0.00');
@@ -79,11 +77,7 @@ export const OrderEntry: React.FC = () => {
   };
 
   const calculatedTotal =
-    (parseFloat(
-      (orderType === 'limit' || orderType === 'stop_limit')
-        ? (limitPrice || price.toString())
-        : price.toString()
-    ) || 0) * (parseFloat(amount) || 0);
+    (parseFloat((orderType === 'limit' || orderType === 'stop_limit') ? (limitPrice || price.toString()) : price.toString()) || 0) * (parseFloat(amount) || 0);
 
   const handleOrderSubmit = async () => {
     setErrorMessage(null);
@@ -95,9 +89,7 @@ export const OrderEntry: React.FC = () => {
       return;
     }
 
-    const execPrice = (orderType === 'limit' || orderType === 'stop_limit')
-      ? parseFloat(limitPrice)
-      : price;
+    const execPrice = (orderType === 'limit' || orderType === 'stop_limit') ? parseFloat(limitPrice) : price;
     if (!execPrice || execPrice <= 0) {
       setErrorMessage('Invalid market price. Waiting for market feed.');
       return;
@@ -122,16 +114,12 @@ export const OrderEntry: React.FC = () => {
     if (side === 'buy') {
       const requiredUsdt = calculatedTotal * 1.001;
       if (currentAvailable < requiredUsdt) {
-        setErrorMessage(
-          `Insufficient USDT. Required: $${requiredUsdt.toFixed(2)}, Available: $${currentAvailable.toFixed(2)}`
-        );
+        setErrorMessage(`Insufficient USDT. Required: $${requiredUsdt.toFixed(2)}, Available: $${currentAvailable.toFixed(2)}`);
         return;
       }
     } else {
       if (currentAvailable < parsedAmount) {
-        setErrorMessage(
-          `Insufficient ${baseAsset}. Required: ${parsedAmount.toFixed(4)}, Available: ${currentAvailable.toFixed(4)}`
-        );
+        setErrorMessage(`Insufficient ${baseAsset}. Required: ${parsedAmount.toFixed(4)}, Available: ${currentAvailable.toFixed(4)}`);
         return;
       }
     }
@@ -152,56 +140,14 @@ export const OrderEntry: React.FC = () => {
       setAmount('');
       setPercentage(null);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Order submission failed';
-      setErrorMessage(msg);
+      setErrorMessage(err instanceof Error ? err.message : 'Order submission failed');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   if (!isAuthenticated) {
-    return (
-      <div className="bg-bg-panel border border-border/80 rounded-lg h-full flex flex-col text-xs select-none overflow-y-auto p-4 justify-between">
-        <div className="flex flex-col items-center justify-center text-center py-2 space-y-2">
-          <div className="w-10 h-10 rounded-full bg-brand-yellow/10 border border-brand-yellow/30 flex items-center justify-center text-brand-yellow text-lg shadow-inner">
-            🔒
-          </div>
-          <h3 className="font-bold text-sm text-text-primary">
-            Sign In to Trade {baseAsset}/USDT
-          </h3>
-          <p className="text-text-secondary text-[11px] max-w-xs leading-relaxed">
-            Connect your account to access institutional order books and live sub-millisecond execution.
-          </p>
-        </div>
-
-        <div className="space-y-2 mt-2">
-          <button
-            onClick={() => {
-              const nextParams = new URLSearchParams(searchParams);
-              nextParams.set('auth', 'login');
-              setSearchParams(nextParams);
-            }}
-            className="w-full py-2.5 rounded-lg bg-brand-yellow hover:bg-yellow-400 text-slate-950 font-bold text-xs transition-all shadow-md cursor-pointer"
-          >
-            Log In to Trade
-          </button>
-          <button
-            onClick={() => {
-              const nextParams = new URLSearchParams(searchParams);
-              nextParams.set('auth', 'register');
-              setSearchParams(nextParams);
-            }}
-            className="w-full py-2.5 rounded-lg bg-bg-base hover:bg-bg-hover border border-border/80 text-text-primary font-semibold text-xs transition-all cursor-pointer"
-          >
-            Create Free Account
-          </button>
-        </div>
-
-        <div className="text-[10px] text-center text-text-secondary/60 pt-2 border-t border-border/30">
-          Banking-grade cold storage • 1:1 asset backed
-        </div>
-      </div>
-    );
+    return <OrderEntryAuthFallback baseAsset={baseAsset} />;
   }
 
   return (
@@ -214,7 +160,7 @@ export const OrderEntry: React.FC = () => {
               key={t}
               className={`font-bold pb-1 cursor-pointer transition-colors text-[11px] capitalize ${
                 orderType === t
-                  ? 'text-brand-yellow border-b-2 border-brand-yellow'
+                  ? 'text-amber-600 dark:text-brand-yellow border-b-2 border-amber-600 dark:border-brand-yellow font-bold'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
               onClick={() => {
@@ -268,13 +214,13 @@ export const OrderEntry: React.FC = () => {
             </span>
             <button
               onClick={() => setShowDepositModal(true)}
-              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-yellow/15 hover:bg-brand-yellow/25 text-brand-yellow border border-brand-yellow/40 transition-colors cursor-pointer"
+              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 dark:bg-brand-yellow/15 hover:bg-amber-500/25 dark:hover:bg-brand-yellow/25 text-amber-700 dark:text-brand-yellow border border-amber-500/30 dark:border-brand-yellow/40 transition-colors cursor-pointer"
             >
               + Deposit
             </button>
             <button
               onClick={() => setShowWithdrawModal(true)}
-              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 transition-colors cursor-pointer"
+              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-400 border border-amber-500/40 transition-colors cursor-pointer"
             >
               - Withdraw
             </button>
@@ -284,7 +230,7 @@ export const OrderEntry: React.FC = () => {
         {/* Conditional Stop Price for Stop-Limit */}
         {orderType === 'stop_limit' && (
           <div className="bg-bg-base border border-amber-500/50 rounded-lg flex items-center px-3 py-1.5">
-            <span className="text-amber-400 w-16 font-semibold">Stop Trigger</span>
+            <span className="text-amber-600 dark:text-amber-400 w-16 font-semibold">Stop Trigger</span>
             <input
               type="text"
               value={stopPrice}
@@ -302,7 +248,7 @@ export const OrderEntry: React.FC = () => {
         {/* Conditional Trailing Delta for Trailing-Stop */}
         {orderType === 'trailing_stop' && (
           <div className="bg-bg-base border border-amber-500/50 rounded-lg flex items-center px-3 py-1.5">
-            <span className="text-amber-400 w-16 font-semibold">Trailing Δ</span>
+            <span className="text-amber-600 dark:text-amber-400 w-16 font-semibold">Trailing Δ</span>
             <input
               type="text"
               value={trailingDelta}
@@ -336,7 +282,7 @@ export const OrderEntry: React.FC = () => {
         ) : (
           <div className="bg-bg-base/70 border border-border/60 rounded-lg flex items-center justify-between px-3 py-1.5">
             <span className="text-text-secondary">Price</span>
-            <span className="text-brand-yellow font-mono font-semibold">Market Best Execution</span>
+            <span className="text-amber-600 dark:text-brand-yellow font-mono font-semibold">Market Best Execution</span>
           </div>
         )}
 
@@ -365,7 +311,7 @@ export const OrderEntry: React.FC = () => {
               onClick={() => handlePercentageClick(pct)}
               className={`py-1 rounded text-[11px] font-semibold border transition-all cursor-pointer ${
                 percentage === pct
-                  ? 'bg-brand-yellow/20 border-brand-yellow text-brand-yellow'
+                  ? 'bg-amber-500/20 dark:bg-brand-yellow/20 border-amber-500 dark:border-brand-yellow text-amber-700 dark:text-brand-yellow font-bold'
                   : 'bg-bg-base border-border/60 text-text-secondary hover:text-text-primary hover:border-border'
               }`}
             >
@@ -409,26 +355,11 @@ export const OrderEntry: React.FC = () => {
       </div>
 
       {/* Execution Confirmation Modal */}
-      {executionReceipt && (
-        <ExecutionReceiptModal
-          receipt={executionReceipt}
-          onClose={() => setExecutionReceipt(null)}
-        />
-      )}
+      {executionReceipt && <ExecutionReceiptModal receipt={executionReceipt} onClose={() => setExecutionReceipt(null)} />}
 
-      {/* Institutional Multi-Coin & USDT Deposit Modal */}
-      <DepositModal
-        isOpen={showDepositModal}
-        onClose={() => setShowDepositModal(false)}
-        defaultCurrency={side === 'buy' ? 'USDT' : baseAsset}
-      />
-
-      {/* Institutional Multi-Coin & USDT Withdraw Modal */}
-      <WithdrawModal
-        isOpen={showWithdrawModal}
-        onClose={() => setShowWithdrawModal(false)}
-        defaultCurrency={side === 'buy' ? 'USDT' : baseAsset}
-      />
+      {/* Institutional Multi-Coin & USDT Deposit/Withdraw Modals */}
+      <DepositModal isOpen={showDepositModal} onClose={() => setShowDepositModal(false)} defaultCurrency={side === 'buy' ? 'USDT' : baseAsset} />
+      <WithdrawModal isOpen={showWithdrawModal} onClose={() => setShowWithdrawModal(false)} defaultCurrency={side === 'buy' ? 'USDT' : baseAsset} />
     </div>
   );
 };

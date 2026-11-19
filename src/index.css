@@ -2,17 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ========================================================
+   BITGET-STYLE PRO ENTERPRISE THEME SYSTEM
+   Dark Mode: Obsidian Charcoal + Vibrant Amber Gold (#F0B90B)
+   Light Mode: Clean Pure Slate + Deep Rich Amber (#B45309)
+   ======================================================== */
+
 :root {
+  /* Default Dark Mode (Bitget Obsidian Palette) */
   --ox-bg-canvas: #0b0e14;
-  --ox-bg-surface: #151922;
-  --ox-bg-elevated: #1f2533;
-  --ox-text-primary: #f0f3f6;
-  --ox-text-secondary: #8c9ba8;
-  --ox-text-muted: #5a6878;
-  --ox-border-subtle: #232b3b;
+  --ox-bg-surface: #151a24;
+  --ox-bg-elevated: #1f2633;
+  --ox-text-primary: #f0f4f8;
+  --ox-text-secondary: #8e9ca8;
+  --ox-text-muted: #5f6d7e;
+  --ox-border-subtle: #232b3a;
   --ox-accent-primary: #f0b90b;
-  --ox-accent-positive: #10b981;
-  --ox-accent-danger: #ef4444;
+  --ox-accent-positive: #0ecb81;
+  --ox-accent-danger: #f6465d;
 
   --color-bg-base: var(--ox-bg-canvas);
   --color-bg-panel: var(--ox-bg-surface);
@@ -26,64 +33,65 @@
   --color-trade-green-hover: #0b9e65;
   --color-trade-red: #f6465d;
   --color-trade-red-hover: #c93346;
-  --color-brand-yellow: #fcd535;
-  --color-brand-yellow-hover: #f0b90b;
-  --color-brand-text-accent: #fcd535;
+  --color-brand-yellow: #f0b90b;
+  --color-brand-yellow-hover: #e0a800;
+  --color-brand-text-accent: #f0b90b;
 }
 
 html.dark, body.dark {
   --ox-bg-canvas: #0b0e14;
-  --ox-bg-surface: #151922;
-  --ox-bg-elevated: #1f2533;
-  --ox-text-primary: #f0f3f6;
-  --ox-text-secondary: #8c9ba8;
-  --ox-text-muted: #5a6878;
-  --ox-border-subtle: #232b3b;
+  --ox-bg-surface: #151a24;
+  --ox-bg-elevated: #1f2633;
+  --ox-text-primary: #f0f4f8;
+  --ox-text-secondary: #8e9ca8;
+  --ox-text-muted: #5f6d7e;
+  --ox-border-subtle: #232b3a;
   --ox-accent-primary: #f0b90b;
-  --ox-accent-positive: #10b981;
-  --ox-accent-danger: #ef4444;
+  --ox-accent-positive: #0ecb81;
+  --ox-accent-danger: #f6465d;
 
-  --color-bg-base: var(--ox-bg-canvas);
-  --color-bg-panel: var(--ox-bg-surface);
-  --color-bg-hover: var(--ox-bg-elevated);
-  --color-text-primary: var(--ox-text-primary);
-  --color-text-secondary: #8c9ba8;
-  --color-text-muted: #5a6878;
-  --color-border: #232b3b;
+  --color-bg-base: #0b0e14;
+  --color-bg-panel: #151a24;
+  --color-bg-hover: #1f2633;
+  --color-text-primary: #f0f4f8;
+  --color-text-secondary: #8e9ca8;
+  --color-text-muted: #5f6d7e;
+  --color-border: #232b3a;
 
   --color-trade-green: #0ecb81;
   --color-trade-green-hover: #0b9e65;
   --color-trade-red: #f6465d;
   --color-trade-red-hover: #c93346;
-  --color-brand-yellow: #fcd535;
-  --color-brand-yellow-hover: #f0b90b;
-  --color-brand-text-accent: #fcd535;
+  --color-brand-yellow: #f0b90b;
+  --color-brand-yellow-hover: #e0a800;
+  --color-brand-text-accent: #f0b90b;
 }
 
 html.light, body.light {
-  --ox-bg-canvas: #f6f8fb;
+  /* Bitget Pro Clean Light Palette */
+  --ox-bg-canvas: #f8fafc;
   --ox-bg-surface: #ffffff;
-  --ox-bg-elevated: #eef1f6;
+  --ox-bg-elevated: #f1f5f9;
   --ox-text-primary: #0f172a;
   --ox-text-secondary: #334155;
   --ox-text-muted: #64748b;
-  --ox-border-subtle: #dbe0e8;
-  --ox-accent-primary: #b45309;
+  --ox-border-subtle: #e2e8f0;
+  --ox-accent-primary: #b45309; /* High-contrast Bitget amber: 5.8:1 contrast on white */
   --ox-accent-positive: #059669;
   --ox-accent-danger: #dc2626;
 
-  --color-bg-base: var(--ox-bg-canvas);
-  --color-bg-panel: var(--ox-bg-surface);
-  --color-bg-hover: var(--ox-bg-elevated);
-  --color-text-primary: var(--ox-text-primary);
-  --color-text-secondary: var(--ox-text-secondary);
-  --color-text-muted: var(--ox-text-muted);
-  --color-border: var(--ox-border-subtle);
+  --color-bg-base: #f8fafc;
+  --color-bg-panel: #ffffff;
+  --color-bg-hover: #f1f5f9;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
 
   --color-trade-green: #059669;
   --color-trade-green-hover: #047857;
-  --color-trade-red: #e11d48;
-  --color-trade-red-hover: #be123c;
+  --color-trade-red: #dc2626;
+  --color-trade-red-hover: #b91c1c;
   --color-brand-yellow: #f59e0b;
   --color-brand-yellow-hover: #d97706;
   --color-brand-text-accent: #b45309;
@@ -138,46 +146,65 @@ html.light, body.light {
 }
 
 /* ========================================================
-   LIGHT MODE CONTRAST & ACCESSIBILITY GUARDS
-   Prevents letters/text from washing out on light surfaces
+   UNIVERSAL BITGET CONTRAST & ACCESSIBILITY GUARDS
+   Enforces sharp, crisp typography in both Dark and Light modes
    ======================================================== */
 
-/* Guarantee dark readable text on any yellow CTA button */
-.bg-brand-yellow.text-bg-panel,
-.bg-brand-yellow .text-bg-panel,
+/* 1. BUTTONS: Guarantee deep black font on any yellow CTA button in BOTH modes */
 button.bg-brand-yellow,
-a.bg-brand-yellow {
-  color: #0f172a;
+a.bg-brand-yellow,
+[class*="bg-brand-yellow"]:not([class*="/"]):not([class*="hover"]):not([class*="group"]):not([class*="dark:"]),
+.bg-brand-yellow {
+  color: #0b0e14 !important;
+  font-weight: 700 !important;
 }
 
-html.light .text-brand-yellow {
+button.bg-brand-yellow:hover,
+a.bg-brand-yellow:hover {
+  color: #0b0e14 !important;
+}
+
+/* 2. LIGHT MODE FONT READABILITY: Transform washed-out yellows into high-contrast rich amber */
+html.light [class*="text-brand-yellow"],
+html.light [class*="text-yellow-"],
+html.light [class*="text-amber-"] {
   color: #b45309 !important;
 }
 
-html.light .hover\:text-brand-yellow:hover {
-  color: #b45309 !important;
+html.light [class*="hover:text-brand-yellow"]:hover,
+html.light [class*="hover:text-yellow-"]:hover {
+  color: #92400e !important;
 }
 
-html.light .group:hover .group-hover\:text-brand-yellow {
-  color: #b45309 !important;
+html.light [class*="group"]:hover [class*="group-hover:text-brand-yellow"],
+html.light [class*="group"]:hover [class*="group-hover/asset:text-brand-yellow"] {
+  color: #92400e !important;
 }
 
-html.light .border-brand-yellow {
+/* 3. LIGHT MODE ACTIVE TABS & BORDERS: High-contrast warm amber borders */
+html.light [class*="border-brand-yellow"] {
   border-color: #d97706 !important;
 }
 
-/* Accessible text colors for neon/light pastels in Light Mode */
+html.light [class*="focus:border-brand-yellow"]:focus {
+  border-color: #d97706 !important;
+}
+
+/* 4. LIGHT MODE CHIPS & BADGES: Warm cream background with dark amber text */
+html.light [class*="bg-brand-yellow/1"],
+html.light [class*="bg-brand-yellow/2"],
+html.light [class*="bg-amber-500/1"],
+html.light [class*="bg-amber-500/2"],
+html.light [class*="bg-yellow-500/1"],
+html.light [class*="bg-yellow-500/2"] {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fde68a !important;
+}
+
+/* 5. LIGHT MODE NEON PASTELS ADJUSTMENT */
 html.light .text-emerald-400 {
   color: #047857 !important;
-}
-
-html.light .text-amber-400 {
-  color: #b45309 !important;
-}
-
-html.light .text-yellow-300,
-html.light .text-yellow-400 {
-  color: #a16207 !important;
 }
 
 html.light .text-cyan-400 {

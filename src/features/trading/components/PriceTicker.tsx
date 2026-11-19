@@ -69,7 +69,7 @@ export const PriceTicker: React.FC = () => {
                   key={c.pair}
                   onClick={() => selectPair(c.pair)}
                   className={`w-full flex items-center justify-between px-3 py-2 text-xs hover:bg-bg-hover transition-colors cursor-pointer ${
-                    c.pair === activePair ? 'bg-bg-hover text-brand-yellow font-bold' : 'text-text-primary'
+                    c.pair === activePair ? 'bg-bg-hover text-amber-600 dark:text-brand-yellow font-bold' : 'text-text-primary'
                   }`}
                 >
                   <div className="flex items-center space-x-2">
@@ -86,10 +86,10 @@ export const PriceTicker: React.FC = () => {
         {/* In-Depth Coin Intelligence Button */}
         <button
           onClick={() => setIsCoinInfoOpen(true)}
-          className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-bg-base/80 hover:bg-bg-hover border border-border/60 hover:border-brand-yellow/50 text-xs font-semibold text-text-secondary hover:text-text-primary transition-all cursor-pointer shadow-sm group"
+          className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-bg-base/80 hover:bg-bg-hover border border-border/60 hover:border-amber-500/50 dark:hover:border-brand-yellow/50 text-xs font-semibold text-text-secondary hover:text-text-primary transition-all cursor-pointer shadow-sm group"
           title={`View in-depth intelligence, tokenomics & contracts for ${baseAsset}`}
         >
-          <span className="text-brand-yellow text-xs group-hover:scale-110 transition-transform">ℹ️</span>
+          <span className="text-amber-600 dark:text-brand-yellow text-xs group-hover:scale-110 transition-transform">ℹ️</span>
           <span className="hidden md:inline">About {baseAsset}</span>
         </button>
 

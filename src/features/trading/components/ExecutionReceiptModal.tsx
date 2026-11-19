@@ -16,7 +16,7 @@ export const ExecutionReceiptModal: React.FC<ExecutionReceiptModalProps> = ({
         <div className="flex items-center justify-between pb-2 border-b border-border/60">
           <div className="flex items-center space-x-2">
             <span className="w-2.5 h-2.5 rounded-full bg-trade-green animate-ping" />
-            <span className="font-bold text-emerald-400 text-xs uppercase tracking-wider">
+            <span className="font-bold text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">
               Order Filled & Settled
             </span>
           </div>
@@ -41,7 +41,7 @@ export const ExecutionReceiptModal: React.FC<ExecutionReceiptModalProps> = ({
             <span className="text-text-secondary">Side:</span>
             <span
               className={`font-bold uppercase ${
-                receipt.side === 'buy' ? 'text-emerald-400' : 'text-rose-400'
+                receipt.side === 'buy' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
               }`}
             >
               {receipt.side}
@@ -63,7 +63,7 @@ export const ExecutionReceiptModal: React.FC<ExecutionReceiptModalProps> = ({
           </div>
           <div className="flex justify-between items-center pt-1 border-t border-border/40">
             <span className="text-text-secondary">TxHash:</span>
-            <span className="font-mono text-[10px] text-brand-yellow truncate max-w-[150px]">
+            <span className="font-mono text-[10px] text-amber-600 dark:text-brand-yellow font-bold truncate max-w-[150px]">
               {receipt.txHash}
             </span>
           </div>
