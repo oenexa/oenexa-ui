@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { OenexaEcosystemBar } from '../components/navigation/OenexaEcosystemBar';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { oenexaNodeService, type OenexaChainInfo } from '../services/oenexaNodeService';
@@ -50,7 +49,6 @@ export const AdminPortalPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--ox-bg-canvas,#0b0e14)] text-[var(--ox-text-primary,#f0f3f6)] flex flex-col">
-      <OenexaEcosystemBar activeProduct="admin" />
       <main className="max-w-5xl w-full mx-auto px-6 py-10 space-y-6">
         <div className="flex items-center justify-between border-b border-[var(--ox-border-subtle,#232b3b)] pb-4">
           <div>

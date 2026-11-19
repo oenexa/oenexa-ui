@@ -11,7 +11,6 @@ import { useWallet } from '../hooks/useWallet';
 import { useKyc } from '../hooks/useKyc';
 import { KycVerificationModal } from '../components/kyc/KycVerificationModal';
 import { OenexaNodeStatusModal } from '../components/node/OenexaNodeStatusModal';
-import { OenexaEcosystemBar } from '../components/navigation/OenexaEcosystemBar';
 
 export const TradingLayout: React.FC = () => {
   const { isAuthenticated, userEmail, username, logout } = useAuth();
@@ -58,7 +57,6 @@ export const TradingLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-bg-base text-text-primary">
-      <OenexaEcosystemBar activeProduct="exchange" />
       {/* Top Navigation Bar */}
       <header className="h-16 flex items-center px-4 bg-bg-panel border-b border-border justify-between shrink-0">
         <div className="flex items-center space-x-6">
@@ -74,64 +72,6 @@ export const TradingLayout: React.FC = () => {
               {t('nav.markets')}
             </Link>
             <Link to="/kyc" className="text-sm font-medium text-text-secondary hover:text-brand-cyan transition-colors">KYC</Link>
-            
-            {/* Separate Standalone Ecosystem Links */}
-            <div className="relative group">
-              <button
-                type="button"
-                className="text-sm font-medium text-text-secondary hover:text-brand-cyan transition-colors flex items-center gap-1 cursor-pointer"
-              >
-                <span>Ecosystem</span>
-                <span className="text-[10px] group-hover:rotate-180 transition-transform">⌄</span>
-              </button>
-              <div className="absolute top-full left-0 mt-2 w-56 bg-bg-panel border border-border rounded-xl shadow-2xl p-2 hidden group-hover:flex flex-col gap-1 z-50 backdrop-blur-xl">
-                <a
-                  href="https://ai.oenexa.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-text-primary hover:text-brand-cyan hover:bg-bg-hover transition-colors flex items-center justify-between"
-                >
-                  <span>🤖 AI Agent Studio</span>
-                  <span className="text-[10px] text-text-muted">↗</span>
-                </a>
-                <a
-                  href="https://explorer.oenexa.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-text-primary hover:text-brand-cyan hover:bg-bg-hover transition-colors flex items-center justify-between"
-                >
-                  <span>⛓️ L1 Explorer</span>
-                  <span className="text-[10px] text-text-muted">↗</span>
-                </a>
-                <a
-                  href="https://pay.oenexa.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-text-primary hover:text-brand-cyan hover:bg-bg-hover transition-colors flex items-center justify-between"
-                >
-                  <span>💳 Pay Gateway</span>
-                  <span className="text-[10px] text-text-muted">↗</span>
-                </a>
-                <a
-                  href="https://wallet.oenexa.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-text-primary hover:text-brand-cyan hover:bg-bg-hover transition-colors flex items-center justify-between"
-                >
-                  <span>🛡️ Sovereign Wallet</span>
-                  <span className="text-[10px] text-text-muted">↗</span>
-                </a>
-                <a
-                  href="https://oengo.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-text-primary hover:text-brand-cyan hover:bg-bg-hover transition-colors flex items-center justify-between"
-                >
-                  <span>🛍️ OENGO Commerce</span>
-                  <span className="text-[10px] text-text-muted">↗</span>
-                </a>
-              </div>
-            </div>
 
             <Link to="/trade/auth" className="text-sm font-medium text-text-secondary hover:text-brand-cyan transition-colors">
               {t('nav.account')}

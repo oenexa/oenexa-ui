@@ -124,7 +124,7 @@ export const GlobalHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSe
             rel="noopener noreferrer"
             className="text-[#848E9C] hover:text-[#00F0FF] transition-colors whitespace-nowrap flex items-center gap-0.5"
           >
-            <span>AI & Ecosystem</span>
+            <span>OENEXA AI</span>
             <span className="text-[9px] opacity-70">↗</span>
           </a>
 
