@@ -11,6 +11,8 @@ import Signup from './pages/Signup';
 import { SecurityCenterPage } from './pages/SecurityCenterPage';
 import { AdminPortalPage } from './pages/AdminPortalPage';
 import { DocsPortalPage } from './pages/DocsPortalPage';
+import PrimePage from './pages/PrimePage';
+import EarnPage from './pages/EarnPage';
 
 function App() {
   return (
@@ -23,6 +25,10 @@ function App() {
             <Route path="/markets" element={<MarketsPage />} />
             <Route path="/coins" element={<MarketsPage />} />
             <Route path="/coins/:symbol" element={<MarketsPage />} />
+
+            {/* OENEXA Prime & Earn Ecosystem */}
+            <Route path="/prime" element={<PrimePage />} />
+            <Route path="/earn" element={<EarnPage />} />
 
             {/* Live Spot Trading Terminal */}
             <Route path="/trade" element={<Navigate to="/trade/BTC_USDT" replace />} />

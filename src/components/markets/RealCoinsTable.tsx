@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { RealCoin, QuoteCurrency } from '../../services/marketTypes';
 import TableSparkline from '../common/TableSparkline';
+import { TableFilterBar, type CategoryFilter, type MarketMode } from './TableFilterBar';
 
 interface TableProps {
   coins: RealCoin[];
@@ -20,6 +21,9 @@ interface TableProps {
   onPageChange: (p: number) => void;
 }
 
+const L1_SYMBOLS = new Set(['BTC', 'ETH', 'SOL', 'ONXC', 'BNB', 'ADA', 'AVAX', 'DOT', 'NEAR', 'SUI', 'APT']);
+const DEFI_SYMBOLS = new Set(['UNI', 'AAVE', 'LINK', 'MKR', 'CRV', 'SNX', 'LDO', 'CAKE', 'RUNE']);
+
 export const RealCoinsTable: React.FC<TableProps> = ({
   coins,
   loading,
@@ -36,92 +40,58 @@ export const RealCoinsTable: React.FC<TableProps> = ({
   totalPages,
   onPageChange,
 }) => {
+  const [category, setCategory] = useState<CategoryFilter>(onlyFavorites ? 'favorites' : 'all');
+  const [marketMode, setMarketMode] = useState<MarketMode>('spot');
   const currencySymbol = currency === 'USD' ? '$' : '€';
 
+  const handleSelectCategory = (cat: CategoryFilter) => {
+    setCategory(cat);
+    if (cat === 'favorites' && !onlyFavorites) {
+      onToggleOnlyFavorites();
+    } else if (cat !== 'favorites' && onlyFavorites) {
+      onToggleOnlyFavorites();
+    }
+  };
+
+  const filteredCoins = useMemo(() => {
+    return coins.filter((coin) => {
+      const sym = coin.symbol.toUpperCase();
+      if (category === 'onxc') return coin.isNativeL1 || sym === 'ONXC';
+      if (category === 'l1') return L1_SYMBOLS.has(sym) || coin.isNativeL1;
+      if (category === 'defi') return DEFI_SYMBOLS.has(sym);
+      if (category === 'favorites') return favorites.has(coin.symbol);
+      return true;
+    });
+  }, [coins, category, favorites]);
+
   return (
-    <div className="bg-[#0D1015] border border-[#1F242D] rounded-xl overflow-hidden shadow-xl">
-      {/* Control Bar */}
-      <div className="p-3 sm:p-4 border-b border-[#1F242D] flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
-        {/* Left Filter Tabs */}
-        <div className="flex items-center space-x-2 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => onlyFavorites && onToggleOnlyFavorites()}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-              !onlyFavorites
-                ? 'bg-[#1F242D] text-[#00F0FF]'
-                : 'text-[#848E9C] hover:text-white hover:bg-[#141820]'
-            }`}
-          >
-            All Crypto
-          </button>
-          <button
-            type="button"
-            onClick={() => !onlyFavorites && onToggleOnlyFavorites()}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 ${
-              onlyFavorites
-                ? 'bg-[#1F242D] text-[#00F0FF]'
-                : 'text-[#848E9C] hover:text-white hover:bg-[#141820]'
-            }`}
-          >
-            <span className="text-yellow-400">★</span>
-            <span>Favorites</span>
-          </button>
-        </div>
-
-        {/* Right Search & Currency Controls */}
-        <div className="flex items-center space-x-2 sm:space-x-3 w-full sm:w-auto">
-          {/* Quote Currency Switcher */}
-          <div className="flex items-center bg-[#141820] border border-[#1F242D] rounded-lg p-0.5 text-xs font-mono shrink-0">
-            <button
-              type="button"
-              onClick={() => onSelectCurrency('USD')}
-              className={`px-2 py-1 rounded ${
-                currency === 'USD' ? 'bg-[#1F242D] text-[#00F0FF] font-bold' : 'text-[#848E9C] hover:text-white'
-              }`}
-            >
-              USD
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectCurrency('EUR')}
-              className={`px-2 py-1 rounded ${
-                currency === 'EUR' ? 'bg-[#1F242D] text-[#00F0FF] font-bold' : 'text-[#848E9C] hover:text-white'
-              }`}
-            >
-              EUR
-            </button>
-          </div>
-
-          {/* Search Input */}
-          <div className="relative flex-1 sm:w-64">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search coin / symbol..."
-              className="w-full bg-[#141820] border border-[#1F242D] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#848E9C] focus:outline-none focus:border-[#00F0FF] font-sans"
-            />
-            <span className="absolute left-2.5 top-2 text-xs text-[#848E9C]">🔍</span>
-          </div>
-        </div>
-      </div>
+    <div className="bg-[#0D1015] border border-[#1F242D] rounded-xl overflow-hidden shadow-xl select-none">
+      <TableFilterBar
+        category={category}
+        onSelectCategory={handleSelectCategory}
+        marketMode={marketMode}
+        onSelectMarketMode={setMarketMode}
+        currency={currency}
+        onSelectCurrency={onSelectCurrency}
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
+      />
 
       {/* ADAPTIVE MOBILE COIN LIST (< 768px) */}
       <div className="md:hidden divide-y divide-[#1F242D]/40">
-        {loading && coins.length === 0 ? (
+        {loading && filteredCoins.length === 0 ? (
           Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="p-3.5 flex items-center justify-between animate-pulse">
               <div className="h-4 bg-[#141820] rounded w-28" />
               <div className="h-4 bg-[#141820] rounded w-20" />
             </div>
           ))
-        ) : coins.length === 0 ? (
+        ) : filteredCoins.length === 0 ? (
           <div className="p-8 text-center text-xs text-[#848E9C]">
-            No coins matching &quot;{searchQuery}&quot;
+            No coins matching filter criteria
           </div>
         ) : (
-          coins.map((coin) => {
+          filteredCoins.map((coin) => {
             const isFav = favorites.has(coin.symbol);
             const isPositive = coin.price_change_percentage_24h >= 0;
             const displayPrice = currency === 'USD' ? coin.current_price : coin.current_price_eur;
@@ -132,7 +102,6 @@ export const RealCoinsTable: React.FC<TableProps> = ({
                 onClick={() => onSelectDetails(coin)}
                 className="p-3 flex items-center justify-between hover:bg-[#141820]/60 active:bg-[#141820] cursor-pointer transition-colors"
               >
-                {/* Left: Star, Icon, Symbol, Tag */}
                 <div className="flex items-center space-x-2 min-w-0">
                   <button
                     type="button"
@@ -140,7 +109,7 @@ export const RealCoinsTable: React.FC<TableProps> = ({
                       e.stopPropagation();
                       onToggleFavorite(coin.symbol);
                     }}
-                    className="text-xs p-1"
+                    className="text-xs p-1 cursor-pointer"
                   >
                     <span className={isFav ? 'text-yellow-400' : 'text-[#848E9C]'}>
                       {isFav ? '★' : '☆'}
@@ -161,7 +130,6 @@ export const RealCoinsTable: React.FC<TableProps> = ({
                   </div>
                 </div>
 
-                {/* Center: Compact SVG 7d Sparkline */}
                 <div className="w-16 h-7 mx-1 shrink-0">
                   <TableSparkline
                     data={coin.sparkline_in_7d?.price}
@@ -171,7 +139,6 @@ export const RealCoinsTable: React.FC<TableProps> = ({
                   />
                 </div>
 
-                {/* Right: Price & 24h Change */}
                 <div className="text-right shrink-0 font-mono">
                   <div className="text-xs font-bold text-white tabular-nums">
                     {currencySymbol}
@@ -211,7 +178,7 @@ export const RealCoinsTable: React.FC<TableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#1F242D]/40 text-xs">
-            {coins.map((coin) => {
+            {filteredCoins.map((coin) => {
               const isFav = favorites.has(coin.symbol);
               const isPositive = coin.price_change_percentage_24h >= 0;
               const displayPrice = currency === 'USD' ? coin.current_price : coin.current_price_eur;
@@ -225,7 +192,7 @@ export const RealCoinsTable: React.FC<TableProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleFavorite(coin.symbol)}
-                        className="text-xs transition-colors hover:scale-110"
+                        className="text-xs transition-colors hover:scale-110 cursor-pointer"
                       >
                         <span className={isFav ? 'text-yellow-400' : 'text-[#848E9C]'}>
                           {isFav ? '★' : '☆'}
@@ -281,7 +248,7 @@ export const RealCoinsTable: React.FC<TableProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectDetails(coin)}
-                        className="px-2.5 py-1 rounded bg-[#1F242D] text-[#848E9C] hover:text-white hover:bg-[#28303C] text-xs font-semibold transition-colors"
+                        className="px-2.5 py-1 rounded bg-[#1F242D] text-[#848E9C] hover:text-white hover:bg-[#28303C] text-xs font-semibold transition-colors cursor-pointer"
                       >
                         Details
                       </button>
@@ -312,7 +279,7 @@ export const RealCoinsTable: React.FC<TableProps> = ({
               type="button"
               disabled={currentPage === 1}
               onClick={() => onPageChange(currentPage - 1)}
-              className="px-2.5 py-1 rounded bg-[#141820] border border-[#1F242D] hover:text-white disabled:opacity-40"
+              className="px-2.5 py-1 rounded bg-[#141820] border border-[#1F242D] hover:text-white disabled:opacity-40 cursor-pointer"
             >
               ‹
             </button>
@@ -323,7 +290,7 @@ export const RealCoinsTable: React.FC<TableProps> = ({
                   key={p}
                   type="button"
                   onClick={() => onPageChange(p)}
-                  className={`w-7 h-7 rounded text-xs font-mono font-bold transition-colors ${
+                  className={`w-7 h-7 rounded text-xs font-mono font-bold transition-colors cursor-pointer ${
                     currentPage === p ? 'bg-[#00F0FF] text-black' : 'bg-[#141820] border border-[#1F242D] text-[#848E9C]'
                   }`}
                 >
@@ -335,7 +302,7 @@ export const RealCoinsTable: React.FC<TableProps> = ({
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => onPageChange(currentPage + 1)}
-              className="px-2.5 py-1 rounded bg-[#141820] border border-[#1F242D] hover:text-white disabled:opacity-40"
+              className="px-2.5 py-1 rounded bg-[#141820] border border-[#1F242D] hover:text-white disabled:opacity-40 cursor-pointer"
             >
               ›
             </button>

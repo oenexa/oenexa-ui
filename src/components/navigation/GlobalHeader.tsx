@@ -1,14 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { OenexaLogo } from '../common/OenexaLogo';
 import { useAuth } from '../../hooks/useAuth';
 import type { QuoteCurrency } from '../../services/marketTypes';
+import { BuyCryptoDropdown } from './BuyCryptoDropdown';
+import { TradeMegaMenu } from './TradeMegaMenu';
+import { FuturesMegaMenu } from './FuturesMegaMenu';
+import { InstitutionDropdown } from './InstitutionDropdown';
+import { EcosystemMegaMenu } from './EcosystemMegaMenu';
+import { AppDownloadPopover } from './AppDownloadPopover';
+import { MobileNavDrawer } from './MobileNavDrawer';
 
 interface HeaderProps {
   onOpenSearch?: () => void;
   currency?: QuoteCurrency;
   onCurrencyChange?: (c: QuoteCurrency) => void;
 }
+
+type ActiveMenu = 'buy' | 'trade' | 'futures' | 'institution' | 'ecosystem' | 'download' | null;
 
 export const GlobalHeader: React.FC<HeaderProps> = ({
   onOpenSearch,
@@ -17,78 +26,173 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
 }) => {
   const location = useLocation();
   const { isAuthenticated, userEmail, logout } = useAuth();
+  const [activeMenu, setActiveMenu] = useState<ActiveMenu>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setActiveMenu(null);
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const toggleMenu = (menu: ActiveMenu) => {
+    setActiveMenu((prev) => (prev === menu ? null : menu));
+  };
+
+  const closeAll = () => {
+    setActiveMenu(null);
+    setUserMenuOpen(false);
+  };
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 md:h-16 w-full bg-black/95 backdrop-blur-md border-b border-[#1F242D] px-3 sm:px-6 flex items-center justify-between select-none">
-        {/* Left Cluster */}
-        <div className="flex items-center space-x-3 sm:space-x-8">
-          {/* Brand Logo & Wordmark */}
-          <Link to="/" className="flex items-center space-x-2 group">
-            <OenexaLogo variant="icon" size={24} glow={true} />
-            <span className="font-extrabold text-sm sm:text-base tracking-wider text-white group-hover:text-[#00F0FF] transition-colors">
+      <header
+        ref={navRef}
+        className="sticky top-0 z-40 h-16 w-full bg-black/95 backdrop-blur-md border-b border-[#1F242D] px-3 sm:px-6 flex items-center justify-between select-none"
+      >
+        {/* Left Navigation Cluster */}
+        <div className="flex items-center space-x-2 lg:space-x-6">
+          <Link to="/" onClick={closeAll} className="flex items-center space-x-2 group mr-2">
+            <OenexaLogo variant="icon" size={26} glow={true} />
+            <span className="font-extrabold text-base tracking-wider text-white group-hover:text-[#00F0FF] transition-colors">
               OENEXA
             </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-6 text-xs font-semibold">
+          <nav className="hidden xl:flex items-center space-x-1 text-xs font-semibold text-[#848E9C]">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('buy')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center space-x-1 transition-colors hover:text-white cursor-pointer ${
+                  activeMenu === 'buy' ? 'text-[#00F0FF] bg-[#11141A]' : ''
+                }`}
+              >
+                <span>Buy Crypto</span>
+                <span className="text-[10px] opacity-70">⌄</span>
+              </button>
+              {activeMenu === 'buy' && <BuyCryptoDropdown onClose={closeAll} />}
+            </div>
+
             <Link
               to="/markets"
-              className={`transition-colors whitespace-nowrap ${
-                location.pathname === '/markets' ? 'text-[#00F0FF]' : 'text-[#848E9C] hover:text-white'
+              onClick={closeAll}
+              className={`px-2.5 py-1.5 rounded-lg transition-colors hover:text-white ${
+                location.pathname === '/markets' ? 'text-[#00F0FF]' : ''
               }`}
             >
               Markets
             </Link>
 
-            <Link
-              to="/trade/BTC_USDT"
-              className={`transition-colors whitespace-nowrap ${
-                location.pathname.startsWith('/trade') ? 'text-[#00F0FF]' : 'text-[#848E9C] hover:text-white'
-              }`}
-            >
-              Trade
-            </Link>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('trade')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center space-x-1 transition-colors hover:text-white cursor-pointer ${
+                  activeMenu === 'trade' || location.pathname.startsWith('/trade')
+                    ? 'text-[#00F0FF] bg-[#11141A]'
+                    : ''
+                }`}
+              >
+                <span>Trade</span>
+                <span className="text-[10px] opacity-70">⌄</span>
+              </button>
+              {activeMenu === 'trade' && <TradeMegaMenu onClose={closeAll} />}
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('futures')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center space-x-1 transition-colors hover:text-white cursor-pointer ${
+                  activeMenu === 'futures' ? 'text-[#00F0FF] bg-[#11141A]' : ''
+                }`}
+              >
+                <span>Futures</span>
+                <span className="text-[10px] opacity-70">⌄</span>
+              </button>
+              {activeMenu === 'futures' && <FuturesMegaMenu onClose={closeAll} />}
+            </div>
 
             <Link
-              to="/portfolio"
-              className={`transition-colors whitespace-nowrap ${
-                location.pathname === '/portfolio' ? 'text-[#00F0FF]' : 'text-[#848E9C] hover:text-white'
+              to="/earn"
+              onClick={closeAll}
+              className={`px-2.5 py-1.5 rounded-lg transition-colors hover:text-white ${
+                location.pathname === '/earn' ? 'text-[#00F0FF]' : ''
               }`}
             >
-              Portfolio
+              Earn
+            </Link>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('institution')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center space-x-1 transition-colors hover:text-white cursor-pointer ${
+                  activeMenu === 'institution' ? 'text-[#00F0FF] bg-[#11141A]' : ''
+                }`}
+              >
+                <span>Institution</span>
+                <span className="text-[10px] opacity-70">⌄</span>
+              </button>
+              {activeMenu === 'institution' && <InstitutionDropdown onClose={closeAll} />}
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('ecosystem')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center space-x-1 transition-colors hover:text-white cursor-pointer ${
+                  activeMenu === 'ecosystem' ? 'text-[#00F0FF] bg-[#11141A]' : ''
+                }`}
+              >
+                <span>Ecosystem</span>
+                <span className="text-[10px] opacity-70">⌄</span>
+              </button>
+              {activeMenu === 'ecosystem' && <EcosystemMegaMenu onClose={closeAll} />}
+            </div>
+
+            <Link
+              to="/prime"
+              onClick={closeAll}
+              className="ml-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#00F0FF]/20 to-amber-400/20 border border-[#00F0FF]/40 text-[#00F0FF] hover:border-amber-400/60 font-mono font-extrabold text-[11px] flex items-center space-x-1.5 transition-all shadow-[0_0_12px_rgba(0,240,255,0.15)]"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00F0FF] animate-pulse" />
+              <span>ONXC PRIME</span>
             </Link>
           </nav>
         </div>
 
-        {/* Right Cluster */}
-        <div className="flex items-center space-x-2 sm:space-x-3.5">
-          {/* Real-time Global Coin Search Trigger (⌘K) */}
+        {/* Right Navigation & Utility Cluster */}
+        <div className="flex items-center space-x-2 sm:space-x-3">
           {onOpenSearch && (
             <button
               type="button"
               aria-label="Search coin"
               onClick={onOpenSearch}
-              className="flex items-center space-x-1.5 px-2 sm:px-3 py-1.5 rounded-lg bg-[#11141A] border border-[#1F242D] text-[#848E9C] hover:text-white hover:border-[#00F0FF]/40 text-xs transition-colors cursor-pointer"
+              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#11141A] border border-[#1F242D] text-[#848E9C] hover:text-white hover:border-[#00F0FF]/40 text-xs transition-colors cursor-pointer"
             >
               <span className="text-xs">🔍</span>
-              <span className="hidden sm:inline">Search...</span>
-              <kbd className="hidden sm:inline px-1 py-0.5 rounded bg-[#161A22] border border-[#1F242D] text-[10px] font-mono text-[#848E9C]">
+              <span className="hidden md:inline">Search...</span>
+              <kbd className="hidden lg:inline px-1 py-0.5 rounded bg-[#161A22] border border-[#1F242D] text-[10px] font-mono text-[#848E9C]">
                 ⌘K
               </kbd>
             </button>
           )}
 
-          {/* Quote Currency Switcher */}
           {onCurrencyChange && (
             <div className="flex items-center bg-[#11141A] border border-[#1F242D] rounded-lg p-0.5 text-[11px] font-mono">
               <button
                 type="button"
                 onClick={() => onCurrencyChange('USD')}
-                className={`px-1.5 sm:px-2 py-0.5 rounded ${
+                className={`px-2 py-0.5 rounded cursor-pointer ${
                   currency === 'USD' ? 'bg-[#1F242D] text-[#00F0FF] font-bold' : 'text-[#848E9C] hover:text-white'
                 }`}
               >
@@ -97,7 +201,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onCurrencyChange('EUR')}
-                className={`px-1.5 sm:px-2 py-0.5 rounded ${
+                className={`px-2 py-0.5 rounded cursor-pointer ${
                   currency === 'EUR' ? 'bg-[#1F242D] text-[#00F0FF] font-bold' : 'text-[#848E9C] hover:text-white'
                 }`}
               >
@@ -106,13 +210,27 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
             </div>
           )}
 
-          {/* Auth State Desktop */}
+          <div className="relative hidden md:block">
+            <button
+              type="button"
+              onClick={() => toggleMenu('download')}
+              className="p-2 rounded-lg bg-[#11141A] border border-[#1F242D] text-[#848E9C] hover:text-white hover:border-[#00F0FF]/40 text-xs transition-colors cursor-pointer"
+              title="Download App"
+            >
+              📱
+            </button>
+            <AppDownloadPopover
+              isOpen={activeMenu === 'download'}
+              onClose={() => setActiveMenu(null)}
+            />
+          </div>
+
           {isAuthenticated ? (
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-full bg-[#11141A] border border-[#1F242D] text-xs font-mono text-white hover:border-[#00F0FF] transition-colors"
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-[#11141A] border border-[#1F242D] text-xs font-mono text-white hover:border-[#00F0FF] transition-colors cursor-pointer"
               >
                 <span className="w-2 h-2 rounded-full bg-[#0ECB81]" />
                 <span className="max-w-[80px] sm:max-w-[120px] truncate">{userEmail || 'Trader'}</span>
@@ -123,25 +241,32 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
                 <div className="absolute right-0 top-full mt-2 w-48 bg-[#0D1015] border border-[#1F242D] rounded-xl shadow-2xl p-1 z-50 text-xs">
                   <Link
                     to="/portfolio"
-                    onClick={() => setUserMenuOpen(false)}
+                    onClick={closeAll}
                     className="block px-3 py-2 rounded-lg text-white hover:bg-[#141820] hover:text-[#00F0FF] transition-colors"
                   >
                     Portfolio & Balances
                   </Link>
                   <Link
                     to="/kyc"
-                    onClick={() => setUserMenuOpen(false)}
+                    onClick={closeAll}
                     className="block px-3 py-2 rounded-lg text-white hover:bg-[#141820] hover:text-[#00F0FF] transition-colors"
                   >
                     KYC Verification
                   </Link>
+                  <Link
+                    to="/security"
+                    onClick={closeAll}
+                    className="block px-3 py-2 rounded-lg text-white hover:bg-[#141820] hover:text-[#0ECB81] transition-colors"
+                  >
+                    Security Center
+                  </Link>
                   <button
                     type="button"
                     onClick={() => {
-                      setUserMenuOpen(false);
+                      closeAll();
                       logout();
                     }}
-                    className="w-full text-left px-3 py-2 rounded-lg text-[#F6465D] hover:bg-[#141820] transition-colors"
+                    className="w-full text-left px-3 py-2 rounded-lg text-[#F6465D] hover:bg-[#141820] transition-colors cursor-pointer"
                   >
                     Sign Out
                   </button>
@@ -165,126 +290,23 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
             </div>
           )}
 
-          {/* Mobile Hamburger Drawer Trigger */}
           <button
             type="button"
             aria-label="Open Navigation Menu"
             onClick={() => setMobileDrawerOpen(true)}
-            className="md:hidden p-2 rounded-lg bg-[#11141A] border border-[#1F242D] text-[#848E9C] hover:text-white hover:border-[#00F0FF]/40 text-sm"
+            className="xl:hidden p-2 rounded-lg bg-[#11141A] border border-[#1F242D] text-[#848E9C] hover:text-white hover:border-[#00F0FF]/40 text-sm cursor-pointer"
           >
             ☰
           </button>
         </div>
       </header>
 
-      {/* Slide-over Mobile Navigation Drawer */}
-      {mobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden bg-black/75 backdrop-blur-sm animate-fadeIn">
-          <div className="absolute inset-y-0 right-0 w-3/4 max-w-xs bg-[#0D1015] border-l border-[#1F242D] p-5 flex flex-col justify-between shadow-2xl">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-[#1F242D]">
-                <div className="flex items-center space-x-2">
-                  <OenexaLogo variant="icon" size={22} glow={true} />
-                  <span className="font-extrabold text-sm tracking-wider text-white">OENEXA</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="w-8 h-8 rounded-lg bg-[#141820] text-[#848E9C] hover:text-white flex items-center justify-center text-sm"
-                >
-                  ✕
-                </button>
-              </div>
-
-              {/* Navigation Links */}
-              <nav className="flex flex-col space-y-2 text-sm font-semibold">
-                <Link
-                  to="/"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="px-3 py-2.5 rounded-xl hover:bg-[#141820] text-slate-200 hover:text-[#00F0FF] transition-colors"
-                >
-                  Home
-                </Link>
-                <Link
-                  to="/markets"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="px-3 py-2.5 rounded-xl hover:bg-[#141820] text-slate-200 hover:text-[#00F0FF] transition-colors"
-                >
-                  Markets Screener
-                </Link>
-                <Link
-                  to="/trade/BTC_USDT"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="px-3 py-2.5 rounded-xl hover:bg-[#141820] text-slate-200 hover:text-[#00F0FF] transition-colors"
-                >
-                  Spot Terminal
-                </Link>
-                <Link
-                  to="/portfolio"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="px-3 py-2.5 rounded-xl hover:bg-[#141820] text-slate-200 hover:text-[#00F0FF] transition-colors"
-                >
-                  Portfolio & Balances
-                </Link>
-                <Link
-                  to="/kyc"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="px-3 py-2.5 rounded-xl hover:bg-[#141820] text-[#848E9C] hover:text-white transition-colors"
-                >
-                  KYC Hub
-                </Link>
-                <Link
-                  to="/security"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="px-3 py-2.5 rounded-xl hover:bg-[#141820] text-[#848E9C] hover:text-white transition-colors"
-                >
-                  Security Center
-                </Link>
-                <Link
-                  to="/docs"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="px-3 py-2.5 rounded-xl hover:bg-[#141820] text-[#848E9C] hover:text-white transition-colors"
-                >
-                  Developer Docs
-                </Link>
-              </nav>
-            </div>
-
-            {/* Bottom Auth Action */}
-            <div className="pt-4 border-t border-[#1F242D]">
-              {isAuthenticated ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileDrawerOpen(false);
-                    logout();
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-red-950/40 border border-red-500/40 text-[#F6465D] font-bold text-xs"
-                >
-                  Sign Out
-                </button>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileDrawerOpen(false)}
-                    className="py-2.5 rounded-xl bg-[#141820] border border-[#1F242D] text-center text-xs font-bold text-white hover:bg-[#1A1F2B]"
-                  >
-                    Log in
-                  </Link>
-                  <Link
-                    to="/signup"
-                    onClick={() => setMobileDrawerOpen(false)}
-                    className="py-2.5 rounded-xl bg-[#00F0FF] text-center text-xs font-extrabold text-black hover:bg-cyan-300"
-                  >
-                    Sign up
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <MobileNavDrawer
+        isOpen={mobileDrawerOpen}
+        onClose={() => setMobileDrawerOpen(false)}
+        isAuthenticated={isAuthenticated}
+        logout={logout}
+      />
     </>
   );
 };

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import GlobalHeader from '../components/navigation/GlobalHeader';
 import BottomNav from '../components/navigation/BottomNav';
+import { GlobalIndexTickerStrip } from '../components/markets/GlobalIndexTickerStrip';
 import MarketOverviewCards from '../components/markets/MarketOverviewCards';
+import { MacroEconomicCalendar } from '../components/markets/MacroEconomicCalendar';
 import RealCoinsTable from '../components/markets/RealCoinsTable';
 import CoinDetailsDrawer from '../components/markets/CoinDetailsDrawer';
 import QuickSearchModal from '../components/common/QuickSearchModal';
@@ -17,7 +19,6 @@ export const MarketsPage: React.FC = () => {
 
   const market = useRealMarketData();
 
-  // Global Ctrl+K / Cmd+K listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -31,26 +32,26 @@ export const MarketsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans selection:bg-[#00F0FF] selection:text-black pb-[60px] md:pb-0">
-      {/* Quick Search Modal */}
       <QuickSearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         coins={market.coins}
       />
 
-      {/* Tier-2 Deep Coin Metadata Drawer */}
       <CoinDetailsDrawer
         isOpen={Boolean(selectedDetailsCoin)}
         coin={selectedDetailsCoin}
         onClose={() => setSelectedDetailsCoin(null)}
       />
 
-      {/* Minimal Header */}
       <GlobalHeader
         onOpenSearch={() => setIsSearchOpen(true)}
         currency={market.currency}
         onCurrencyChange={market.setCurrency}
       />
+
+      {/* Global Real-Time Index Ticker Strip */}
+      <GlobalIndexTickerStrip />
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -65,6 +66,9 @@ export const MarketsPage: React.FC = () => {
 
         {/* 4 Real-Data Market Overview Cards */}
         <MarketOverviewCards coins={market.coins} />
+
+        {/* Macroeconomic Sensitivity Strip */}
+        <MacroEconomicCalendar />
 
         {/* Interactive Real Coin Screener Table */}
         <RealCoinsTable
@@ -85,10 +89,7 @@ export const MarketsPage: React.FC = () => {
         />
       </main>
 
-      {/* Footer */}
       <EnterpriseFooter />
-
-      {/* Fixed Mobile Bottom Nav */}
       <BottomNav />
     </div>
   );
