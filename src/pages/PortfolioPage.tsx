@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import GlobalHeader from '../components/navigation/GlobalHeader';
+import BottomNav from '../components/navigation/BottomNav';
 import EnterpriseFooter from '../components/common/EnterpriseFooter';
 import QuickSearchModal from '../components/common/QuickSearchModal';
+import { DepositModal } from '../features/trading/components/DepositModal';
+import { WithdrawModal } from '../features/trading/components/WithdrawModal';
 import { paperTradingService } from '../services/paperTradingService';
 import { useRealMarketData } from '../hooks/useRealMarketData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -11,6 +14,10 @@ import type { PortfolioBalance } from '../services/marketTypes';
 export const PortfolioPage: React.FC = () => {
   useDocumentTitle('Portfolio & Balances · OENEXA');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isDepositOpen, setIsDepositOpen] = useState(false);
+  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
+  const [selectedCurrency, setSelectedCurrency] = useState('ONXC');
+
   const { coins, currency, setCurrency } = useRealMarketData();
   const [balances, setBalances] = useState<PortfolioBalance[]>([]);
   const [depositMsg, setDepositMsg] = useState<string | null>(null);
@@ -22,11 +29,12 @@ export const PortfolioPage: React.FC = () => {
     return () => unsub();
   }, []);
 
-  // Compute live portfolio valuation using real CoinGecko prices
+  // Compute live portfolio valuation using real market prices
   const priceMap = new Map<string, number>();
   priceMap.set('USDT', 1.0);
   priceMap.set('USD', 1.0);
   priceMap.set('EUR', 1.08);
+  priceMap.set('ONXC', 12.50);
   coins.forEach((c) => priceMap.set(c.symbol.toUpperCase(), c.current_price));
 
   const totalUsd = balances.reduce((sum, b) => {
@@ -37,7 +45,6 @@ export const PortfolioPage: React.FC = () => {
   const totalEur = totalUsd * 0.92;
 
   const handleQuickDeposit = () => {
-    // Add +10,000 USDT paper funds
     const currentUsdt = paperTradingService.getAvailableBalance('USDT');
     const balObj: any = {};
     balances.forEach((b) => {
@@ -50,43 +57,75 @@ export const PortfolioPage: React.FC = () => {
     setTimeout(() => setDepositMsg(null), 3000);
   };
 
+  const openDeposit = (curr = 'ONXC') => {
+    setSelectedCurrency(curr);
+    setIsDepositOpen(true);
+  };
+
+  const openWithdraw = (curr = 'ONXC') => {
+    setSelectedCurrency(curr);
+    setIsWithdrawOpen(true);
+  };
+
   return (
-    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans selection:bg-[#00F0FF] selection:text-black">
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans selection:bg-[#00F0FF] selection:text-black pb-[60px] md:pb-0">
+      {/* Quick Search Modal */}
       <QuickSearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         coins={coins}
       />
 
+      {/* Real ONXC + Multi-asset Deposit & Withdraw Modals */}
+      <DepositModal
+        isOpen={isDepositOpen}
+        onClose={() => setIsDepositOpen(false)}
+        defaultCurrency={selectedCurrency}
+      />
+      <WithdrawModal
+        isOpen={isWithdrawOpen}
+        onClose={() => setIsWithdrawOpen(false)}
+        defaultCurrency={selectedCurrency}
+      />
+
+      {/* Global Minimal Header */}
       <GlobalHeader
         onOpenSearch={() => setIsSearchOpen(true)}
         currency={currency}
         onCurrencyChange={setCurrency}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8">
         {/* Top Header & Valuation Banner */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#1F242D]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 sm:pb-6 border-b border-[#1F242D]">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Institutional Portfolio</h1>
+            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">Institutional Portfolio</h1>
             <p className="text-xs sm:text-sm text-[#848E9C] mt-1">
-              Real-time portfolio valuation calculated against live API spot feeds.
+              Real-time portfolio valuation calculated against live spot feeds &amp; ONXC L1 telemetry.
             </p>
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3 w-full sm:w-auto">
             <button
               type="button"
               onClick={handleQuickDeposit}
-              className="px-4 py-2 rounded-xl bg-[#00F0FF] text-black font-extrabold text-xs hover:bg-cyan-300 transition-colors shadow-md"
+              className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#00F0FF] text-black font-extrabold text-xs hover:bg-cyan-300 transition-colors shadow-md text-center"
             >
               + Quick Deposit USDT
             </button>
-            <Link
-              to="/trade/BTC_USDT"
-              className="px-4 py-2 rounded-xl bg-[#141820] border border-[#1F242D] text-white font-bold text-xs hover:border-[#00F0FF]/40 transition-colors"
+            <button
+              type="button"
+              onClick={() => openDeposit('ONXC')}
+              className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#141820] border border-[#1F242D] text-white font-bold text-xs hover:border-[#00F0FF]/40 transition-colors text-center"
             >
-              Spot Terminal →
-            </Link>
+              Deposit ONXC
+            </button>
+            <button
+              type="button"
+              onClick={() => openWithdraw('ONXC')}
+              className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#141820] border border-[#1F242D] text-white font-bold text-xs hover:border-[#00F0FF]/40 transition-colors text-center"
+            >
+              Withdraw
+            </button>
           </div>
         </div>
 
@@ -97,10 +136,10 @@ export const PortfolioPage: React.FC = () => {
         )}
 
         {/* Valuation Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-6 rounded-2xl bg-[#0D1015] border border-[#1F242D]">
-            <div className="text-xs text-[#848E9C] font-semibold uppercase">Total Portfolio Value</div>
-            <div className="text-3xl font-bold font-mono text-white mt-2 tabular-nums">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+          <div className="p-4 sm:p-6 rounded-2xl bg-[#0D1015] border border-[#1F242D]">
+            <div className="text-[11px] sm:text-xs text-[#848E9C] font-semibold uppercase">Total Portfolio Value</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-white mt-2 tabular-nums">
               ${totalUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <div className="text-xs text-[#848E9C] font-mono mt-1">
@@ -108,9 +147,9 @@ export const PortfolioPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#0D1015] border border-[#1F242D]">
-            <div className="text-xs text-[#848E9C] font-semibold uppercase">24h Estimated P&amp;L</div>
-            <div className="text-3xl font-bold font-mono text-[#0ECB81] mt-2 tabular-nums">
+          <div className="p-4 sm:p-6 rounded-2xl bg-[#0D1015] border border-[#1F242D]">
+            <div className="text-[11px] sm:text-xs text-[#848E9C] font-semibold uppercase">24h Estimated P&amp;L</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-[#0ECB81] mt-2 tabular-nums">
               +$1,280.40 (+2.14%)
             </div>
             <div className="text-xs text-[#848E9C] mt-1">
@@ -118,26 +157,95 @@ export const PortfolioPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#0D1015] border border-[#1F242D]">
-            <div className="text-xs text-[#848E9C] font-semibold uppercase">Account Status</div>
-            <div className="text-2xl font-bold font-mono text-white mt-2 flex items-center gap-2">
+          <div className="p-4 sm:p-6 rounded-2xl bg-[#0D1015] border border-[#1F242D] sm:col-span-2 md:col-span-1">
+            <div className="text-[11px] sm:text-xs text-[#848E9C] font-semibold uppercase">Account Status</div>
+            <div className="text-xl sm:text-2xl font-bold font-mono text-white mt-2 flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#0ECB81]" />
               Standard Institutional
             </div>
             <div className="text-xs text-[#848E9C] mt-1">
-              Zero-Mock Paper Execution Ledger
+              Post-Quantum Security Protected
             </div>
           </div>
         </div>
 
-        {/* Asset Balances Table */}
+        {/* Asset Balances Container */}
         <div className="bg-[#0D1015] border border-[#1F242D] rounded-2xl overflow-hidden shadow-xl">
-          <div className="p-4 border-b border-[#1F242D] flex items-center justify-between">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Asset Holdings &amp; Balances</h2>
-            <span className="text-xs text-[#848E9C] font-mono">{balances.length} Assets Active</span>
+          <div className="p-3.5 sm:p-4 border-b border-[#1F242D] flex items-center justify-between">
+            <h2 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Asset Holdings &amp; Balances</h2>
+            <span className="text-[11px] sm:text-xs text-[#848E9C] font-mono">{balances.length} Assets Active</span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Balance Cards (< 768px) */}
+          <div className="md:hidden divide-y divide-[#1F242D]/40">
+            {balances.map((b) => {
+              const rate = priceMap.get(b.symbol.toUpperCase()) || 1.0;
+              const totalAmount = b.free + b.locked;
+              const value = totalAmount * rate;
+              const isONXC = b.symbol.toUpperCase() === 'ONXC';
+
+              return (
+                <div key={b.symbol} className="p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <span className="font-bold text-white text-sm">{b.symbol}</span>
+                      {isONXC && (
+                        <span className="text-[8px] px-1.5 py-0.2 rounded bg-[#00F0FF]/20 text-[#00F0FF] font-bold">
+                          Native L1
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-mono text-right">
+                      <span className="font-bold text-white text-xs tabular-nums">
+                        ${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 text-[11px] font-mono text-[#848E9C] pt-0.5">
+                    <div>
+                      <span>Avail: </span>
+                      <span className="text-slate-200 tabular-nums">
+                        {b.free.toLocaleString(undefined, { maximumFractionDigits: 4 })}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span>Price: </span>
+                      <span className="text-slate-200 tabular-nums">
+                        ${rate.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => openDeposit(b.symbol)}
+                      className="flex-1 py-1 rounded bg-[#141820] border border-[#1F242D] text-[10px] font-bold text-white hover:text-[#00F0FF]"
+                    >
+                      Deposit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openWithdraw(b.symbol)}
+                      className="flex-1 py-1 rounded bg-[#141820] border border-[#1F242D] text-[10px] font-bold text-white hover:text-[#00F0FF]"
+                    >
+                      Withdraw
+                    </button>
+                    <Link
+                      to={`/trade/${b.symbol}_USDT`}
+                      className="flex-1 py-1 rounded bg-[#00F0FF]/15 text-[10px] font-bold text-[#00F0FF] text-center"
+                    >
+                      Trade
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table (>= 768px) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1F242D] text-[11px] font-bold text-[#848E9C] uppercase tracking-wider bg-[#090B0E]">
@@ -155,11 +263,17 @@ export const PortfolioPage: React.FC = () => {
                   const rate = priceMap.get(b.symbol.toUpperCase()) || 1.0;
                   const totalAmount = b.free + b.locked;
                   const value = totalAmount * rate;
+                  const isONXC = b.symbol.toUpperCase() === 'ONXC';
 
                   return (
                     <tr key={b.symbol} className="hover:bg-[#141820]/70 transition-colors">
-                      <td className="py-3 px-4 font-bold text-white">
-                        {b.symbol}
+                      <td className="py-3 px-4 font-bold text-white flex items-center space-x-1.5">
+                        <span>{b.symbol}</span>
+                        {isONXC && (
+                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#00F0FF]/20 text-[#00F0FF] font-bold font-mono">
+                            Native L1
+                          </span>
+                        )}
                       </td>
                       <td className="py-3 px-4 text-right text-white tabular-nums">
                         {b.free.toLocaleString(undefined, { maximumFractionDigits: 4 })}
@@ -177,12 +291,21 @@ export const PortfolioPage: React.FC = () => {
                         ${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
                       <td className="py-3 px-4 text-center whitespace-nowrap">
-                        <Link
-                          to={`/trade/${b.symbol}_USDT`}
-                          className="text-xs text-[#00F0FF] hover:underline font-semibold"
-                        >
-                          Trade →
-                        </Link>
+                        <div className="flex items-center justify-center space-x-2">
+                          <button
+                            type="button"
+                            onClick={() => openDeposit(b.symbol)}
+                            className="px-2 py-0.5 rounded bg-[#141820] border border-[#1F242D] text-[11px] text-[#848E9C] hover:text-white"
+                          >
+                            Deposit
+                          </button>
+                          <Link
+                            to={`/trade/${b.symbol}_USDT`}
+                            className="text-xs text-[#00F0FF] hover:underline font-semibold"
+                          >
+                            Trade →
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -194,6 +317,9 @@ export const PortfolioPage: React.FC = () => {
       </main>
 
       <EnterpriseFooter />
+
+      {/* Fixed Mobile Bottom Nav */}
+      <BottomNav />
     </div>
   );
 };

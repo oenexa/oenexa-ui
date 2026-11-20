@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import GlobalHeader from '../components/navigation/GlobalHeader';
+import BottomNav from '../components/navigation/BottomNav';
 import InstitutionalHero from '../components/landing/InstitutionalHero';
 import LiveMarketStrip from '../components/landing/LiveMarketStrip';
 import EnterpriseFooter from '../components/common/EnterpriseFooter';
@@ -25,7 +26,7 @@ export const LandingPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans overflow-x-hidden selection:bg-[#00F0FF] selection:text-black">
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans overflow-x-hidden selection:bg-[#00F0FF] selection:text-black pb-[60px] md:pb-0">
       {/* Search Modal */}
       <QuickSearchModal
         isOpen={isSearchOpen}
@@ -48,6 +49,9 @@ export const LandingPage: React.FC = () => {
 
       {/* Institutional Enterprise Footer */}
       <EnterpriseFooter />
+
+      {/* Fixed Mobile Bottom Navigation */}
+      <BottomNav />
     </div>
   );
 };

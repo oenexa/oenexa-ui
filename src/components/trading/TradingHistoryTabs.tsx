@@ -27,11 +27,11 @@ export const TradingHistoryTabs: React.FC = () => {
   return (
     <div className="h-56 bg-[#0D1015] border-t border-[#1F242D] flex flex-col text-xs font-mono select-none">
       {/* Tabs Header */}
-      <div className="h-9 px-4 border-b border-[#1F242D] bg-[#090B0E] flex items-center space-x-6 text-xs">
+      <div className="h-9 px-3 sm:px-4 border-b border-[#1F242D] bg-[#090B0E] flex items-center space-x-4 sm:space-x-6 text-xs overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveTab('open')}
-          className={`py-2 transition-colors flex items-center gap-1.5 font-bold ${
+          className={`py-2 transition-colors flex items-center gap-1.5 font-bold whitespace-nowrap ${
             activeTab === 'open' ? 'text-[#00F0FF] border-b-2 border-[#00F0FF]' : 'text-[#848E9C] hover:text-white'
           }`}
         >
@@ -43,7 +43,7 @@ export const TradingHistoryTabs: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('history')}
-          className={`py-2 transition-colors font-bold ${
+          className={`py-2 transition-colors font-bold whitespace-nowrap ${
             activeTab === 'history' ? 'text-[#00F0FF] border-b-2 border-[#00F0FF]' : 'text-[#848E9C] hover:text-white'
           }`}
         >
@@ -52,7 +52,7 @@ export const TradingHistoryTabs: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('balances')}
-          className={`py-2 transition-colors font-bold ${
+          className={`py-2 transition-colors font-bold whitespace-nowrap ${
             activeTab === 'balances' ? 'text-[#00F0FF] border-b-2 border-[#00F0FF]' : 'text-[#848E9C] hover:text-white'
           }`}
         >

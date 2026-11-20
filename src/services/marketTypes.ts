@@ -1,4 +1,5 @@
 export type QuoteCurrency = 'USD' | 'EUR';
+export type ChartPosition = 'top' | 'bottom' | 'hidden';
 
 export interface RealCoin {
   id: string;
@@ -23,6 +24,7 @@ export interface RealCoin {
     price: number[];
   };
   last_updated: string;
+  isNativeL1?: boolean;
 }
 
 export interface DeepCoinMetadata {

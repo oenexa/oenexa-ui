@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import GlobalHeader from '../components/navigation/GlobalHeader';
+import BottomNav from '../components/navigation/BottomNav';
 import MarketOverviewCards from '../components/markets/MarketOverviewCards';
 import RealCoinsTable from '../components/markets/RealCoinsTable';
 import CoinDetailsDrawer from '../components/markets/CoinDetailsDrawer';
@@ -29,7 +30,7 @@ export const MarketsPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans selection:bg-[#00F0FF] selection:text-black">
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans selection:bg-[#00F0FF] selection:text-black pb-[60px] md:pb-0">
       {/* Quick Search Modal */}
       <QuickSearchModal
         isOpen={isSearchOpen}
@@ -52,9 +53,9 @@ export const MarketsPage: React.FC = () => {
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight">
             Live Cryptocurrency Markets
           </h1>
           <p className="text-xs sm:text-sm text-[#848E9C] mt-1">
@@ -86,6 +87,9 @@ export const MarketsPage: React.FC = () => {
 
       {/* Footer */}
       <EnterpriseFooter />
+
+      {/* Fixed Mobile Bottom Nav */}
+      <BottomNav />
     </div>
   );
 };

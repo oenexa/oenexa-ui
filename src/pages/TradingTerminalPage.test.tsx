@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from '../contexts/ThemeContext';
@@ -27,7 +27,46 @@ describe('TradingTerminalPage Suite', () => {
     expect(screen.getByText('BTC/USDT')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Buy BTC/i })[0]).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Sell BTC/i })[0]).toBeInTheDocument();
-    expect(screen.getByText('Open Orders')).toBeInTheDocument();
-    expect(screen.getByText('Order History (0)')).toBeInTheDocument();
+    expect(screen.getAllByText('Open Orders')[0]).toBeInTheDocument();
+    expect(screen.getAllByText('Order History (0)')[0]).toBeInTheDocument();
+  });
+
+  it('switches chart position between Up (Top) and Below and persists to localStorage', () => {
+    render(
+      <MemoryRouter initialEntries={['/trade/BTC_USDT']}>
+        <LanguageProvider>
+          <ThemeProvider>
+            <Routes>
+              <Route path="/trade/:symbol" element={<TradingTerminalPage />} />
+            </Routes>
+          </ThemeProvider>
+        </LanguageProvider>
+      </MemoryRouter>
+    );
+
+    const belowBtn = screen.getByRole('button', { name: /below/i });
+    fireEvent.click(belowBtn);
+    expect(localStorage.getItem('oenexa_trade_chart_pos')).toBe('bottom');
+
+    const topBtn = screen.getByRole('button', { name: /up/i });
+    fireEvent.click(topBtn);
+    expect(localStorage.getItem('oenexa_trade_chart_pos')).toBe('top');
+  });
+
+  it('renders Native L1 badge for ONXC pairs', () => {
+    render(
+      <MemoryRouter initialEntries={['/trade/ONXC_USDT']}>
+        <LanguageProvider>
+          <ThemeProvider>
+            <Routes>
+              <Route path="/trade/:symbol" element={<TradingTerminalPage />} />
+            </Routes>
+          </ThemeProvider>
+        </LanguageProvider>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('ONXC/USDT')).toBeInTheDocument();
+    expect(screen.getAllByText(/Native L1/i)[0]).toBeInTheDocument();
   });
 });

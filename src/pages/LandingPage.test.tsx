@@ -25,9 +25,9 @@ describe('LandingPage Suite', () => {
     );
 
     expect(screen.getAllByText('OENEXA')[0]).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Markets$/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Trade$/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Portfolio$/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /^Markets$/i })[0]).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /^Trade$/i })[0]).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /^Portfolio$/i })[0]).toBeInTheDocument();
     expect(screen.getAllByText(/REAL-TIME/i)[0]).toBeInTheDocument();
     expect(screen.getByText(/Live Market Snapshot/i)).toBeInTheDocument();
   });

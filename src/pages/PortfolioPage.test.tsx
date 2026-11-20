@@ -25,7 +25,7 @@ describe('PortfolioPage Suite', () => {
     expect(screen.getByText('Institutional Portfolio')).toBeInTheDocument();
     expect(screen.getByText('Total Portfolio Value')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /\+ Quick Deposit USDT/i })).toBeInTheDocument();
-    expect(screen.getByText('USDT')).toBeInTheDocument();
-    expect(screen.getByText('BTC')).toBeInTheDocument();
+    expect(screen.getAllByText('USDT')[0]).toBeInTheDocument();
+    expect(screen.getAllByText('BTC')[0]).toBeInTheDocument();
   });
 });

@@ -17,7 +17,7 @@ export const TradingViewChart: React.FC<ChartProps> = ({ pair }) => {
   const [activeInterval, setActiveInterval] = useState('1H');
   const [loading, setLoading] = useState(true);
 
-  // Initialize TradingView Chart
+  // Initialize TradingView Chart with ResizeObserver
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
@@ -63,19 +63,21 @@ export const TradingViewChart: React.FC<ChartProps> = ({ pair }) => {
       }
     }
 
-    const handleResize = () => {
-      if (chartContainerRef.current && chartInstance.current) {
-        chartInstance.current.applyOptions({
-          width: chartContainerRef.current.clientWidth,
-          height: chartContainerRef.current.clientHeight,
-        });
+    // Auto-fit dimensions via ResizeObserver
+    const resizeObserver = new ResizeObserver((entries) => {
+      if (!chartInstance.current) return;
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          chartInstance.current.applyOptions({ width, height });
+        }
       }
-    };
+    });
 
-    window.addEventListener('resize', handleResize);
+    resizeObserver.observe(chartContainerRef.current);
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      resizeObserver.disconnect();
       if (chartInstance.current) {
         chartInstance.current.remove();
         chartInstance.current = null;
@@ -108,16 +110,16 @@ export const TradingViewChart: React.FC<ChartProps> = ({ pair }) => {
   }, [pair, activeInterval]);
 
   return (
-    <div className="flex flex-col h-full bg-[#0D1015] border-r border-[#1F242D] relative">
+    <div className="flex flex-col h-full bg-[#0D1015] border-r border-[#1F242D] relative select-none">
       {/* Timeframe Switcher Bar */}
-      <div className="h-10 px-4 border-b border-[#1F242D] flex items-center justify-between bg-[#090B0E] text-xs font-mono select-none">
-        <div className="flex items-center space-x-2">
+      <div className="h-9 px-3 sm:px-4 border-b border-[#1F242D] flex items-center justify-between bg-[#090B0E] text-xs font-mono">
+        <div className="flex items-center space-x-1.5 sm:space-x-2">
           {TIMEFRAMES.map((tf) => (
             <button
               key={tf}
               type="button"
               onClick={() => setActiveInterval(tf)}
-              className={`px-2.5 py-1 rounded transition-colors ${
+              className={`px-2 py-0.5 rounded text-[11px] sm:text-xs transition-colors ${
                 activeInterval === tf
                   ? 'bg-[#1F242D] text-[#00F0FF] font-bold'
                   : 'text-[#848E9C] hover:text-white'
@@ -127,11 +129,13 @@ export const TradingViewChart: React.FC<ChartProps> = ({ pair }) => {
             </button>
           ))}
         </div>
-        <div className="text-[10px] text-[#848E9C]">TradingView Lightweight Engine · Live OHLCV</div>
+        <div className="text-[10px] text-[#848E9C] hidden sm:block">
+          TradingView Lightweight Engine · Live OHLCV
+        </div>
       </div>
 
       {/* Candlestick Canvas Container */}
-      <div className="flex-1 w-full relative min-h-[360px]">
+      <div className="flex-1 w-full relative min-h-[260px] sm:min-h-[340px] touch-pan-y">
         {loading && (
           <div className="absolute inset-0 bg-[#0D1015]/60 backdrop-blur-xs flex items-center justify-center z-10 text-xs text-[#00F0FF] font-mono">
             Loading real OHLCV klines...

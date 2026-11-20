@@ -22,9 +22,9 @@ export const MarketOverviewCards: React.FC<CardsProps> = ({ coins }) => {
   const eurCoins = coins.filter((c) => ['BTC', 'ETH', 'SOL'].includes(c.symbol)).slice(0, 3);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 sm:gap-4 pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 no-scrollbar">
       {/* Card 1: Top Market Cap */}
-      <div className="bg-[#0D1015] border border-[#1F242D] rounded-xl p-4 flex flex-col justify-between">
+      <div className="snap-start shrink-0 w-[260px] sm:w-[280px] md:w-auto bg-[#0D1015] border border-[#1F242D] rounded-xl p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between pb-3 border-b border-[#1F242D]/60">
           <span className="text-xs font-bold text-[#848E9C] uppercase tracking-wider">Top Market Cap</span>
           <span className="text-[10px] text-[#00F0FF] font-mono">Rank #1-#3</span>
@@ -54,7 +54,7 @@ export const MarketOverviewCards: React.FC<CardsProps> = ({ coins }) => {
       </div>
 
       {/* Card 2: 24h Top Gainers */}
-      <div className="bg-[#0D1015] border border-[#1F242D] rounded-xl p-4 flex flex-col justify-between">
+      <div className="snap-start shrink-0 w-[260px] sm:w-[280px] md:w-auto bg-[#0D1015] border border-[#1F242D] rounded-xl p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between pb-3 border-b border-[#1F242D]/60">
           <span className="text-xs font-bold text-[#848E9C] uppercase tracking-wider">24h Top Gainers</span>
           <span className="text-[10px] text-[#0ECB81] font-mono">Momentum</span>
@@ -68,13 +68,13 @@ export const MarketOverviewCards: React.FC<CardsProps> = ({ coins }) => {
             >
               <div className="flex items-center space-x-2">
                 <img src={c.image} alt={c.name} className="w-5 h-5 rounded-full" />
-                <span className="text-xs font-bold text-white group-hover:text-[#00F0FF] transition-colors">
+                <span className="text-xs font-bold text-white group-hover:text-[#0ECB81] transition-colors">
                   {c.symbol}/USDT
                 </span>
               </div>
               <div className="text-right font-mono">
                 <div className="text-xs font-bold text-white tabular-nums">${c.current_price.toLocaleString()}</div>
-                <div className="text-[10px] text-[#0ECB81] font-bold">
+                <div className="text-[10px] text-[#0ECB81] font-semibold">
                   +{c.price_change_percentage_24h.toFixed(2)}%
                 </div>
               </div>
@@ -84,10 +84,10 @@ export const MarketOverviewCards: React.FC<CardsProps> = ({ coins }) => {
       </div>
 
       {/* Card 3: 24h Volume Leaders */}
-      <div className="bg-[#0D1015] border border-[#1F242D] rounded-xl p-4 flex flex-col justify-between">
+      <div className="snap-start shrink-0 w-[260px] sm:w-[280px] md:w-auto bg-[#0D1015] border border-[#1F242D] rounded-xl p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between pb-3 border-b border-[#1F242D]/60">
           <span className="text-xs font-bold text-[#848E9C] uppercase tracking-wider">24h Volume Leaders</span>
-          <span className="text-[10px] text-[#848E9C] font-mono">Liquidity</span>
+          <span className="text-[10px] text-[#00F0FF] font-mono">Deep Liquidity</span>
         </div>
         <div className="space-y-3 mt-3">
           {volumeLeaders.map((c) => (
@@ -103,21 +103,19 @@ export const MarketOverviewCards: React.FC<CardsProps> = ({ coins }) => {
                 </span>
               </div>
               <div className="text-right font-mono">
-                <div className="text-xs font-bold text-white tabular-nums">${c.current_price.toLocaleString()}</div>
-                <div className="text-[10px] text-[#848E9C]">
-                  ${(c.total_volume / 1e6).toFixed(1)}M Vol
-                </div>
+                <div className="text-xs font-bold text-white tabular-nums">${(c.total_volume / 1e6).toFixed(1)}M</div>
+                <div className="text-[10px] text-[#848E9C]">24h Turn</div>
               </div>
             </Link>
           ))}
         </div>
       </div>
 
-      {/* Card 4: EUR Direct Markets */}
-      <div className="bg-[#0D1015] border border-[#1F242D] rounded-xl p-4 flex flex-col justify-between">
+      {/* Card 4: EUR Markets */}
+      <div className="snap-start shrink-0 w-[260px] sm:w-[280px] md:w-auto bg-[#0D1015] border border-[#1F242D] rounded-xl p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between pb-3 border-b border-[#1F242D]/60">
           <span className="text-xs font-bold text-[#848E9C] uppercase tracking-wider">EUR Markets</span>
-          <span className="text-[10px] text-cyan-400 font-mono">SEPA Direct</span>
+          <span className="text-[10px] text-white font-mono font-bold">SEPA Rails</span>
         </div>
         <div className="space-y-3 mt-3">
           {eurCoins.map((c) => (
@@ -133,7 +131,7 @@ export const MarketOverviewCards: React.FC<CardsProps> = ({ coins }) => {
                 </span>
               </div>
               <div className="text-right font-mono">
-                <div className="text-xs font-bold text-white tabular-nums">€{c.current_price_eur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                <div className="text-xs font-bold text-white tabular-nums">€{c.current_price_eur.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
                 <div className={`text-[10px] ${c.price_change_percentage_24h >= 0 ? 'text-[#0ECB81]' : 'text-[#F6465D]'}`}>
                   {c.price_change_percentage_24h >= 0 ? '+' : ''}{c.price_change_percentage_24h.toFixed(2)}%
                 </div>
