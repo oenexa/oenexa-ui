@@ -532,6 +532,15 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
                           {copiedAddr ? 'Copied!' : 'Copy'}
                         </button>
                       </div>
+                      <div className="flex items-center justify-between text-[10px] text-text-secondary font-mono pt-1">
+                        <span className="flex items-center space-x-1">
+                          <span className="text-emerald-400">●</span>
+                          <span>2-of-3 Institutional MPC Protected</span>
+                        </span>
+                        <a href="/reserves" className="text-brand-yellow hover:underline flex items-center space-x-1">
+                          <span>Proof of Reserves (117%) ↗</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
 
