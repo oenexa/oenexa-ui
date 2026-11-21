@@ -13,6 +13,7 @@ import { AdminPortalPage } from './pages/AdminPortalPage';
 import { DocsPortalPage } from './pages/DocsPortalPage';
 import PrimePage from './pages/PrimePage';
 import EarnPage from './pages/EarnPage';
+import ProofOfReservesPage from './pages/ProofOfReservesPage';
 
 function App() {
   return (
@@ -29,6 +30,10 @@ function App() {
             {/* OENEXA Prime & Earn Ecosystem */}
             <Route path="/prime" element={<PrimePage />} />
             <Route path="/earn" element={<EarnPage />} />
+
+            {/* Proof of Reserves & Mainnet Registry */}
+            <Route path="/reserves" element={<ProofOfReservesPage />} />
+            <Route path="/proof-of-reserves" element={<ProofOfReservesPage />} />
 
             {/* Live Spot Trading Terminal */}
             <Route path="/trade" element={<Navigate to="/trade/BTC_USDT" replace />} />
