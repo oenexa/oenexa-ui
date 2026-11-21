@@ -73,7 +73,7 @@ export const TradingLayout: React.FC = () => {
             </Link>
             <Link to="/kyc" className="text-sm font-medium text-text-secondary hover:text-brand-cyan transition-colors">KYC</Link>
 
-            <Link to="/trade/auth" className="text-sm font-medium text-text-secondary hover:text-brand-cyan transition-colors">
+            <Link to="/security" className="text-sm font-medium text-text-secondary hover:text-brand-cyan transition-colors">
               {t('nav.account')}
             </Link>
           </nav>
