@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { OenexaLogo } from '../components/common/OenexaLogo';
 import { PQSecuredBadge } from '../components/navigation/PQSecuredBadge';
 import { useAuth } from '../hooks/useAuth';
@@ -8,7 +8,6 @@ import api from '../utils/api';
 
 export const Signup: React.FC = () => {
   useDocumentTitle('Create Institutional Account · OENEXA Global Exchange');
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { login } = useAuth();
 
@@ -75,32 +74,38 @@ export const Signup: React.FC = () => {
 
     setIsLoading(true);
     try {
+      const email = trimmed.includes('@') ? trimmed : `${trimmed}@oenexa.com`;
+      const baseUser = trimmed.includes('@') ? trimmed.split('@')[0] : trimmed;
+      const sanitized = baseUser.replace(/[^a-zA-Z0-9._-]/g, '') || `trader_${Date.now().toString().slice(-4)}`;
+      const username = sanitized.length >= 3 ? sanitized : `${sanitized}_trader`;
+
       const payload = {
-        email: trimmed.includes('@') ? trimmed : undefined,
-        username: trimmed.includes('@') ? trimmed.split('@')[0] : trimmed,
+        username,
+        email,
         password,
+        fullName: legalName.trim() || username,
         accountType,
-        legalName: legalName.trim() || undefined,
         entityRegNumber: entityRegNumber.trim() || undefined,
         referralCode: referralCode.trim() || undefined,
       };
 
       const res = await api.post('/api/v1/auth/register', payload);
-      const token = res.data?.accessToken || res.data?.token || `sess_${Date.now()}`;
-      const username = res.data?.username || payload.username;
-      const email = res.data?.email || payload.email;
-
-      login(token, email, username);
-      navigate('/portfolio');
-    } catch (err: any) {
-      // If endpoint returns structured error, surface it; otherwise fallback to immediate local session
-      if (err?.response?.data?.message) {
-        setError(err.response.data.message);
-      } else {
-        const username = trimmed.includes('@') ? trimmed.split('@')[0] : trimmed;
-        login(`inst_sess_${Date.now()}`, trimmed, username);
-        navigate('/portfolio');
+      const token = res.data?.accessToken || res.data?.token;
+      if (!token) {
+        throw new Error('Registration succeeded but token was not returned.');
       }
+
+      const resUsername = res.data?.username || payload.username;
+      const resEmail = res.data?.email || payload.email;
+
+      login(token, resEmail, resUsername, res.data?.refreshToken, '/portfolio');
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.error ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Registration failed. Please verify your details.';
+      setError(msg);
     } finally {
       setIsLoading(false);
     }
@@ -108,7 +113,6 @@ export const Signup: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#000000] text-white flex flex-col justify-between selection:bg-[#00F0FF] selection:text-black">
-      {/* Top Header */}
       <header className="h-16 px-6 sm:px-8 flex items-center justify-between z-20 border-b border-[#1F242D]/40">
         <Link to="/" className="flex items-center space-x-2.5 group">
           <OenexaLogo variant="icon" size={28} glow={true} />
@@ -117,19 +121,16 @@ export const Signup: React.FC = () => {
           </span>
           <PQSecuredBadge className="ml-2 hidden sm:inline-flex" />
         </Link>
-
         <div className="flex items-center space-x-4 text-xs font-semibold text-[#848E9C]">
           <span>Already registered?</span>
-          <Link to="/login" className="text-white hover:text-[#00F0FF] transition-colors">
+          <Link to="/login" className="text-white hover:text-[#00F0FF] transition-colors font-bold">
             Log in
           </Link>
         </div>
       </header>
 
-      {/* Main Centered Signup Container */}
       <main className="flex-1 flex items-center justify-center p-4 py-8 z-10">
         <div className="w-full max-w-[460px] bg-[#0D1015] border border-[#1F242D] rounded-3xl p-7 sm:p-9 shadow-2xl space-y-6">
-          {/* Header Title & Subtitle */}
           <div>
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-black text-white tracking-tight">Create Account</h1>
@@ -142,15 +143,12 @@ export const Signup: React.FC = () => {
             </p>
           </div>
 
-          {/* Account Type Selector Segment */}
           <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#141820] border border-[#1F242D] rounded-xl">
             <button
               type="button"
               onClick={() => setAccountType('individual')}
               className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                accountType === 'individual'
-                  ? 'bg-white text-black shadow-sm'
-                  : 'text-[#848E9C] hover:text-white'
+                accountType === 'individual' ? 'bg-white text-black shadow-sm' : 'text-[#848E9C] hover:text-white'
               }`}
             >
               Individual Trader
@@ -159,23 +157,19 @@ export const Signup: React.FC = () => {
               type="button"
               onClick={() => setAccountType('institutional')}
               className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                accountType === 'institutional'
-                  ? 'bg-white text-black shadow-sm'
-                  : 'text-[#848E9C] hover:text-white'
+                accountType === 'institutional' ? 'bg-white text-black shadow-sm' : 'text-[#848E9C] hover:text-white'
               }`}
             >
               Corporate / Entity
             </button>
           </div>
 
-          {/* Error Banner */}
           {error && (
             <div className="p-3 rounded-xl bg-[#F6465D]/10 border border-[#F6465D]/30 text-xs text-[#F6465D]">
               {error}
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             {accountType === 'institutional' && (
               <>
@@ -245,8 +239,6 @@ export const Signup: React.FC = () => {
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
-
-              {/* Password Strength Progress Bar */}
               <div className="grid grid-cols-3 gap-1.5 mt-2">
                 <div className={`h-1 rounded-full ${strength.score >= 1 ? strength.color : 'bg-zinc-800'}`} />
                 <div className={`h-1 rounded-full ${strength.score >= 2 ? strength.color : 'bg-zinc-800'}`} />
@@ -268,7 +260,6 @@ export const Signup: React.FC = () => {
               />
             </div>
 
-            {/* Optional Referral Code Toggle */}
             <div className="pt-1">
               {!showReferral ? (
                 <button
@@ -294,7 +285,6 @@ export const Signup: React.FC = () => {
               )}
             </div>
 
-            {/* Checkboxes */}
             <div className="space-y-2 pt-2 border-t border-[#1F242D]/50 text-[11px] text-[#848E9C]">
               <label className="flex items-start space-x-2.5 cursor-pointer">
                 <input
@@ -327,7 +317,6 @@ export const Signup: React.FC = () => {
               </label>
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={isLoading}
@@ -337,7 +326,6 @@ export const Signup: React.FC = () => {
             </button>
           </form>
 
-          {/* Login Link */}
           <div className="text-center text-xs text-[#848E9C] pt-1">
             Already have an OENEXA account?{' '}
             <Link to="/login" className="text-[#00F0FF] font-bold hover:underline">
@@ -347,7 +335,6 @@ export const Signup: React.FC = () => {
         </div>
       </main>
 
-      {/* Footer */}
       <footer className="py-4 text-center text-[11px] text-[#848E9C] border-t border-[#1F242D]/50 z-20">
         Protected by OENEXA Quantum Proof Vault · ISO 27001 Certified · MiCA Compliant
       </footer>

@@ -14,20 +14,22 @@ export const useAuth = () => {
 
   useEffect(() => {
     const unsubscribe = oenexaSessionStore.subscribe(setSession);
-    // Hydrate non-sensitive profile if BFF cookie session exists in live browser environments
-    if (
-      !oenexaSessionStore.getSnapshot().isAuthenticated &&
-      typeof window !== 'undefined' &&
-      import.meta.env?.MODE !== 'test'
-    ) {
-      fetch('/api/v1/auth/me', { method: 'GET', credentials: 'include' })
+    const currentToken = oenexaSessionStore.getAccessToken();
+
+    // Hydrate profile if token exists or BFF cookie session exists in live browser environments
+    if (typeof window !== 'undefined' && import.meta.env?.MODE !== 'test') {
+      const headers: Record<string, string> = {};
+      if (currentToken) {
+        headers['Authorization'] = `Bearer ${currentToken}`;
+      }
+      fetch('/api/v1/auth/me', { method: 'GET', headers, credentials: 'include' })
         .then(async (res) => {
           if (!res.ok) return;
           const data = await res.json();
           oenexaSessionStore.setSession(
-            null,
-            data.email || null,
-            data.username || (data.email ? data.email.split('@')[0] : 'User'),
+            currentToken,
+            data.email || session.email || null,
+            data.username || session.username || (data.email ? data.email.split('@')[0] : 'User'),
             Array.isArray(data.roles) ? data.roles : ['ROLE_USER'],
             data.kycTier || data.kyc_tier || null
           );
@@ -40,7 +42,13 @@ export const useAuth = () => {
   }, []);
 
   const login = useCallback(
-    (token: string, email?: string | null, user?: string | null, _refreshToken?: string | null) => {
+    (
+      token: string,
+      email?: string | null,
+      user?: string | null,
+      _refreshToken?: string | null,
+      redirectPath?: string
+    ) => {
       const resolvedUser = user || (email ? email.split('@')[0] : 'User');
       oenexaSessionStore.setSession(token, email || null, resolvedUser);
 
@@ -50,7 +58,11 @@ export const useAuth = () => {
       }
 
       userService.registerUser({ username: resolvedUser, email: email || undefined });
-      navigate('/trade');
+      if (redirectPath !== undefined) {
+        if (redirectPath) navigate(redirectPath);
+      } else {
+        navigate('/trade');
+      }
     },
     [navigate]
   );

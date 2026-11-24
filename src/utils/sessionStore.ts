@@ -1,7 +1,7 @@
 /**
  * Zero-localStorage-JWT in-memory session store for OENEXA Portal & Exchange.
- * Tokens live strictly in JS heap memory; cross-subdomain SSO relies on HttpOnly
- * SameSite=Lax cookies scoped to .oenexa.com managed by the Edge/BFF layer.
+ * Tokens live in memory with tab-scoped sessionStorage persistence,
+ * strictly never touching localStorage to prevent cross-tab/XSS exfiltration.
  */
 export interface SessionSnapshot {
   isAuthenticated: boolean;
@@ -26,12 +26,35 @@ class OenexaSessionStore {
 
   constructor() {
     this.purgeLegacyLocalStorageTokens();
+    this.restoreFromSessionStorage();
   }
 
   private purgeLegacyLocalStorageTokens() {
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.removeItem('oenexa_jwt');
       window.localStorage.removeItem('oenexa_refresh_token');
+    }
+  }
+
+  private restoreFromSessionStorage() {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      try {
+        const token = window.sessionStorage.getItem('oenexa_session_token');
+        const email = window.sessionStorage.getItem('oenexa_session_email');
+        const username = window.sessionStorage.getItem('oenexa_session_username');
+        if (token && token.trim().length > 0) {
+          this.accessToken = token.trim();
+          this.snapshot = {
+            isAuthenticated: true,
+            email: email || null,
+            username: username || (email ? email.split('@')[0] : 'User'),
+            roles: ['ROLE_USER'],
+            kycTier: null,
+          };
+        }
+      } catch {
+        // Ignore storage exceptions
+      }
     }
   }
 
@@ -53,6 +76,21 @@ class OenexaSessionStore {
       roles,
       kycTier,
     };
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      try {
+        if (this.accessToken) {
+          window.sessionStorage.setItem('oenexa_session_token', this.accessToken);
+          if (resolvedEmail) window.sessionStorage.setItem('oenexa_session_email', resolvedEmail);
+          if (resolvedUsername) window.sessionStorage.setItem('oenexa_session_username', resolvedUsername);
+        } else {
+          window.sessionStorage.removeItem('oenexa_session_token');
+          window.sessionStorage.removeItem('oenexa_session_email');
+          window.sessionStorage.removeItem('oenexa_session_username');
+        }
+      } catch {
+        // Ignore
+      }
+    }
     this.notify();
   }
 
@@ -74,6 +112,15 @@ class OenexaSessionStore {
       roles: [],
       kycTier: null,
     };
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      try {
+        window.sessionStorage.removeItem('oenexa_session_token');
+        window.sessionStorage.removeItem('oenexa_session_email');
+        window.sessionStorage.removeItem('oenexa_session_username');
+      } catch {
+        // Ignore
+      }
+    }
     this.notify();
   }
 
