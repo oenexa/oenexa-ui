@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ShieldCheck, X } from 'lucide-react';
 import { OenexaLogo } from '../common/OenexaLogo';
 
 interface MobileNavDrawerProps {
@@ -28,10 +29,11 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </div>
             <button
               type="button"
+              aria-label="Close Navigation Menu"
               onClick={onClose}
               className="w-8 h-8 rounded-lg bg-[#141820] text-[#848E9C] hover:text-white flex items-center justify-center text-sm cursor-pointer"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
           </div>
 
@@ -72,6 +74,19 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               className="px-3 py-2 rounded-xl hover:bg-[#141820] text-slate-200 hover:text-[#00F0FF] transition-colors"
             >
               Earn Vaults
+            </Link>
+            <Link
+              to="/wallet"
+              onClick={onClose}
+              className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-[#0ECB81] font-bold flex items-center justify-between"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Quantum Wallet</span>
+              </span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20">
+                ML-DSA-65
+              </span>
             </Link>
             <Link
               to="/buy"

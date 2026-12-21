@@ -206,6 +206,32 @@ export class OenexaNodeService {
     };
   }
 
+  public async getTransactionCount(address: string): Promise<number> {
+    const res = await this.callJsonRpc<Record<string, unknown> | number | string>(
+      'onxc_getTransactionCount',
+      [address]
+    );
+    if (typeof res === 'number') return res;
+    if (typeof res === 'string') {
+      return res.startsWith('0x') ? parseInt(res.slice(2), 16) || 0 : parseInt(res, 10) || 0;
+    }
+    const raw = res?.nonce ?? 0;
+    return typeof raw === 'number' ? raw : Number(raw) || 0;
+  }
+
+  public async sendRawTransaction(rawTxHex: string): Promise<{ txHash: string }> {
+    const res = await this.callJsonRpc<Record<string, unknown> | string>('onxc_sendRawTransaction', [
+      rawTxHex,
+    ]);
+    const rawHash = typeof res === 'string' ? res : String(res?.tx_hash ?? res?.txHash ?? '');
+    if (!rawHash) {
+      throw new Error('Node accepted transaction but returned no tx_hash');
+    }
+    return {
+      txHash: rawHash.startsWith('0x') ? rawHash : `0x${rawHash}`,
+    };
+  }
+
   public async getShieldedBalance(): Promise<OenexaShieldedBalance> {
     const res = await this.callJsonRpc<Record<string, unknown>>('onxc_getShieldedBalance', []);
     return {

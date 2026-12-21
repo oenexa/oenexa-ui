@@ -15,6 +15,7 @@ import PrimePage from './pages/PrimePage';
 import EarnPage from './pages/EarnPage';
 import ProofOfReservesPage from './pages/ProofOfReservesPage';
 import BuyOnxcPage from './pages/BuyOnxcPage';
+import QuantumWalletPage from './pages/QuantumWalletPage';
 
 function App() {
   return (
@@ -41,9 +42,9 @@ function App() {
             <Route path="/trade/:symbol" element={<TradingTerminalPage />} />
             <Route path="/exchange" element={<Navigate to="/trade/BTC_USDT" replace />} />
 
-            {/* Real-time Portfolio & Balances */}
+            {/* Real-time Portfolio & Quantum-Proof L1 Wallet */}
             <Route path="/portfolio" element={<PortfolioPage />} />
-            <Route path="/wallet" element={<PortfolioPage />} />
+            <Route path="/wallet" element={<QuantumWalletPage />} />
 
             {/* ONXC Fiat On-Ramp & Tri-Rail Payment System */}
             <Route path="/buy" element={<BuyOnxcPage defaultTab="onramp" />} />

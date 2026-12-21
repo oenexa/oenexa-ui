@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { ChevronDown, Menu, Search, ShieldCheck, Smartphone, Wallet } from 'lucide-react';
 import { OenexaLogo } from '../common/OenexaLogo';
 import { useAuth } from '../../hooks/useAuth';
 import type { QuoteCurrency } from '../../services/marketTypes';
@@ -76,7 +77,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
                 }`}
               >
                 <span>Buy Crypto</span>
-                <span className="text-[10px] opacity-70">⌄</span>
+                <ChevronDown className="w-3 h-3 opacity-75" />
               </button>
               {activeMenu === 'buy' && <BuyCryptoDropdown onClose={closeAll} />}
             </div>
@@ -102,7 +103,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
                 }`}
               >
                 <span>Trade</span>
-                <span className="text-[10px] opacity-70">⌄</span>
+                <ChevronDown className="w-3 h-3 opacity-75" />
               </button>
               {activeMenu === 'trade' && <TradeMegaMenu onClose={closeAll} />}
             </div>
@@ -116,7 +117,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
                 }`}
               >
                 <span>Futures</span>
-                <span className="text-[10px] opacity-70">⌄</span>
+                <ChevronDown className="w-3 h-3 opacity-75" />
               </button>
               {activeMenu === 'futures' && <FuturesMegaMenu onClose={closeAll} />}
             </div>
@@ -141,6 +142,19 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
               Pay
             </Link>
 
+            <Link
+              to="/wallet"
+              onClick={closeAll}
+              className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 transition-colors hover:text-white ${
+                location.pathname === '/wallet'
+                  ? 'text-[#00F0FF] bg-[#00F0FF]/10 border border-[#00F0FF]/30'
+                  : 'text-emerald-300/90 hover:bg-[#11141A]'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0ECB81]" />
+              <span>Wallet</span>
+            </Link>
+
             <div className="relative">
               <button
                 type="button"
@@ -150,7 +164,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
                 }`}
               >
                 <span>Institution</span>
-                <span className="text-[10px] opacity-70">⌄</span>
+                <ChevronDown className="w-3 h-3 opacity-75" />
               </button>
               {activeMenu === 'institution' && <InstitutionDropdown onClose={closeAll} />}
             </div>
@@ -164,7 +178,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
                 }`}
               >
                 <span>Ecosystem</span>
-                <span className="text-[10px] opacity-70">⌄</span>
+                <ChevronDown className="w-3 h-3 opacity-75" />
               </button>
               {activeMenu === 'ecosystem' && <EcosystemMegaMenu onClose={closeAll} />}
             </div>
@@ -189,7 +203,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
               onClick={onOpenSearch}
               className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-[#11141A] border border-[#1F242D] text-[#848E9C] hover:text-white hover:border-[#00F0FF]/40 text-xs transition-colors cursor-pointer"
             >
-              <span className="text-xs">🔍</span>
+              <Search className="w-3.5 h-3.5 text-[#848E9C]" />
               <span className="hidden md:inline">Search...</span>
               <kbd className="hidden lg:inline px-1 py-0.5 rounded bg-[#161A22] border border-[#1F242D] text-[10px] font-mono text-[#848E9C]">
                 ⌘K
@@ -227,7 +241,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
               className="p-2 rounded-lg bg-[#11141A] border border-[#1F242D] text-[#848E9C] hover:text-white hover:border-[#00F0FF]/40 text-xs transition-colors cursor-pointer"
               title="Download App"
             >
-              📱
+              <Smartphone className="w-3.5 h-3.5" />
             </button>
             <AppDownloadPopover
               isOpen={activeMenu === 'download'}
@@ -244,11 +258,24 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
               >
                 <span className="w-2 h-2 rounded-full bg-[#0ECB81]" />
                 <span className="max-w-[80px] sm:max-w-[120px] truncate">{userEmail || 'Trader'}</span>
-                <span className="text-[10px] text-[#848E9C]">⌄</span>
+                <ChevronDown className="w-3 h-3 text-[#848E9C]" />
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 bg-[#0D1015] border border-[#1F242D] rounded-xl shadow-2xl p-1 z-50 text-xs">
+                <div className="absolute right-0 top-full mt-2 w-52 bg-[#0D1015] border border-[#1F242D] rounded-xl shadow-2xl p-1.5 z-50 text-xs">
+                  <Link
+                    to="/wallet"
+                    onClick={closeAll}
+                    className="flex items-center justify-between px-3 py-2 rounded-lg text-[#00F0FF] hover:bg-[#141820] font-semibold transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Wallet className="w-3.5 h-3.5" />
+                      <span>Quantum Wallet</span>
+                    </span>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-[#0ECB81]">
+                      PQ
+                    </span>
+                  </Link>
                   <Link
                     to="/portfolio"
                     onClick={closeAll}
@@ -306,7 +333,7 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
             onClick={() => setMobileDrawerOpen(true)}
             className="xl:hidden p-2 rounded-lg bg-[#11141A] border border-[#1F242D] text-[#848E9C] hover:text-white hover:border-[#00F0FF]/40 text-sm cursor-pointer"
           >
-            ☰
+            <Menu className="w-4 h-4" />
           </button>
         </div>
       </header>

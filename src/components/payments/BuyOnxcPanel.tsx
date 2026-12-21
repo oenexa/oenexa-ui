@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, CheckCircle2, Sparkles, Wallet } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowDown, CheckCircle2, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { oenexaNodeService } from '../../services/oenexaNodeService';
+import { getActiveQuantumWallet, subscribeQuantumWallet } from '../../services/quantumWalletEngine';
 import {
   formatBpsPercent,
   formatPaymentError,
@@ -55,9 +57,16 @@ export const BuyOnxcPanel: React.FC<BuyOnxcPanelProps> = ({
   );
   const [fiatAmount, setFiatAmount] = useState<string>('100.00');
   const [userId, setUserId] = useState<string>(defaultUserId.length >= 3 ? defaultUserId : 'usr_oenexa_buyer');
-  const [destinationAddress, setDestinationAddress] = useState<string>('0x' + 'ab'.repeat(32));
+  const [pqWalletAddress, setPqWalletAddress] = useState<string | null>(
+    () => getActiveQuantumWallet()?.address ?? null
+  );
+  const [destinationAddress, setDestinationAddress] = useState<string>(
+    () => getActiveQuantumWallet()?.address || '0x' + 'ab'.repeat(32)
+  );
   const [nodeBalance, setNodeBalance] = useState<string | null>(null);
   const [balanceLoading, setBalanceLoading] = useState(false);
+
+  useEffect(() => subscribeQuantumWallet(() => setPqWalletAddress(getActiveQuantumWallet()?.address ?? null)), []);
 
   const [quote, setQuote] = useState<OnRampQuote | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -275,14 +284,29 @@ export const BuyOnxcPanel: React.FC<BuyOnxcPanelProps> = ({
                 <Wallet className="w-3.5 h-3.5 text-[#00F0FF]" />
                 Destination ONXC Wallet Address
               </label>
-              <button
-                type="button"
-                onClick={() => void handleCheckOnChainBalance()}
-                disabled={balanceLoading}
-                className="text-[11px] font-semibold text-[#00F0FF] hover:underline cursor-pointer"
-              >
-                {balanceLoading ? 'Checking L1...' : 'Verify L1 Balance'}
-              </button>
+              <div className="flex items-center gap-2.5">
+                {pqWalletAddress ? (
+                  <button
+                    type="button"
+                    onClick={() => { setDestinationAddress(pqWalletAddress); setNodeBalance(null); }}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0ECB81] hover:underline cursor-pointer"
+                  >
+                    <ShieldCheck className="w-3 h-3" /> Use PQ Wallet
+                  </button>
+                ) : (
+                  <Link to="/wallet" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0ECB81] hover:underline">
+                    <ShieldCheck className="w-3 h-3" /> Create PQ Wallet
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleCheckOnChainBalance()}
+                  disabled={balanceLoading}
+                  className="text-[11px] font-semibold text-[#00F0FF] hover:underline cursor-pointer"
+                >
+                  {balanceLoading ? 'Checking L1...' : 'Verify L1 Balance'}
+                </button>
+              </div>
             </div>
             <div className="relative">
               <input

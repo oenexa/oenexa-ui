@@ -15,6 +15,7 @@ describe('GlobalHeader Suite', () => {
     expect(screen.getByText('OENEXA')).toBeInTheDocument();
     expect(screen.getByText('Markets')).toBeInTheDocument();
     expect(screen.getByText('Earn')).toBeInTheDocument();
+    expect(screen.getByText('Wallet')).toBeInTheDocument();
     expect(screen.getByText('ONXC PRIME')).toBeInTheDocument();
   });
 
@@ -35,7 +36,7 @@ describe('GlobalHeader Suite', () => {
     expect(screen.getByText('Spot Trading')).toBeInTheDocument();
     expect(screen.getByText('ONXC Native Market')).toBeInTheDocument();
 
-    const futuresBtn = screen.getByRole('button', { name: /^Futures\s*⌄/i });
+    const futuresBtn = screen.getByRole('button', { name: /^Futures$/i });
     fireEvent.click(futuresBtn);
     expect(screen.getByText('USDT-M Perpetual')).toBeInTheDocument();
 

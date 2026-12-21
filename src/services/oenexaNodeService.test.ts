@@ -240,4 +240,26 @@ describe('OenexaNodeService Suite', () => {
     expect(txs[0].direction).toBe('INBOUND');
     expect(txs[0].memo_utf8).toBe('pi_test_1');
   });
+
+  it('retrieves account nonce via onxc_getTransactionCount and broadcasts raw tx via onxc_sendRawTransaction', async () => {
+    global.fetch = vi.fn().mockImplementation(async (_url, init) => {
+      const body = JSON.parse(String(init?.body || '{}'));
+      if (body.method === 'onxc_getTransactionCount') {
+        return {
+          ok: true,
+          json: async () => ({ jsonrpc: '2.0', id: body.id, result: { nonce: 7 } }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ jsonrpc: '2.0', id: body.id, result: { tx_hash: 'bb'.repeat(32) } }),
+      } as Response;
+    });
+
+    const nonce = await service.getTransactionCount('0x' + '11'.repeat(32));
+    expect(nonce).toBe(7);
+
+    const broadcast = await service.sendRawTransaction('0xdeadbeef');
+    expect(broadcast.txHash).toBe('0x' + 'bb'.repeat(32));
+  });
 });

@@ -18,6 +18,10 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/rpc/, ''),
       },
+      '/wasm': {
+        target: 'http://127.0.0.1:8545',
+        changeOrigin: true,
+      },
     },
   },
   test: {
