@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  formatBpsPercent,
   formatMinorCurrency,
   formatNanoOnxc,
+  formatPaymentError,
   PaymentApiError,
   PaymentServiceClient,
 } from './paymentService';
@@ -22,9 +24,18 @@ describe('PaymentServiceClient & Formatting Helpers', () => {
     expect(formatMinorCurrency('10050', 'EUR')).toBe('€100.50');
     expect(formatMinorCurrency('-250', 'USD')).toBe('-$2.50');
     expect(formatMinorCurrency('999', 'GBP')).toBe('£9.99');
+    expect(formatMinorCurrency('1500', 'JPY', 0)).toBe('JPY 1500');
     expect(formatNanoOnxc('99850000000')).toBe('99.8500');
     expect(formatNanoOnxc('-1500000000')).toBe('-1.5000');
     expect(formatNanoOnxc(null)).toBe('0.0000');
+    expect(formatBpsPercent('15')).toBe('0.15%');
+    expect(formatBpsPercent('250')).toBe('2.50%');
+
+    const friendly = formatPaymentError(
+      new PaymentApiError(503, 'COMPLIANCE_UNAVAILABLE', 'KYC provider offline')
+    );
+    expect(friendly.title).toMatch(/KYC/i);
+    expect(friendly.hint).toMatch(/KYC_SERVICE_URL/i);
   });
 
   it('handles quotes, on-ramp orders, on-chain intent verification, and typed API errors', async () => {

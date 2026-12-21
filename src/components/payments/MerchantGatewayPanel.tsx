@@ -1,37 +1,85 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { paymentService } from '../../services/paymentService';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { RefreshCw, Sparkles } from 'lucide-react';
+import { oenexaNodeService } from '../../services/oenexaNodeService';
+import {
+  formatPaymentError,
+  paymentService,
+  type FriendlyErrorDetails,
+} from '../../services/paymentService';
 import type {
   OnChainPaymentInstructions,
+  OnRampReconciliationReport,
   PaymentIntent,
+  PaymentIntentDetail,
   PaymentRail,
   SettlementRecord,
+  SupportedFiatCurrency,
 } from '../../services/paymentTypes';
+import { MerchantIntentCard } from './MerchantIntentCard';
+import { MerchantIntentForm } from './MerchantIntentForm';
+import { FriendlyErrorBanner } from './PaymentUiPrimitives';
 import { SettlementsTable } from './SettlementsTable';
 
-const RAIL_CURRENCIES: Record<PaymentRail, string[]> = {
-  ONXC_NATIVE: ['ONXC', 'USDT', 'USDC'],
-  SEPA_INSTANT: ['EUR'],
-  CARD: ['EUR', 'USD', 'GBP', 'CHF'],
-};
+interface MerchantGatewayPanelProps {
+  currencies?: SupportedFiatCurrency[];
+  reconciliation?: OnRampReconciliationReport | null;
+}
 
-export const MerchantGatewayPanel: React.FC = () => {
+const ONXC_CURRENCIES = ['ONXC', 'USDT', 'USDC', 'BTC', 'ETH'];
+const FALLBACK_SEPA = ['EUR'];
+const FALLBACK_CARD = ['EUR', 'USD', 'GBP', 'CHF'];
+
+export const MerchantGatewayPanel: React.FC<MerchantGatewayPanelProps> = ({
+  currencies = [],
+  reconciliation = null,
+}) => {
+  const defaultPayout =
+    reconciliation?.onChainTreasury.address &&
+    reconciliation.onChainTreasury.address !== '0x0000000000000000000000000000000000000000'
+      ? reconciliation.onChainTreasury.address
+      : '0x' + '22'.repeat(32);
+
   const [merchantId, setMerchantId] = useState('mch_oenexa_store');
   const [rail, setRail] = useState<PaymentRail>('ONXC_NATIVE');
   const [currency, setCurrency] = useState('ONXC');
   const [amount, setAmount] = useState('25.0000');
-  const [payoutAddress, setPayoutAddress] = useState('0x' + '22'.repeat(32));
+  const [payoutAddress, setPayoutAddress] = useState(defaultPayout);
   const [sepaIban, setSepaIban] = useState('DE89370400440532013000');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'SETTLED' | 'REFUNDED'>('ALL');
 
   const [intents, setIntents] = useState<PaymentIntent[]>([]);
   const [settlements, setSettlements] = useState<SettlementRecord[]>([]);
   const [instructionsById, setInstructionsById] = useState<Record<string, OnChainPaymentInstructions>>({});
+  const [detailsById, setDetailsById] = useState<Record<string, PaymentIntentDetail>>({});
   const [txHashInput, setTxHashInput] = useState<Record<string, string>>({});
   const [refundReasonInput, setRefundReasonInput] = useState<Record<string, string>>({});
   const [refundAmountInput, setRefundAmountInput] = useState<Record<string, string>>({});
 
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorDetails, setErrorDetails] = useState<FriendlyErrorDetails | null>(null);
+
+  const railCurrencies = useMemo<Record<PaymentRail, string[]>>(() => {
+    const sepaCodes = currencies
+      .filter((c) => Array.isArray(c.paymentRails) && c.paymentRails.includes('SEPA'))
+      .map((c) => c.code);
+    const cardCodes = currencies
+      .filter((c) => Array.isArray(c.paymentRails) && c.paymentRails.includes('CARDS'))
+      .map((c) => c.code);
+    return {
+      ONXC_NATIVE: ONXC_CURRENCIES,
+      SEPA_INSTANT: sepaCodes.length > 0 ? sepaCodes : FALLBACK_SEPA,
+      CARD: cardCodes.length > 0 ? cardCodes : FALLBACK_CARD,
+    };
+  }, [currencies]);
+
+  const filteredIntents = useMemo(() => {
+    if (statusFilter === 'ALL') return intents;
+    if (statusFilter === 'REFUNDED') {
+      return intents.filter((i) => i.status === 'REFUNDED' || i.status === 'PARTIALLY_REFUNDED');
+    }
+    return intents.filter((i) => i.status === statusFilter);
+  }, [intents, statusFilter]);
 
   const loadData = useCallback(async () => {
     try {
@@ -52,13 +100,14 @@ export const MerchantGatewayPanel: React.FC = () => {
 
   const handleRailChange = (nextRail: PaymentRail) => {
     setRail(nextRail);
-    setCurrency(RAIL_CURRENCIES[nextRail][0]);
+    setCurrency(railCurrencies[nextRail][0]);
+    setErrorDetails(null);
   };
 
   const handleCreateIntent = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    setErrorMessage(null);
+    setErrorDetails(null);
     setStatusMessage(null);
     try {
       const created = await paymentService.createPaymentIntent({
@@ -73,35 +122,81 @@ export const MerchantGatewayPanel: React.FC = () => {
       setStatusMessage(`Created payment intent ${created.id} (${created.rail}).`);
       if (created.rail === 'ONXC_NATIVE' && created.payoutAddress) {
         const instr = await paymentService.getOnChainInstructions(created.id).catch(() => null);
-        if (instr) {
-          setInstructionsById((prev) => ({ ...prev, [created.id]: instr }));
-        }
+        if (instr) setInstructionsById((prev) => ({ ...prev, [created.id]: instr }));
       }
       await loadData();
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to create payment intent');
+      setErrorDetails(formatPaymentError(err));
     } finally {
       setBusy(false);
     }
   };
 
-  const handleVerifyOnChain = async (intentId: string) => {
+  const handleLoadInstructions = async (intentId: string) => {
+    setBusy(true);
+    setErrorDetails(null);
+    try {
+      const instr = await paymentService.getOnChainInstructions(intentId);
+      setInstructionsById((prev) => ({ ...prev, [intentId]: instr }));
+    } catch (err) {
+      setErrorDetails(formatPaymentError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleScanNodeTx = async (intent: PaymentIntent) => {
+    if (!intent.payoutAddress) return;
+    setBusy(true);
+    setErrorDetails(null);
+    setStatusMessage(null);
+    try {
+      const txs = await oenexaNodeService.getAddressTransactions(intent.payoutAddress, 25);
+      const match =
+        txs.find((t) => t.direction === 'INBOUND' && t.memo_utf8 === intent.id) ??
+        txs.find((t) => t.direction === 'INBOUND');
+      if (match) {
+        setTxHashInput((prev) => ({ ...prev, [intent.id]: match.hash }));
+        setStatusMessage(
+          `Detected live L1 transfer ${match.hash.slice(0, 14)}… (Block #${match.block_height}). Click Verify on L1 & Settle.`
+        );
+      } else {
+        setStatusMessage(`No confirmed inbound transfers found yet for ${intent.payoutAddress.slice(0, 14)}….`);
+      }
+    } catch (err) {
+      setErrorDetails(formatPaymentError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleVerifyOnChain = async (
+    intentId: string,
+    opts: { minConfirmations?: number; requireMemo?: boolean }
+  ) => {
     const hash = (txHashInput[intentId] || '').trim();
     if (!hash) {
-      setErrorMessage('Enter a 0x-prefixed finalized ONXC transaction hash to verify on oenexa-node.');
+      setErrorDetails({
+        title: 'Transaction hash required',
+        message: 'Enter a 0x-prefixed finalized ONXC transaction hash or click Auto-Detect.',
+      });
       return;
     }
     setBusy(true);
-    setErrorMessage(null);
+    setErrorDetails(null);
     setStatusMessage(null);
     try {
-      const { settlement } = await paymentService.verifyOnChainPayment(intentId, { txHash: hash });
+      const { settlement } = await paymentService.verifyOnChainPayment(intentId, {
+        txHash: hash,
+        minConfirmations: opts.minConfirmations,
+        requireMemo: opts.requireMemo,
+      });
       setStatusMessage(
         `Verified on-chain tx ${settlement.txReference.slice(0, 14)}... at block #${settlement.blockHeight ?? 0} (Net ${settlement.netAmount} ${settlement.currency}).`
       );
       await loadData();
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'On-chain verification failed');
+      setErrorDetails(formatPaymentError(err));
     } finally {
       setBusy(false);
     }
@@ -109,14 +204,14 @@ export const MerchantGatewayPanel: React.FC = () => {
 
   const handleConfirmFiat = async (intentId: string) => {
     setBusy(true);
-    setErrorMessage(null);
+    setErrorDetails(null);
     setStatusMessage(null);
     try {
       const stl = await paymentService.confirmPaymentIntent(intentId);
       setStatusMessage(`Settled intent ${intentId} (Net ${stl.netAmount} ${stl.currency}, Fee ${stl.feeAmount}).`);
       await loadData();
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Settlement failed');
+      setErrorDetails(formatPaymentError(err));
     } finally {
       setBusy(false);
     }
@@ -124,7 +219,7 @@ export const MerchantGatewayPanel: React.FC = () => {
 
   const handleRefund = async (intentId: string) => {
     setBusy(true);
-    setErrorMessage(null);
+    setErrorDetails(null);
     setStatusMessage(null);
     try {
       const reason = (refundReasonInput[intentId] || 'Customer refund request').trim();
@@ -135,9 +230,24 @@ export const MerchantGatewayPanel: React.FC = () => {
         ...(refundAmt ? { amount: refundAmt } : {}),
       });
       setStatusMessage(`Issued refund ${ref.id} for ${ref.amount} ${ref.currency}.`);
+      const detail = await paymentService.getPaymentIntentDetail(intentId).catch(() => null);
+      if (detail) setDetailsById((prev) => ({ ...prev, [intentId]: detail }));
       await loadData();
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Refund failed');
+      setErrorDetails(formatPaymentError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleInspectDetail = async (intentId: string) => {
+    setBusy(true);
+    setErrorDetails(null);
+    try {
+      const detail = await paymentService.getPaymentIntentDetail(intentId);
+      setDetailsById((prev) => ({ ...prev, [intentId]: detail }));
+    } catch (err) {
+      setErrorDetails(formatPaymentError(err));
     } finally {
       setBusy(false);
     }
@@ -145,229 +255,89 @@ export const MerchantGatewayPanel: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Create Intent Form */}
-        <form
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <MerchantIntentForm
+          merchantId={merchantId}
+          rail={rail}
+          currency={currency}
+          amount={amount}
+          payoutAddress={payoutAddress}
+          sepaIban={sepaIban}
+          railCurrencies={railCurrencies}
+          busy={busy}
+          onMerchantIdChange={setMerchantId}
+          onRailChange={handleRailChange}
+          onCurrencyChange={setCurrency}
+          onAmountChange={setAmount}
+          onPayoutAddressChange={setPayoutAddress}
+          onSepaIbanChange={setSepaIban}
           onSubmit={(e) => void handleCreateIntent(e)}
-          className="lg:col-span-5 rounded-2xl bg-[#0D1015] border border-[#1F242D] p-5 space-y-4"
-        >
-          <div>
-            <h2 className="text-base font-extrabold text-white">Create Tri-Rail Payment Intent</h2>
-            <p className="text-xs text-[#848E9C] mt-0.5">
-              Accept ONXC Layer-1 native transfers (0.10% fee), SEPA Instant EUR, or Card payments.
-            </p>
-          </div>
+        />
 
-          <div className="grid grid-cols-3 gap-1.5">
-            {(['ONXC_NATIVE', 'SEPA_INSTANT', 'CARD'] as PaymentRail[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => handleRailChange(r)}
-                className={`py-2 px-2 rounded-xl border text-[11px] font-bold cursor-pointer ${
-                  rail === r
-                    ? 'bg-[#00F0FF]/15 border-[#00F0FF] text-[#00F0FF]'
-                    : 'bg-[#090B0E] border-[#1F242D] text-[#848E9C] hover:text-white'
-                }`}
-              >
-                {r === 'ONXC_NATIVE' ? 'ONXC L1' : r === 'SEPA_INSTANT' ? 'SEPA' : 'Card'}
-              </button>
-            ))}
-          </div>
-
-          <div className="space-y-3 text-xs">
-            <div>
-              <label htmlFor="mch-id" className="block text-[#848E9C] mb-1">Merchant ID</label>
-              <input
-                id="mch-id"
-                type="text"
-                value={merchantId}
-                onChange={(e) => setMerchantId(e.target.value)}
-                className="w-full bg-[#141820] border border-[#1F242D] rounded-xl px-3 py-2 font-mono text-white"
-              />
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              <div className="col-span-2">
-                <label htmlFor="mch-amount" className="block text-[#848E9C] mb-1">Amount</label>
-                <input
-                  id="mch-amount"
-                  type="text"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="w-full bg-[#141820] border border-[#1F242D] rounded-xl px-3 py-2 font-mono text-white"
-                />
-              </div>
-              <div>
-                <label htmlFor="mch-currency" className="block text-[#848E9C] mb-1">Currency</label>
-                <select
-                  id="mch-currency"
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full bg-[#141820] border border-[#1F242D] rounded-xl px-2.5 py-2 font-mono text-white"
-                >
-                  {RAIL_CURRENCIES[rail].map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {rail === 'ONXC_NATIVE' && (
-              <div>
-                <label htmlFor="mch-payout-addr" className="block text-[#848E9C] mb-1">
-                  Merchant ONXC Settlement Address (L1)
-                </label>
-                <input
-                  id="mch-payout-addr"
-                  type="text"
-                  value={payoutAddress}
-                  onChange={(e) => setPayoutAddress(e.target.value)}
-                  className="w-full bg-[#141820] border border-[#1F242D] rounded-xl px-3 py-2 font-mono text-white"
-                />
-              </div>
-            )}
-
-            {rail === 'SEPA_INSTANT' && (
-              <div>
-                <label htmlFor="mch-iban" className="block text-[#848E9C] mb-1">Merchant SEPA IBAN</label>
-                <input
-                  id="mch-iban"
-                  type="text"
-                  value={sepaIban}
-                  onChange={(e) => setSepaIban(e.target.value)}
-                  className="w-full bg-[#141820] border border-[#1F242D] rounded-xl px-3 py-2 font-mono text-white"
-                />
-              </div>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full py-2.5 rounded-xl bg-[#00F0FF] text-black font-extrabold text-xs hover:bg-cyan-300 disabled:opacity-50 cursor-pointer"
-          >
-            {busy ? 'Processing...' : 'Create Payment Intent'}
-          </button>
-        </form>
-
-        {/* Active Intents Queue */}
-        <div className="lg:col-span-7 rounded-2xl bg-[#0D1015] border border-[#1F242D] p-5 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-7 rounded-2xl bg-[#0D1117] border border-[#1F2633] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-white">Active Payment Intents ({intents.length})</h3>
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              className="px-2.5 py-1 rounded-lg bg-[#141820] border border-[#1F242D] text-[11px] text-[#848E9C] hover:text-white cursor-pointer"
-            >
-              Refresh
-            </button>
+            <div className="flex items-center gap-1.5">
+              {(['ALL', 'PENDING', 'SETTLED', 'REFUNDED'] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer ${
+                    statusFilter === st
+                      ? 'bg-[#00F0FF]/15 text-[#00F0FF] border border-[#00F0FF]/40'
+                      : 'bg-[#141923] text-[#848E9C] border border-[#1F2633] hover:text-white'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#141923] border border-[#252C3A] text-[11px] text-[#9AA4B2] hover:text-white cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" />
+                Refresh
+              </button>
+            </div>
           </div>
 
           {statusMessage && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[#0ECB81] text-xs font-mono">
-              {statusMessage}
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-[#0ECB81] text-xs font-mono flex items-center gap-2">
+              <Sparkles className="w-4 h-4 shrink-0" />
+              <span>{statusMessage}</span>
             </div>
           )}
-          {errorMessage && (
-            <div role="alert" className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-[#F6465D] text-xs">
-              {errorMessage}
-            </div>
-          )}
+          <FriendlyErrorBanner error={errorDetails} onDismiss={() => setErrorDetails(null)} />
 
-          {intents.length === 0 ? (
-            <div className="text-xs text-[#848E9C] py-6 text-center">
-              No payment intents yet. Create one on the left to test tri-rail settlement.
+          {filteredIntents.length === 0 ? (
+            <div className="text-xs text-[#848E9C] py-10 text-center rounded-xl bg-[#090C11] border border-dashed border-[#1F2633]">
+              No matching payment intents yet. Create one on the left to generate a live checkout invoice.
             </div>
           ) : (
-            <div className="space-y-3 max-h-[460px] overflow-y-auto pr-1">
-              {intents.map((intent) => {
-                const instr = instructionsById[intent.id];
-                return (
-                  <div
-                    key={intent.id}
-                    data-testid={`intent-card-${intent.id}`}
-                    className="p-3.5 rounded-xl bg-[#090B0E] border border-[#1F242D] space-y-2.5 text-xs"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-mono">
-                        <span className="text-white font-bold">{intent.amount} {intent.currency}</span>
-                        <span className="text-[#848E9C] ml-2">· {intent.rail} · {intent.merchantId}</span>
-                      </div>
-                      <span className="px-2 py-0.5 rounded bg-[#141820] border border-[#1F242D] font-mono text-[10px] text-[#00F0FF]">
-                        {intent.status}
-                      </span>
-                    </div>
-                    <div className="font-mono text-[11px] text-[#848E9C]">ID: {intent.id}</div>
-
-                    {instr && (
-                      <div className="p-2 rounded-lg bg-[#141820] border border-[#1F242D] font-mono text-[10px] text-slate-300 break-all">
-                        <div>Pay URI: {instr.paymentUri}</div>
-                        <div>Amount (nano-ONXC): {instr.amountNanoOnxc} · Memo: {instr.memoUtf8}</div>
-                      </div>
-                    )}
-
-                    {intent.status === 'PENDING' && intent.rail === 'ONXC_NATIVE' && (
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <input
-                          type="text"
-                          aria-label={`On-chain tx hash for ${intent.id}`}
-                          value={txHashInput[intent.id] || ''}
-                          onChange={(e) => setTxHashInput((p) => ({ ...p, [intent.id]: e.target.value }))}
-                          placeholder="0x... finalized ONXC txHash"
-                          className="flex-1 bg-[#141820] border border-[#1F242D] rounded-lg px-2.5 py-1.5 font-mono text-[11px] text-white"
-                        />
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void handleVerifyOnChain(intent.id)}
-                          className="px-3 py-1.5 rounded-lg bg-[#0ECB81] text-black font-bold text-[11px] cursor-pointer"
-                        >
-                          Verify on L1 & Settle
-                        </button>
-                      </div>
-                    )}
-
-                    {intent.status === 'PENDING' && intent.rail !== 'ONXC_NATIVE' && (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleConfirmFiat(intent.id)}
-                        className="px-3 py-1.5 rounded-lg bg-[#0ECB81] text-black font-bold text-[11px] cursor-pointer"
-                      >
-                        Confirm & Settle Intent
-                      </button>
-                    )}
-
-                    {(intent.status === 'SETTLED' || intent.status === 'PARTIALLY_REFUNDED') && (
-                      <div className="flex flex-col sm:flex-row gap-2 pt-1 border-t border-[#1F242D]">
-                        <input
-                          type="text"
-                          value={refundAmountInput[intent.id] || ''}
-                          onChange={(e) => setRefundAmountInput((p) => ({ ...p, [intent.id]: e.target.value }))}
-                          placeholder="Amount (optional)"
-                          className="sm:w-40 bg-[#141820] border border-[#1F242D] rounded-lg px-2 py-1 font-mono text-[11px] text-white"
-                        />
-                        <input
-                          type="text"
-                          value={refundReasonInput[intent.id] || ''}
-                          onChange={(e) => setRefundReasonInput((p) => ({ ...p, [intent.id]: e.target.value }))}
-                          placeholder="Refund reason"
-                          className="flex-1 bg-[#141820] border border-[#1F242D] rounded-lg px-2 py-1 text-[11px] text-white"
-                        />
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void handleRefund(intent.id)}
-                          className="px-3 py-1 rounded-lg bg-[#F6465D]/20 border border-[#F6465D]/40 text-[#F6465D] font-bold text-[11px] cursor-pointer"
-                        >
-                          Issue Refund
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+              {filteredIntents.map((intent) => (
+                <MerchantIntentCard
+                  key={intent.id}
+                  intent={intent}
+                  instructions={instructionsById[intent.id]}
+                  detail={detailsById[intent.id]}
+                  txHashValue={txHashInput[intent.id] || ''}
+                  refundAmountValue={refundAmountInput[intent.id] || ''}
+                  refundReasonValue={refundReasonInput[intent.id] || ''}
+                  busy={busy}
+                  onTxHashChange={(v) => setTxHashInput((p) => ({ ...p, [intent.id]: v }))}
+                  onRefundAmountChange={(v) => setRefundAmountInput((p) => ({ ...p, [intent.id]: v }))}
+                  onRefundReasonChange={(v) => setRefundReasonInput((p) => ({ ...p, [intent.id]: v }))}
+                  onLoadInstructions={() => void handleLoadInstructions(intent.id)}
+                  onScanNodeTx={() => void handleScanNodeTx(intent)}
+                  onVerifyOnChain={(opts) => void handleVerifyOnChain(intent.id, opts)}
+                  onConfirmFiat={() => void handleConfirmFiat(intent.id)}
+                  onRefund={() => void handleRefund(intent.id)}
+                  onInspectDetail={() => void handleInspectDetail(intent.id)}
+                />
+              ))}
             </div>
           )}
         </div>

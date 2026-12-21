@@ -175,6 +175,12 @@ export interface RefundRecord {
   refundedAt: string;
 }
 
+export interface PaymentIntentDetail {
+  intent: PaymentIntent;
+  settlement: SettlementRecord | null;
+  refunds: RefundRecord[];
+}
+
 export interface OnChainPaymentInstructions {
   intentId: string;
   rail: 'ONXC_NATIVE';
@@ -212,8 +218,16 @@ export interface PayHealthStatus {
 
 export interface SupportedFiatCurrency {
   code: string;
+  numeric: string;
   name: string;
   symbol: string;
-  minorUnits: number;
-  supportedRails: string[];
+  decimals: number;
+  countryAlpha2: string;
+  paymentRails: string[];
+}
+
+export interface OnRampOrderListFilter {
+  userId?: string;
+  status?: OnRampOrderStatus;
+  limit?: number;
 }

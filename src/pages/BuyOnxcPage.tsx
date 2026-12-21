@@ -1,15 +1,23 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Activity, Coins, Info, RefreshCw, Search, Store } from 'lucide-react';
 import GlobalHeader from '../components/navigation/GlobalHeader';
 import BottomNav from '../components/navigation/BottomNav';
 import EnterpriseFooter from '../components/common/EnterpriseFooter';
 import { BuyOnxcPanel } from '../components/payments/BuyOnxcPanel';
 import { MerchantGatewayPanel } from '../components/payments/MerchantGatewayPanel';
-import { OnRampOrderTracker } from '../components/payments/OnRampOrderTracker';
+import { PaymentExplorerPanel } from '../components/payments/PaymentExplorerPanel';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { oenexaNodeService, type OenexaAddressTx } from '../services/oenexaNodeService';
 import { formatNanoOnxc, paymentService } from '../services/paymentService';
-import type { OnRampOrder, OnRampRail, PayHealthStatus, PayNodeStatus } from '../services/paymentTypes';
+import type {
+  EffectiveFeeSchedule,
+  OnRampOrder,
+  OnRampRail,
+  OnRampReconciliationReport,
+  PayHealthStatus,
+  PayNodeStatus,
+  SupportedFiatCurrency,
+} from '../services/paymentTypes';
 
 type PaymentTab = 'onramp' | 'merchant' | 'lookup';
 
@@ -30,27 +38,36 @@ export const BuyOnxcPage: React.FC<BuyOnxcPageProps> = ({ defaultTab = 'onramp' 
   const [activeTab, setActiveTab] = useState<PaymentTab>(defaultTab);
   const [payHealth, setPayHealth] = useState<PayHealthStatus | null>(null);
   const [nodeStatus, setNodeStatus] = useState<PayNodeStatus | null>(null);
+  const [feeSchedule, setFeeSchedule] = useState<EffectiveFeeSchedule | null>(null);
+  const [currencies, setCurrencies] = useState<SupportedFiatCurrency[]>([]);
+  const [reconciliation, setReconciliation] = useState<OnRampReconciliationReport | null>(null);
   const [returnedOrder, setReturnedOrder] = useState<OnRampOrder | null>(null);
+  const [refreshingMeta, setRefreshingMeta] = useState(false);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
 
-  // Order & On-Chain History lookup state
-  const [lookupOrderId, setLookupOrderId] = useState('');
-  const [lookedUpOrder, setLookedUpOrder] = useState<OnRampOrder | null>(null);
-  const [lookupAddress, setLookupAddress] = useState('0x' + 'ab'.repeat(32));
-  const [addressTxs, setAddressTxs] = useState<OenexaAddressTx[]>([]);
-  const [lookupError, setLookupError] = useState<string | null>(null);
-
-  const loadConnectivity = useCallback(async () => {
-    const [health, node] = await Promise.all([
-      paymentService.getHealth().catch(() => null),
-      paymentService.getNodeStatus().catch(() => null),
-    ]);
-    setPayHealth(health);
-    setNodeStatus(node);
+  const loadGatewayMetadata = useCallback(async () => {
+    setRefreshingMeta(true);
+    try {
+      const [health, node, fees, supportedCcys, recon] = await Promise.all([
+        paymentService.getHealth().catch(() => null),
+        paymentService.getNodeStatus().catch(() => null),
+        paymentService.getFeeSchedule().catch(() => null),
+        paymentService.getSupportedCurrencies().catch(() => []),
+        paymentService.getReconciliation().catch(() => null),
+      ]);
+      setPayHealth(health);
+      setNodeStatus(node);
+      setFeeSchedule(fees);
+      setCurrencies(supportedCcys);
+      setReconciliation(recon);
+    } finally {
+      setRefreshingMeta(false);
+    }
   }, []);
 
   useEffect(() => {
-    void loadConnectivity();
-  }, [loadConnectivity]);
+    void loadGatewayMetadata();
+  }, [loadGatewayMetadata]);
 
   useEffect(() => {
     if (!returnedOrderId) return;
@@ -61,85 +78,118 @@ export const BuyOnxcPage: React.FC<BuyOnxcPageProps> = ({ defaultTab = 'onramp' 
       .catch(() => undefined);
   }, [returnedOrderId]);
 
-  const handleLookupOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLookupError(null);
-    if (!lookupOrderId.trim()) return;
-    try {
-      const ord = await paymentService.getOnRampOrder(lookupOrderId.trim());
-      setLookedUpOrder(ord);
-    } catch (err) {
-      setLookedUpOrder(null);
-      setLookupError(err instanceof Error ? err.message : 'Order not found');
-    }
-  };
-
-  const handleLookupAddressTxs = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLookupError(null);
-    try {
-      const txs = await oenexaNodeService.getAddressTransactions(lookupAddress.trim(), 20);
-      setAddressTxs(txs);
-    } catch (err) {
-      setAddressTxs([]);
-      setLookupError(err instanceof Error ? err.message : 'Unable to fetch L1 address transactions');
-    }
-  };
+  const showProviderNotice =
+    !noticeDismissed &&
+    reconciliation &&
+    (reconciliation.kycProvider === 'fail-closed-default' || !reconciliation.stripeConfigured);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white flex flex-col font-sans pb-[60px] md:pb-0">
+    <div className="min-h-screen bg-[#05070A] text-white flex flex-col font-sans pb-[60px] md:pb-0">
       <GlobalHeader />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-6">
-        {/* Header & Live Service Telemetry Strip */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#1F242D]">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-[#00F0FF]/15 border border-[#00F0FF]/40 text-[#00F0FF] text-[10px] font-mono font-bold">
-                TRI-RAIL PAYMENT SYSTEM
-              </span>
-              <span className="text-[11px] font-mono text-[#848E9C]">
-                ONXC L1 · SEPA Instant ISO 20022 · Card 3DS
-              </span>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-9 space-y-6">
+        {/* Hero & Live Telemetry Bar */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#0D131D] via-[#0B0F16] to-[#080B10] border border-[#1F2633] p-5 sm:p-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#00F0FF]/15 border border-[#00F0FF]/40 text-[#00F0FF] text-[10px] font-mono font-bold tracking-wide">
+                  TRI-RAIL PAYMENT SYSTEM
+                </span>
+                <span className="text-[11px] font-mono text-[#848E9C]">
+                  ONXC Layer-1 · SEPA Instant ISO 20022 · Card 3DS
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                OENEXA Payment Gateway &amp; ONXC On-Ramp
+              </h1>
+              <p className="text-xs sm:text-sm text-[#9AA4B2] max-w-2xl">
+                Buy native ONXC with exact live rates, accept instant merchant payments across crypto and fiat rails,
+                and verify Layer-1 finality cryptographically.
+              </p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1.5">
-              OENEXA Payment Gateway &amp; ONXC On-Ramp
-            </h1>
-          </div>
 
-          <div
-            data-testid="payment-connectivity-strip"
-            className="flex flex-wrap items-center gap-2 text-[11px] font-mono"
-          >
-            <div className="px-3 py-1.5 rounded-xl bg-[#0D1015] border border-[#1F242D] flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${payHealth ? 'bg-[#0ECB81]' : 'bg-amber-400'}`} />
-              <span>oenexa-pay: {payHealth ? payHealth.status : 'OFFLINE'}</span>
-            </div>
-            <div className="px-3 py-1.5 rounded-xl bg-[#0D1015] border border-[#1F242D] flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${nodeStatus?.online ? 'bg-[#0ECB81]' : 'bg-amber-400'}`} />
-              <span>
-                oenexa-node:{' '}
-                {nodeStatus?.online ? `ONLINE (H#${nodeStatus.height ?? 0})` : 'OFFLINE'}
-              </span>
+            <div
+              data-testid="payment-connectivity-strip"
+              className="flex flex-wrap items-center gap-2 text-[11px] font-mono"
+            >
+              <div className="px-3 py-1.5 rounded-xl bg-[#090C11] border border-[#1F2633] flex items-center gap-2">
+                <span className={`w-2 h-2 rounded-full ${payHealth ? 'bg-[#0ECB81]' : 'bg-amber-400'}`} />
+                <span>
+                  oenexa-pay: {payHealth ? payHealth.status : 'OFFLINE'}
+                  {payHealth?.database ? ` · ${payHealth.database}` : ''}
+                </span>
+              </div>
+
+              <div className="px-3 py-1.5 rounded-xl bg-[#090C11] border border-[#1F2633] flex items-center gap-2">
+                <span className={`w-2 h-2 rounded-full ${nodeStatus?.online ? 'bg-[#0ECB81]' : 'bg-amber-400'}`} />
+                <span>
+                  oenexa-node:{' '}
+                  {nodeStatus?.online ? `ONLINE (H#${nodeStatus.height ?? 0})` : 'OFFLINE'}
+                </span>
+              </div>
+
+              {reconciliation?.onChainTreasury.balanceNanoOnxc && (
+                <div className="px-3 py-1.5 rounded-xl bg-[#090C11] border border-[#1F2633] hidden sm:flex items-center gap-1.5 text-[#00F0FF]">
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>{formatNanoOnxc(reconciliation.onChainTreasury.balanceNanoOnxc, 0)} ONXC Reserve</span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => void loadGatewayMetadata()}
+                aria-label="Refresh live gateway status"
+                className="p-2 rounded-xl bg-[#141923] border border-[#252C3A] text-[#9AA4B2] hover:text-white hover:border-[#00F0FF]/50 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshingMeta ? 'animate-spin' : ''}`} />
+              </button>
             </div>
           </div>
         </div>
 
         {returnedOrderId && returnedStatus && (
-          <div className="p-3.5 rounded-xl bg-[#00F0FF]/10 border border-[#00F0FF]/30 text-xs font-mono text-white">
+          <div className="p-3.5 rounded-xl bg-[#00F0FF]/10 border border-[#00F0FF]/35 text-xs font-mono text-white">
             Checkout callback received for order <strong>{returnedOrderId}</strong> (status:{' '}
             <strong className="text-[#00F0FF]">{returnedStatus}</strong>).
           </div>
         )}
 
+        {showProviderNotice && (
+          <div className="p-3.5 rounded-xl bg-amber-500/8 border border-amber-500/25 flex items-start justify-between gap-3 text-xs text-amber-100/90">
+            <div className="flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-0.5 leading-relaxed">
+                <span className="font-bold text-amber-300">Live Gateway Readiness Notice: </span>
+                <span>
+                  Live ONXC quotes, fee schedules, L1 payment verification, and Tri-Rail Merchant Intents are active.
+                  {reconciliation.kycProvider === 'fail-closed-default'
+                    ? ' Fiat on-ramp order submission is fail-closed until KYC_SERVICE_URL is connected.'
+                    : ''}
+                  {!reconciliation.stripeConfigured
+                    ? ' Stripe card checkout requires STRIPE_SECRET_KEY.'
+                    : ''}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNoticeDismissed(true)}
+              className="text-[11px] text-[#848E9C] hover:text-white shrink-0 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {/* Primary Tab Switcher */}
-        <div role="tablist" className="flex flex-wrap gap-2 border-b border-[#1F242D] pb-3">
+        <div role="tablist" className="flex flex-wrap gap-2">
           {(
             [
-              { id: 'onramp', label: 'Buy ONXC (SEPA / Card)' },
-              { id: 'merchant', label: 'Tri-Rail Merchant Gateway' },
-              { id: 'lookup', label: 'Order & L1 Tx Explorer' },
-            ] as Array<{ id: PaymentTab; label: string }>
+              { id: 'onramp', label: 'Buy ONXC (SEPA / Card)', icon: <Coins className="w-4 h-4" /> },
+              { id: 'merchant', label: 'Tri-Rail Merchant Gateway', icon: <Store className="w-4 h-4" /> },
+              { id: 'lookup', label: 'Order & L1 Tx Explorer', icon: <Search className="w-4 h-4" /> },
+            ] as Array<{ id: PaymentTab; label: string; icon: React.ReactNode }>
           ).map((tab) => (
             <button
               key={tab.id}
@@ -147,13 +197,14 @@ export const BuyOnxcPage: React.FC<BuyOnxcPageProps> = ({ defaultTab = 'onramp' 
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === tab.id
-                  ? 'bg-[#00F0FF] text-black'
-                  : 'bg-[#0D1015] border border-[#1F242D] text-[#848E9C] hover:text-white'
+                  ? 'bg-[#00F0FF] text-black shadow-md shadow-cyan-500/20'
+                  : 'bg-[#0D1117] border border-[#1F2633] text-[#9AA4B2] hover:text-white hover:border-[#2F394C]'
               }`}
             >
-              {tab.label}
+              {tab.icon}
+              <span>{tab.label}</span>
             </button>
           ))}
         </div>
@@ -163,79 +214,18 @@ export const BuyOnxcPage: React.FC<BuyOnxcPageProps> = ({ defaultTab = 'onramp' 
             initialRail={initialRail}
             initialCurrency={initialCurrency}
             initialOrder={returnedOrder}
+            feeSchedule={feeSchedule}
+            currencies={currencies}
+            payHealth={payHealth}
+            reconciliation={reconciliation}
           />
         )}
 
-        {activeTab === 'merchant' && <MerchantGatewayPanel />}
-
-        {activeTab === 'lookup' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-2xl bg-[#0D1015] border border-[#1F242D] p-5 space-y-4">
-              <h2 className="text-sm font-bold text-white">Track On-Ramp Order</h2>
-              <form onSubmit={(e) => void handleLookupOrder(e)} className="flex gap-2">
-                <input
-                  type="text"
-                  aria-label="Order ID Lookup"
-                  value={lookupOrderId}
-                  onChange={(e) => setLookupOrderId(e.target.value)}
-                  placeholder="Enter On-Ramp Order UUID"
-                  className="flex-1 bg-[#141820] border border-[#1F242D] rounded-xl px-3 py-2 text-xs font-mono text-white"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#00F0FF] text-black font-bold text-xs cursor-pointer"
-                >
-                  Track
-                </button>
-              </form>
-              {lookedUpOrder && (
-                <OnRampOrderTracker order={lookedUpOrder} onOrderUpdated={setLookedUpOrder} />
-              )}
-            </div>
-
-            <div className="rounded-2xl bg-[#0D1015] border border-[#1F242D] p-5 space-y-4">
-              <h2 className="text-sm font-bold text-white">Live ONX Layer-1 Address Payments</h2>
-              <form onSubmit={(e) => void handleLookupAddressTxs(e)} className="flex gap-2">
-                <input
-                  type="text"
-                  aria-label="ONXC Address Lookup"
-                  value={lookupAddress}
-                  onChange={(e) => setLookupAddress(e.target.value)}
-                  placeholder="0x... ONXC address"
-                  className="flex-1 bg-[#141820] border border-[#1F242D] rounded-xl px-3 py-2 text-xs font-mono text-white"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#0ECB81] text-black font-bold text-xs cursor-pointer"
-                >
-                  Query L1
-                </button>
-              </form>
-              {lookupError && (
-                <div role="alert" className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-[#F6465D] text-xs">
-                  {lookupError}
-                </div>
-              )}
-              <div className="space-y-2 max-h-80 overflow-y-auto">
-                {addressTxs.map((tx) => (
-                  <div
-                    key={tx.hash}
-                    className="p-3 rounded-xl bg-[#090B0E] border border-[#1F242D] text-xs font-mono space-y-1"
-                  >
-                    <div className="flex justify-between">
-                      <span className={tx.direction === 'INBOUND' ? 'text-[#0ECB81] font-bold' : 'text-[#00F0FF]'}>
-                        {tx.direction} · {formatNanoOnxc(tx.amount_nano_onxc)} ONXC
-                      </span>
-                      <span className="text-[#848E9C]">Block #{tx.block_height} ({tx.confirmations} confs)</span>
-                    </div>
-                    <div className="text-[11px] text-slate-300 truncate">Tx: {tx.hash}</div>
-                    {tx.memo_utf8 && <div className="text-[11px] text-[#00F0FF]">Memo: {tx.memo_utf8}</div>}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+        {activeTab === 'merchant' && (
+          <MerchantGatewayPanel currencies={currencies} reconciliation={reconciliation} />
         )}
+
+        {activeTab === 'lookup' && <PaymentExplorerPanel reconciliation={reconciliation} />}
       </main>
 
       <EnterpriseFooter />

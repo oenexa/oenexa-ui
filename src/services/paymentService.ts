@@ -3,56 +3,21 @@ import type {
   FeeAuditEntry,
   OnChainPaymentInstructions,
   OnRampOrder,
+  OnRampOrderListFilter,
   OnRampQuote,
   OnRampRail,
   OnRampReconciliationReport,
   PayHealthStatus,
   PaymentIntent,
+  PaymentIntentDetail,
   PaymentRail,
   PayNodeStatus,
   RefundRecord,
+  SepaDepositInstructions,
   SettlementRecord,
   SupportedFiatCurrency,
 } from './paymentTypes';
-
-export class PaymentApiError extends Error {
-  public readonly status: number;
-  public readonly code: string;
-  public readonly issues?: Array<{ field: string; code: string; message: string }>;
-
-  constructor(
-    status: number,
-    code: string,
-    message: string,
-    issues?: Array<{ field: string; code: string; message: string }>
-  ) {
-    super(message);
-    this.name = 'PaymentApiError';
-    this.status = status;
-    this.code = code;
-    this.issues = issues;
-  }
-}
-
-export function formatMinorCurrency(minorStr: string, currency = 'EUR'): string {
-  const raw = BigInt(minorStr || '0');
-  const negative = raw < 0n;
-  const abs = negative ? -raw : raw;
-  const whole = abs / 100n;
-  const cents = (abs % 100n).toString().padStart(2, '0');
-  const symbol = currency === 'EUR' ? '€' : currency === 'USD' ? '$' : currency === 'GBP' ? '£' : `${currency} `;
-  return `${negative ? '-' : ''}${symbol}${whole.toString()}.${cents}`;
-}
-
-export function formatNanoOnxc(nanoStr: string | null | undefined, decimals = 4): string {
-  if (!nanoStr) return '0.0000';
-  const raw = BigInt(nanoStr);
-  const negative = raw < 0n;
-  const abs = negative ? -raw : raw;
-  const whole = abs / 1_000_000_000n;
-  const frac = (abs % 1_000_000_000n).toString().padStart(9, '0').slice(0, decimals);
-  return `${negative ? '-' : ''}${whole.toString()}.${frac}`;
-}
+import { PaymentApiError } from './paymentFormatters';
 
 export class PaymentServiceClient {
   private baseUrl: string;
@@ -108,7 +73,7 @@ export class PaymentServiceClient {
 
   public async getSupportedCurrencies(): Promise<SupportedFiatCurrency[]> {
     const res = await this.request<{ data: SupportedFiatCurrency[] }>('/api/v1/pay/config/currencies');
-    return res.data ?? [];
+    return Array.isArray(res.data) ? res.data : [];
   }
 
   public async getFeeSchedule(): Promise<EffectiveFeeSchedule> {
@@ -151,11 +116,26 @@ export class PaymentServiceClient {
     return res.data;
   }
 
-  public async listOnRampOrders(userId?: string, limit = 25): Promise<OnRampOrder[]> {
-    const qs = new URLSearchParams({ limit: String(limit) });
-    if (userId) qs.set('userId', userId);
+  public async getSepaOrderDetails(orderId: string): Promise<SepaDepositInstructions> {
+    const res = await this.request<{ data: SepaDepositInstructions }>(
+      `/api/v1/onramp/orders/${encodeURIComponent(orderId)}/sepa`
+    );
+    return res.data;
+  }
+
+  public async listOnRampOrders(
+    filterOrUserId?: string | OnRampOrderListFilter,
+    limit = 25
+  ): Promise<OnRampOrder[]> {
+    const filter: OnRampOrderListFilter =
+      typeof filterOrUserId === 'string'
+        ? { userId: filterOrUserId, limit }
+        : { limit, ...(filterOrUserId ?? {}) };
+    const qs = new URLSearchParams({ limit: String(filter.limit ?? 25) });
+    if (filter.userId) qs.set('userId', filter.userId);
+    if (filter.status) qs.set('status', filter.status);
     const res = await this.request<{ data: OnRampOrder[] }>(`/api/v1/onramp/orders?${qs.toString()}`);
-    return res.data ?? [];
+    return Array.isArray(res.data) ? res.data : [];
   }
 
   public async createPaymentIntent(input: {
@@ -176,16 +156,29 @@ export class PaymentServiceClient {
     return res.data;
   }
 
+  public async getPaymentIntentDetail(intentId: string): Promise<PaymentIntentDetail> {
+    const res = await this.request<{
+      data: PaymentIntent;
+      settlement: SettlementRecord | null;
+      refunds: RefundRecord[];
+    }>(`/api/v1/pay/intents/${encodeURIComponent(intentId)}`);
+    return {
+      intent: res.data,
+      settlement: res.settlement ?? null,
+      refunds: Array.isArray(res.refunds) ? res.refunds : [],
+    };
+  }
+
   public async listPaymentIntents(merchantId?: string): Promise<PaymentIntent[]> {
     const qs = merchantId ? `?merchantId=${encodeURIComponent(merchantId)}` : '';
     const res = await this.request<{ data: PaymentIntent[] }>(`/api/v1/pay/intents${qs}`);
-    return res.data ?? [];
+    return Array.isArray(res.data) ? res.data : [];
   }
 
   public async listSettlements(merchantId?: string): Promise<SettlementRecord[]> {
     const qs = merchantId ? `?merchantId=${encodeURIComponent(merchantId)}` : '';
     const res = await this.request<{ data: SettlementRecord[] }>(`/api/v1/pay/settlements${qs}`);
-    return res.data ?? [];
+    return Array.isArray(res.data) ? res.data : [];
   }
 
   public async getOnChainInstructions(intentId: string): Promise<OnChainPaymentInstructions> {
@@ -297,4 +290,5 @@ export class PaymentServiceClient {
 }
 
 export const paymentService = new PaymentServiceClient();
+export * from './paymentFormatters';
 export * from './paymentTypes';
