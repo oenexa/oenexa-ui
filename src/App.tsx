@@ -16,6 +16,7 @@ import EarnPage from './pages/EarnPage';
 import ProofOfReservesPage from './pages/ProofOfReservesPage';
 import BuyOnxcPage from './pages/BuyOnxcPage';
 import QuantumWalletPage from './pages/QuantumWalletPage';
+import TradingBotsPage from './pages/TradingBotsPage';
 
 function App() {
   return (
@@ -37,10 +38,12 @@ function App() {
             <Route path="/reserves" element={<ProofOfReservesPage />} />
             <Route path="/proof-of-reserves" element={<ProofOfReservesPage />} />
 
-            {/* Live Spot Trading Terminal */}
+            {/* Live Spot Trading Terminal & Bitget Spot Grid Bots */}
             <Route path="/trade" element={<Navigate to="/trade/BTC_USDT" replace />} />
             <Route path="/trade/:symbol" element={<TradingTerminalPage />} />
             <Route path="/exchange" element={<Navigate to="/trade/BTC_USDT" replace />} />
+            <Route path="/bots" element={<TradingBotsPage />} />
+            <Route path="/trading-bots" element={<TradingBotsPage />} />
 
             {/* Real-time Portfolio & Quantum-Proof L1 Wallet */}
             <Route path="/portfolio" element={<PortfolioPage />} />
