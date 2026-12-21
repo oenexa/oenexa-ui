@@ -88,12 +88,7 @@ describe('DepositModal Suite', () => {
 
   it('executes crypto deposit credit and shows transaction receipt', async () => {
     const depositSpy = vi.spyOn(walletService, 'deposit').mockResolvedValue({
-      walletId: 1,
-      userId: 1,
-      currency: 'USDT',
-      amount: 5000,
-      balance: 15000,
-      locked: 0,
+      USDT: { available: 15000, locked: 0 },
     });
 
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);

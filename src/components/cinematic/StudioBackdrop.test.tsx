@@ -6,6 +6,7 @@ import { StudioBackdrop } from './StudioBackdrop';
 describe('StudioBackdrop component', () => {
   it('renders correctly in dark mode', () => {
     localStorage.setItem('oenexa-theme', 'dark');
+
     const { container } = render(
       <ThemeProvider>
         <StudioBackdrop showEmbers={false} />
