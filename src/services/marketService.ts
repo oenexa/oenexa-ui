@@ -4,60 +4,17 @@
  * with resilient fallback polling, exponential backoff, and local caching.
  */
 
-export interface CoinDefinition {
-  symbol: string;        // e.g. "BTC"
-  name: string;          // e.g. "Bitcoin"
-  pair: string;          // e.g. "BTCUSDT"
-  category: 'Popular' | 'Layer 1' | 'DeFi' | 'Meme' | 'AI';
-  precision: number;
-  defaultPrice: number;
-  defaultChange: number;
-}
+import { OFFICIAL_COINS, type CoinMarketData } from './marketCatalog';
+import {
+  createMiniTickerMarketData,
+  createTickerMarketData,
+  generateSyntheticSparkline,
+  type MiniTickerSnapshot,
+  type TickerSnapshot,
+} from './marketTransforms';
 
-export interface CoinMarketData {
-  symbol: string;
-  name: string;
-  pair: string;
-  category: 'Popular' | 'Layer 1' | 'DeFi' | 'Meme' | 'AI';
-  price: number;
-  change24h: number;
-  high24h: number;
-  low24h: number;
-  volume24h: number;       // quote volume in USDT
-  baseVolume24h: number;   // volume in base coin
-  precision: number;
-  sparkline: number[];     // 7-10 price data points for trend line
-  lastUpdate: number;
-  direction?: 'up' | 'down' | 'neutral';
-}
-
-export const OFFICIAL_COINS: CoinDefinition[] = [
-  { symbol: 'ONXC', name: 'Oenexa (Native)', pair: 'ONXCUSDT', category: 'Layer 1', precision: 4, defaultPrice: 12.50, defaultChange: 8.45 },
-  { symbol: 'BTC', name: 'Bitcoin', pair: 'BTCUSDT', category: 'Popular', precision: 2, defaultPrice: 75140, defaultChange: 1.2 },
-  { symbol: 'ETH', name: 'Ethereum', pair: 'ETHUSDT', category: 'Popular', precision: 2, defaultPrice: 2130, defaultChange: 0.5 },
-  { symbol: 'USDT', name: 'Tether USD', pair: 'USDTUSDT', category: 'Popular', precision: 4, defaultPrice: 1.0000, defaultChange: 0.0 },
-  { symbol: 'USDC', name: 'USD Coin', pair: 'USDCUSDT', category: 'Popular', precision: 4, defaultPrice: 1.0000, defaultChange: 0.01 },
-  { symbol: 'SOL', name: 'Solana', pair: 'SOLUSDT', category: 'Layer 1', precision: 2, defaultPrice: 185.0, defaultChange: 2.1 },
-  { symbol: 'BNB', name: 'BNB', pair: 'BNBUSDT', category: 'Popular', precision: 2, defaultPrice: 690, defaultChange: 1.2 },
-  { symbol: 'XRP', name: 'XRP', pair: 'XRPUSDT', category: 'Popular', precision: 4, defaultPrice: 1.28, defaultChange: 2.1 },
-  { symbol: 'DOGE', name: 'Dogecoin', pair: 'DOGEUSDT', category: 'Meme', precision: 4, defaultPrice: 0.145, defaultChange: 1.8 },
-  { symbol: 'ADA', name: 'Cardano', pair: 'ADAUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.48, defaultChange: 0.5 },
-  { symbol: 'AVAX', name: 'Avalanche', pair: 'AVAXUSDT', category: 'Layer 1', precision: 2, defaultPrice: 28.50, defaultChange: 1.4 },
-  { symbol: 'TRX', name: 'TRON', pair: 'TRXUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.158, defaultChange: 0.5 },
-  { symbol: 'MATIC', name: 'Polygon', pair: 'MATICUSDT', category: 'Layer 1', precision: 4, defaultPrice: 0.52, defaultChange: 1.1 },
-  { symbol: 'DOT', name: 'Polkadot', pair: 'DOTUSDT', category: 'Layer 1', precision: 4, defaultPrice: 7.20, defaultChange: 0.8 },
-  { symbol: 'LINK', name: 'Chainlink', pair: 'LINKUSDT', category: 'DeFi', precision: 2, defaultPrice: 16.80, defaultChange: 2.4 },
-  { symbol: 'ATOM', name: 'Cosmos Hub', pair: 'ATOMUSDT', category: 'Layer 1', precision: 3, defaultPrice: 6.40, defaultChange: -0.4 },
-  { symbol: 'SUI', name: 'Sui', pair: 'SUIUSDT', category: 'Layer 1', precision: 4, defaultPrice: 1.85, defaultChange: 3.2 },
-  { symbol: 'NEAR', name: 'NEAR Protocol', pair: 'NEARUSDT', category: 'Layer 1', precision: 2, defaultPrice: 4.87, defaultChange: 1.6 },
-  { symbol: 'LTC', name: 'Litecoin', pair: 'LTCUSDT', category: 'Popular', precision: 2, defaultPrice: 68.5, defaultChange: 0.6 },
-  { symbol: 'UNI', name: 'Uniswap', pair: 'UNIUSDT', category: 'DeFi', precision: 2, defaultPrice: 7.85, defaultChange: 1.5 },
-  { symbol: 'PEPE', name: 'Pepe', pair: 'PEPEUSDT', category: 'Meme', precision: 8, defaultPrice: 0.00000987, defaultChange: 4.1 },
-  { symbol: 'SHIB', name: 'Shiba Inu', pair: 'SHIBUSDT', category: 'Meme', precision: 8, defaultPrice: 0.00001464, defaultChange: 2.4 },
-  { symbol: 'APT', name: 'Aptos', pair: 'APTUSDT', category: 'Layer 1', precision: 2, defaultPrice: 8.12, defaultChange: 1.8 },
-  { symbol: 'RENDER', name: 'Render', pair: 'RENDERUSDT', category: 'AI', precision: 2, defaultPrice: 5.75, defaultChange: 4.2 },
-  { symbol: 'FET', name: 'Artificial Superintelligence', pair: 'FETUSDT', category: 'AI', precision: 4, defaultPrice: 1.25, defaultChange: 2.1 },
-];
+export { OFFICIAL_COINS } from './marketCatalog';
+export type { CoinDefinition, CoinMarketData } from './marketCatalog';
 
 const REST_ENDPOINTS = [
   'https://api.binance.com/api/v3/ticker/24hr',
@@ -66,7 +23,10 @@ const REST_ENDPOINTS = [
 
 const WS_ENDPOINT = 'wss://stream.binance.com:9443/ws/!miniTicker@arr';
 
-class MarketDataService {
+type MarketDataFetcher = typeof fetch;
+type WebSocketFactory = (url: string) => WebSocket;
+
+export class MarketDataService {
   private static instance: MarketDataService;
   private cache: Map<string, CoinMarketData> = new Map();
   private subscribers: Set<() => void> = new Set();
@@ -75,12 +35,17 @@ class MarketDataService {
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempts = 0;
+  private sessionController: AbortController | null = null;
+  private readonly fetcher: MarketDataFetcher;
+  private readonly webSocketFactory: WebSocketFactory;
 
-  private constructor() {
+  constructor(
+    fetcher: MarketDataFetcher = fetch,
+    webSocketFactory: WebSocketFactory = (url) => new WebSocket(url)
+  ) {
+    this.fetcher = fetcher;
+    this.webSocketFactory = webSocketFactory;
     this.initFromLocalStorage();
-    this.fetchInitialData();
-    this.initWebSocket();
-    this.startFallbackPolling();
   }
 
   public static getInstance(): MarketDataService {
@@ -118,7 +83,7 @@ class MarketDataService {
           volume24h: 50000000,
           baseVolume24h: 10000,
           precision: def.precision,
-          sparkline: this.generateSyntheticSparkline(def.defaultPrice, def.defaultChange),
+          sparkline: generateSyntheticSparkline(def.defaultPrice, def.defaultChange),
           lastUpdate: Date.now(),
         });
       }
@@ -134,45 +99,19 @@ class MarketDataService {
     }
   }
 
-  private generateSyntheticSparkline(price: number, changePercent: number): number[] {
-    const points = 8;
-    const result: number[] = [];
-    const isUp = changePercent >= 0;
-    const startPrice = price / (1 + changePercent / 100);
-    const range = Math.abs(price - startPrice) || price * 0.02;
-
-    for (let i = 0; i < points - 1; i++) {
-      const progress = i / (points - 1);
-      const trend = isUp ? startPrice + progress * range : startPrice - progress * range;
-      const noise = (Math.sin(i * 1.4) + (Math.random() - 0.5) * 0.5) * (range * 0.4);
-      result.push(Math.max(0.00000001, trend + noise));
-    }
-    result.push(price);
-    return result;
-  }
-
-  public async fetchInitialData(): Promise<void> {
+  public async fetchInitialData(signal?: AbortSignal): Promise<void> {
     // Exclude native ONXC from Binance query because Binance rejects unlisted symbols
     const externalPairs = OFFICIAL_COINS.filter((c) => c.symbol !== 'ONXC').map((c) => c.pair);
     const symbolsParam = encodeURIComponent(JSON.stringify(externalPairs));
 
     for (const baseUrl of REST_ENDPOINTS) {
       try {
-        const res = await fetch(`${baseUrl}?symbols=${symbolsParam}`);
+        const res = await this.fetcher(`${baseUrl}?symbols=${symbolsParam}`, { signal });
         if (!res.ok) continue;
 
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          data.forEach((item: {
-            symbol: string;
-            lastPrice: string;
-            priceChangePercent: string;
-            highPrice: string;
-            lowPrice: string;
-            quoteVolume: string;
-            volume: string;
-            openPrice: string;
-          }) => {
+          data.forEach((item: TickerSnapshot & { symbol: string }) => {
             this.updateFromTicker(item.symbol, {
               lastPrice: item.lastPrice,
               priceChangePercent: item.priceChangePercent,
@@ -193,12 +132,12 @@ class MarketDataService {
     }
 
     // Also fetch native ONXC live telemetry from oenexa-core / oenexa-node
-    await this.fetchNativeOnxcData();
+    await this.fetchNativeOnxcData(signal);
   }
 
-  private async fetchNativeOnxcData(): Promise<void> {
+  private async fetchNativeOnxcData(signal?: AbortSignal): Promise<void> {
     try {
-      const res = await fetch('/api/v1/market/ticker?symbol=ONXC-USDT');
+      const res = await this.fetcher('/api/v1/market/ticker?symbol=ONXC-USDT', { signal });
       if (res.ok) {
         const item = await res.json();
         if (item && item.price) {
@@ -220,7 +159,7 @@ class MarketDataService {
   }
 
   private initWebSocket(): void {
-    if (typeof window === 'undefined' || !window.WebSocket) return;
+    if (this.subscribers.size === 0) return;
 
     try {
       if (this.ws) {
@@ -229,15 +168,18 @@ class MarketDataService {
         this.ws.close();
       }
 
-      this.ws = new WebSocket(WS_ENDPOINT);
+      const socket = this.webSocketFactory(WS_ENDPOINT);
+      this.ws = socket;
 
-      this.ws.onopen = () => {
+      socket.onopen = () => {
+        if (this.ws !== socket) return;
         this.isConnected = true;
         this.reconnectAttempts = 0;
         this.notifySubscribers();
       };
 
-      this.ws.onmessage = (event) => {
+      socket.onmessage = (event) => {
+        if (this.ws !== socket) return;
         try {
           const raw = JSON.parse(event.data);
           if (Array.isArray(raw)) {
@@ -257,15 +199,17 @@ class MarketDataService {
         }
       };
 
-      this.ws.onclose = () => {
+      socket.onclose = () => {
+        if (this.ws !== socket) return;
         this.isConnected = false;
         this.notifySubscribers();
-        this.scheduleReconnect();
+        if (this.subscribers.size > 0) this.scheduleReconnect();
       };
 
-      this.ws.onerror = () => {
+      socket.onerror = () => {
+        if (this.ws !== socket) return;
         this.isConnected = false;
-        this.ws?.close();
+        socket.close();
       };
     } catch {
       this.scheduleReconnect();
@@ -273,109 +217,76 @@ class MarketDataService {
   }
 
   private scheduleReconnect(): void {
+    if (this.subscribers.size === 0) return;
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     const delay = Math.min(1000 * Math.pow(1.5, this.reconnectAttempts), 12000);
     this.reconnectAttempts++;
     this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
       this.initWebSocket();
     }, delay);
   }
 
   private startFallbackPolling(): void {
-    if (this.pollTimer) clearInterval(this.pollTimer);
+    if (this.pollTimer) return;
     // Poll every 5 seconds as safety net
     this.pollTimer = setInterval(() => {
       if (!this.isConnected) {
-        this.fetchInitialData();
+        void this.fetchInitialData(this.sessionController?.signal);
       }
     }, 5000);
   }
 
-  private updateFromTicker(pair: string, data: {
-    lastPrice: string;
-    priceChangePercent: string;
-    highPrice: string;
-    lowPrice: string;
-    quoteVolume: string;
-    volume: string;
-    openPrice: string;
-  }): void {
-    const existing = this.cache.get(pair);
-    const def = OFFICIAL_COINS.find((c) => c.pair === pair);
-    if (!def) return;
-
-    const newPrice = parseFloat(data.lastPrice) || (existing?.price ?? def.defaultPrice);
-    const oldPrice = existing?.price ?? newPrice;
-    const direction = newPrice > oldPrice ? 'up' : newPrice < oldPrice ? 'down' : existing?.direction;
-
-    const high = parseFloat(data.highPrice) || newPrice * 1.02;
-    const low = parseFloat(data.lowPrice) || newPrice * 0.98;
-    const change = parseFloat(data.priceChangePercent) || 0;
-    const quoteVol = parseFloat(data.quoteVolume) || 0;
-    const baseVol = parseFloat(data.volume) || 0;
-
-    let sparkline = existing?.sparkline ?? [];
-    if (sparkline.length < 5) {
-      sparkline = this.generateSyntheticSparkline(newPrice, change);
-    } else {
-      sparkline = [...sparkline.slice(1), newPrice];
-    }
-
-    this.cache.set(pair, {
-      symbol: def.symbol,
-      name: def.name,
-      pair: def.pair,
-      category: def.category,
-      price: newPrice,
-      change24h: change,
-      high24h: high,
-      low24h: low,
-      volume24h: quoteVol,
-      baseVolume24h: baseVol,
-      precision: def.precision,
-      sparkline,
-      lastUpdate: Date.now(),
-      direction,
-    });
+  private startLiveSession(): void {
+    this.sessionController = new AbortController();
+    void this.fetchInitialData(this.sessionController.signal);
+    this.initWebSocket();
+    this.startFallbackPolling();
   }
 
-  private updateFromMiniTicker(tick: { s: string; c: string; o: string; h: string; l: string; q: string; v: string }): void {
-    const pair = tick.s;
-    const existing = this.cache.get(pair);
-    const def = OFFICIAL_COINS.find((c) => c.pair === pair);
-    if (!existing || !def) return;
+  private stopLiveSession(): void {
+    this.sessionController?.abort();
+    this.sessionController = null;
 
-    const newPrice = parseFloat(tick.c);
-    const oldPrice = existing.price;
-    const direction = newPrice > oldPrice ? 'up' : newPrice < oldPrice ? 'down' : existing.direction;
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer);
+      this.pollTimer = null;
+    }
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
 
-    const open = parseFloat(tick.o);
-    const change = open > 0 ? ((newPrice - open) / open) * 100 : existing.change24h;
-    const high = Math.max(parseFloat(tick.h) || 0, existing.high24h);
-    const low = Math.min(parseFloat(tick.l) || newPrice, existing.low24h);
-    const quoteVol = parseFloat(tick.q) || existing.volume24h;
-    const baseVol = parseFloat(tick.v) || existing.baseVolume24h;
+    if (this.ws) {
+      const socket = this.ws;
+      this.ws = null;
+      socket.onopen = null;
+      socket.onmessage = null;
+      socket.onclose = null;
+      socket.onerror = null;
+      socket.close();
+    }
+    this.isConnected = false;
+  }
 
-    const sparkline = [...existing.sparkline.slice(1), newPrice];
+  private updateFromTicker(pair: string, data: TickerSnapshot): void {
+    const updated = createTickerMarketData(pair, data, this.cache.get(pair));
+    if (updated) this.cache.set(pair, updated);
+  }
 
-    this.cache.set(pair, {
-      ...existing,
-      price: newPrice,
-      change24h: change,
-      high24h: high,
-      low24h: low,
-      volume24h: quoteVol,
-      baseVolume24h: baseVol,
-      sparkline,
-      lastUpdate: Date.now(),
-      direction,
-    });
+  private updateFromMiniTicker(tick: MiniTickerSnapshot): void {
+    const updated = createMiniTickerMarketData(tick, this.cache.get(tick.s));
+    if (updated) this.cache.set(tick.s, updated);
   }
 
   public subscribe(listener: () => void): () => void {
+    const shouldStartLiveSession = this.subscribers.size === 0;
     this.subscribers.add(listener);
+    if (shouldStartLiveSession) this.startLiveSession();
+
     return () => {
       this.subscribers.delete(listener);
+      if (this.subscribers.size === 0) this.stopLiveSession();
     };
   }
 
@@ -404,7 +315,7 @@ class MarketDataService {
           volume24h: 50000000,
           baseVolume24h: 10000,
           precision: def.precision,
-          sparkline: this.generateSyntheticSparkline(def.defaultPrice, def.defaultChange),
+          sparkline: generateSyntheticSparkline(def.defaultPrice, def.defaultChange),
           lastUpdate: Date.now(),
         }
       );
