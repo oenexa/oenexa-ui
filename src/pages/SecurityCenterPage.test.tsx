@@ -16,19 +16,21 @@ describe('SecurityCenterPage', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('OENXA Security Center')).toBeInTheDocument();
+    expect(screen.getByText('OENEXA Quantum Security Center')).toBeInTheDocument();
     expect(screen.getByText('Not Signed In')).toBeInTheDocument();
-    expect(screen.getByText('Sign In with OENXA ID')).toBeInTheDocument();
+    expect(screen.getByText('Sign In with Quantum Auth')).toBeInTheDocument();
   });
 
   it('renders authenticated SSO identity and revokes session on click', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 200 }));
     oenexaSessionStore.setSession(
-      'rs256.test.token',
+      'pq1.test.token',
       'alice@oenexa.com',
       'Alice',
       ['ROLE_USER', 'ROLE_TRADER'],
-      'TIER2'
+      'TIER2',
+      '0x' + 'ab'.repeat(32),
+      'PQ_HYBRID_KEY_PASSWORD'
     );
 
     render(

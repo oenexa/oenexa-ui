@@ -12,6 +12,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@noble/post-quantum": "^0.8.0",
     "axios": "^1.19.0",
     "lightweight-charts": "^5.3.0",
     "lucide-react": "^1.31.0",

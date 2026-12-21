@@ -9,6 +9,8 @@ export interface SessionSnapshot {
   username: string | null;
   roles: string[];
   kycTier: string | null;
+  pqKeyFingerprint: string | null;
+  authMethod: string | null;
 }
 
 type Listener = (snapshot: SessionSnapshot) => void;
@@ -21,6 +23,8 @@ class OenexaSessionStore {
     username: null,
     roles: [],
     kycTier: null,
+    pqKeyFingerprint: null,
+    authMethod: null,
   };
   private listeners = new Set<Listener>();
 
@@ -42,6 +46,8 @@ class OenexaSessionStore {
         const token = window.sessionStorage.getItem('oenexa_session_token');
         const email = window.sessionStorage.getItem('oenexa_session_email');
         const username = window.sessionStorage.getItem('oenexa_session_username');
+        const pqKeyFingerprint = window.sessionStorage.getItem('oenexa_session_pq_fp');
+        const authMethod = window.sessionStorage.getItem('oenexa_session_auth_method');
         if (token && token.trim().length > 0) {
           this.accessToken = token.trim();
           this.snapshot = {
@@ -50,6 +56,8 @@ class OenexaSessionStore {
             username: username || (email ? email.split('@')[0] : 'User'),
             roles: ['ROLE_USER'],
             kycTier: null,
+            pqKeyFingerprint: pqKeyFingerprint || null,
+            authMethod: authMethod || null,
           };
         }
       } catch {
@@ -63,7 +71,9 @@ class OenexaSessionStore {
     email?: string | null,
     username?: string | null,
     roles: string[] = ['ROLE_USER'],
-    kycTier: string | null = null
+    kycTier: string | null = null,
+    pqKeyFingerprint: string | null = null,
+    authMethod: string | null = null
   ) {
     this.purgeLegacyLocalStorageTokens();
     this.accessToken = token && token.trim().length > 0 ? token.trim() : null;
@@ -75,6 +85,8 @@ class OenexaSessionStore {
       username: resolvedUsername,
       roles,
       kycTier,
+      pqKeyFingerprint: pqKeyFingerprint ?? this.snapshot.pqKeyFingerprint,
+      authMethod: authMethod ?? this.snapshot.authMethod,
     };
     if (typeof window !== 'undefined' && window.sessionStorage) {
       try {
@@ -82,10 +94,18 @@ class OenexaSessionStore {
           window.sessionStorage.setItem('oenexa_session_token', this.accessToken);
           if (resolvedEmail) window.sessionStorage.setItem('oenexa_session_email', resolvedEmail);
           if (resolvedUsername) window.sessionStorage.setItem('oenexa_session_username', resolvedUsername);
+          if (this.snapshot.pqKeyFingerprint) {
+            window.sessionStorage.setItem('oenexa_session_pq_fp', this.snapshot.pqKeyFingerprint);
+          }
+          if (this.snapshot.authMethod) {
+            window.sessionStorage.setItem('oenexa_session_auth_method', this.snapshot.authMethod);
+          }
         } else {
           window.sessionStorage.removeItem('oenexa_session_token');
           window.sessionStorage.removeItem('oenexa_session_email');
           window.sessionStorage.removeItem('oenexa_session_username');
+          window.sessionStorage.removeItem('oenexa_session_pq_fp');
+          window.sessionStorage.removeItem('oenexa_session_auth_method');
         }
       } catch {
         // Ignore
@@ -111,12 +131,16 @@ class OenexaSessionStore {
       username: null,
       roles: [],
       kycTier: null,
+      pqKeyFingerprint: null,
+      authMethod: null,
     };
     if (typeof window !== 'undefined' && window.sessionStorage) {
       try {
         window.sessionStorage.removeItem('oenexa_session_token');
         window.sessionStorage.removeItem('oenexa_session_email');
         window.sessionStorage.removeItem('oenexa_session_username');
+        window.sessionStorage.removeItem('oenexa_session_pq_fp');
+        window.sessionStorage.removeItem('oenexa_session_auth_method');
       } catch {
         // Ignore
       }

@@ -8,6 +8,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/health': { target: 'http://127.0.0.1:8086', changeOrigin: true },
+      '/api/v1/auth': { target: 'http://127.0.0.1:8086', changeOrigin: true },
       '/api/v1/onramp': { target: 'http://127.0.0.1:8086', changeOrigin: true },
       '/api/v1/pay': { target: 'http://127.0.0.1:8086', changeOrigin: true },
       '/api/pay': { target: 'http://127.0.0.1:8086', changeOrigin: true },

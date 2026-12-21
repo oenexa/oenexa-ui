@@ -8,6 +8,13 @@ export interface AuthUser {
   username: string | null;
 }
 
+export interface QuantumSessionMeta {
+  pqKeyFingerprint?: string | null;
+  authMethod?: string | null;
+  roles?: string[];
+  kycTier?: string | null;
+}
+
 export const useAuth = () => {
   const [session, setSession] = useState<SessionSnapshot>(() => oenexaSessionStore.getSnapshot());
   const navigate = useNavigate();
@@ -15,8 +22,9 @@ export const useAuth = () => {
   useEffect(() => {
     const unsubscribe = oenexaSessionStore.subscribe(setSession);
     const currentToken = oenexaSessionStore.getAccessToken();
+    const initialSnap = oenexaSessionStore.getSnapshot();
 
-    // Hydrate profile if token exists or BFF cookie session exists in live browser environments
+    // Hydrate profile if token exists or HttpOnly PQ cookie session exists in live browser environments
     if (typeof window !== 'undefined' && import.meta.env?.MODE !== 'test') {
       const headers: Record<string, string> = {};
       if (currentToken) {
@@ -28,10 +36,12 @@ export const useAuth = () => {
           const data = await res.json();
           oenexaSessionStore.setSession(
             currentToken,
-            data.email || session.email || null,
-            data.username || session.username || (data.email ? data.email.split('@')[0] : 'User'),
+            data.email || initialSnap.email || null,
+            data.username || initialSnap.username || (data.email ? data.email.split('@')[0] : 'User'),
             Array.isArray(data.roles) ? data.roles : ['ROLE_USER'],
-            data.kycTier || data.kyc_tier || null
+            data.kycTier || data.kyc_tier || null,
+            data.pqKeyFingerprint || initialSnap.pqKeyFingerprint || null,
+            data.authMethod || initialSnap.authMethod || null
           );
         })
         .catch(() => {
@@ -47,10 +57,19 @@ export const useAuth = () => {
       email?: string | null,
       user?: string | null,
       _refreshToken?: string | null,
-      redirectPath?: string
+      redirectPath?: string,
+      pqMeta?: QuantumSessionMeta
     ) => {
       const resolvedUser = user || (email ? email.split('@')[0] : 'User');
-      oenexaSessionStore.setSession(token, email || null, resolvedUser);
+      oenexaSessionStore.setSession(
+        token,
+        email || null,
+        resolvedUser,
+        pqMeta?.roles ?? ['ROLE_USER'],
+        pqMeta?.kycTier ?? null,
+        pqMeta?.pqKeyFingerprint ?? null,
+        pqMeta?.authMethod ?? null
+      );
 
       if (email && typeof window !== 'undefined' && window.localStorage) {
         localStorage.setItem('oenexa_email', email);
@@ -68,13 +87,16 @@ export const useAuth = () => {
   );
 
   const logout = useCallback(() => {
+    const token = oenexaSessionStore.getAccessToken();
     oenexaSessionStore.clear();
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.removeItem('oenexa_email');
       localStorage.removeItem('oenexa_username');
     }
     if (typeof fetch === 'function' && import.meta.env?.MODE !== 'test') {
-      fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+      const headers: Record<string, string> = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      fetch('/api/v1/auth/logout', { method: 'POST', headers, credentials: 'include' }).catch(() => {});
     }
     navigate('/login');
   }, [navigate]);
@@ -85,6 +107,8 @@ export const useAuth = () => {
     username: session.username,
     roles: session.roles,
     kycTier: session.kycTier,
+    pqKeyFingerprint: session.pqKeyFingerprint,
+    authMethod: session.authMethod,
     login,
     logout,
   };
