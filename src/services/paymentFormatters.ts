@@ -106,11 +106,14 @@ export function formatMinorCurrency(minorStr: string, currency = 'EUR', decimals
 }
 
 export function formatNanoOnxc(nanoStr: string | null | undefined, decimals = 4): string {
-  if (!nanoStr) return '0.0000';
+  if (!nanoStr) return decimals <= 0 ? '0' : `0.${'0'.repeat(decimals)}`;
   const raw = BigInt(nanoStr);
   const negative = raw < 0n;
   const abs = negative ? -raw : raw;
   const whole = abs / 1_000_000_000n;
+  if (decimals <= 0) {
+    return `${negative ? '-' : ''}${whole.toString()}`;
+  }
   const frac = (abs % 1_000_000_000n).toString().padStart(9, '0').slice(0, decimals);
   return `${negative ? '-' : ''}${whole.toString()}.${frac}`;
 }

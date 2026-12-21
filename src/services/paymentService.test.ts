@@ -26,6 +26,7 @@ describe('PaymentServiceClient & Formatting Helpers', () => {
     expect(formatMinorCurrency('999', 'GBP')).toBe('£9.99');
     expect(formatMinorCurrency('1500', 'JPY', 0)).toBe('JPY 1500');
     expect(formatNanoOnxc('99850000000')).toBe('99.8500');
+    expect(formatNanoOnxc('47347525000000000', 0)).toBe('47347525');
     expect(formatNanoOnxc('-1500000000')).toBe('-1.5000');
     expect(formatNanoOnxc(null)).toBe('0.0000');
     expect(formatBpsPercent('15')).toBe('0.15%');
