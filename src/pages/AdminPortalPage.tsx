@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { oenexaNodeService, type OenexaChainInfo } from '../services/oenexaNodeService';
+import { PaymentAdminPanel } from '../components/payments/PaymentAdminPanel';
 
 const ADMIN_ROLES = new Set(['ADMIN', 'ROLE_ADMIN', 'SUPER_ADMIN', 'ROLE_SUPER_ADMIN']);
 
@@ -165,6 +166,8 @@ export const AdminPortalPage: React.FC = () => {
                 </Link>
               </section>
             </div>
+
+            <PaymentAdminPanel />
 
             <section className="p-5 rounded-xl bg-[var(--ox-bg-surface,#151922)] border border-[var(--ox-border-subtle,#232b3b)] space-y-3">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--ox-text-secondary,#8c9ba8)]">

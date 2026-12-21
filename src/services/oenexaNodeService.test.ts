@@ -177,4 +177,67 @@ describe('OenexaNodeService Suite', () => {
     expect(health.status).toBe('ONLINE');
     expect(health.url).toBe('http://127.0.0.1:8545');
   });
+
+  it('verifies finalized ONXC payment via onxc_verifyPayment and queries address transactions', async () => {
+    global.fetch = vi.fn().mockImplementation(async (_url, init) => {
+      const body = JSON.parse(String(init?.body || '{}'));
+      if (body.method === 'onxc_verifyPayment') {
+        return {
+          ok: true,
+          json: async () => ({
+            jsonrpc: '2.0',
+            id: body.id,
+            result: {
+              verified: true,
+              finalized: true,
+              status: 'VERIFIED',
+              tx_hash: '0x' + 'aa'.repeat(32),
+              amount_nano_onxc: '25000000000',
+              block_height: 44,
+              confirmations: 3,
+              memo_utf8: 'pi_test_1',
+            },
+          }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          jsonrpc: '2.0',
+          id: body.id,
+          result: [
+            {
+              hash: '0x' + 'aa'.repeat(32),
+              type: 1,
+              direction: 'INBOUND',
+              status: '0x1',
+              nonce: 0,
+              from: '0x' + '11'.repeat(32),
+              to: '0x' + '22'.repeat(32),
+              amount_nano_onxc: '25000000000',
+              amount_onxc: 25,
+              block_height: 44,
+              confirmations: 3,
+              timestamp: 1760000000,
+              memo_utf8: 'pi_test_1',
+            },
+          ],
+        }),
+      } as Response;
+    });
+
+    const verified = await service.verifyPayment({
+      tx_hash: '0x' + 'aa'.repeat(32),
+      expected_to: '0x' + '22'.repeat(32),
+      min_amount_nano: '25000000000',
+      expected_memo_utf8: 'pi_test_1',
+    });
+    expect(verified.verified).toBe(true);
+    expect(verified.block_height).toBe(44);
+
+    const txs = await service.getAddressTransactions('0x' + '22'.repeat(32), 10);
+    expect(txs).toHaveLength(1);
+    expect(txs[0].direction).toBe('INBOUND');
+    expect(txs[0].memo_utf8).toBe('pi_test_1');
+  });
 });

@@ -81,14 +81,67 @@ export interface OenexaTurnstileStatus {
   shielded_pool_onxc: number;
 }
 
+export interface OenexaPaymentVerification {
+  verified: boolean;
+  finalized: boolean;
+  status: string;
+  reason?: string;
+  tx_hash: string;
+  from?: string;
+  to?: string;
+  amount_nano_onxc?: string;
+  amount_onxc?: number;
+  block_height?: number;
+  block_hash?: string;
+  confirmations: number;
+  memo_hex?: string;
+  memo_utf8?: string;
+  timestamp?: number;
+}
+
+export interface OenexaAddressTx {
+  hash: string;
+  type: number;
+  direction: 'INBOUND' | 'OUTBOUND' | 'SELF';
+  status: string;
+  nonce: number;
+  from: string;
+  to: string;
+  amount_nano_onxc: string;
+  amount_onxc: number;
+  block_height: number;
+  block_hash?: string;
+  confirmations: number;
+  timestamp: number;
+  memo_hex?: string;
+  memo_utf8?: string;
+}
+
+export interface OenexaTxReceipt {
+  transactionHash: string;
+  transactionIndex: string;
+  blockHash: string;
+  blockNumber: string;
+  from: string;
+  to?: string;
+  gasUsed: string;
+  effectiveGasPrice: string;
+  status: string;
+  error?: string;
+}
+
 export class OenexaNodeService {
   private rpcUrl: string;
 
   constructor(rpcUrl?: string) {
+    const isRemoteBrowser =
+      typeof window !== 'undefined' &&
+      Boolean(window.location?.hostname) &&
+      !['localhost', '127.0.0.1'].includes(window.location.hostname);
     this.rpcUrl =
       rpcUrl ||
       (typeof import.meta !== 'undefined' && import.meta.env?.VITE_OENEXA_NODE_URL) ||
-      'http://127.0.0.1:8545';
+      (isRemoteBrowser ? '/rpc' : 'http://127.0.0.1:8545');
   }
 
   public setRpcUrl(url: string) {
@@ -175,6 +228,30 @@ export class OenexaNodeService {
 
   public async estimateFee(): Promise<OenexaFeeEstimate> {
     return this.callJsonRpc<OenexaFeeEstimate>('onxc_feeEstimate', []);
+  }
+
+  public async verifyPayment(params: {
+    tx_hash: string;
+    expected_to: string;
+    min_amount_nano: string;
+    expected_memo_utf8?: string;
+    expected_memo_hex?: string;
+    min_confirmations?: number;
+  }): Promise<OenexaPaymentVerification> {
+    return this.callJsonRpc<OenexaPaymentVerification>('onxc_verifyPayment', [params]);
+  }
+
+  public async getAddressTransactions(address: string, limit = 25): Promise<OenexaAddressTx[]> {
+    const list = await this.callJsonRpc<OenexaAddressTx[]>('onxc_getAddressTransactions', [address, limit]);
+    return Array.isArray(list) ? list : [];
+  }
+
+  public async getTransactionReceipt(txHash: string): Promise<OenexaTxReceipt | null> {
+    return this.callJsonRpc<OenexaTxReceipt | null>('onxc_getTransactionReceipt', [txHash]);
+  }
+
+  public async getTransactionByHash(txHash: string): Promise<OenexaTxInfo | null> {
+    return this.callJsonRpc<OenexaTxInfo | null>('onxc_getTransactionByHash', [txHash]);
   }
 
   public async checkNodeHealth(): Promise<{ status: 'ONLINE' | 'OFFLINE'; url: string; height?: number }> {

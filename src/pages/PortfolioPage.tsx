@@ -104,7 +104,13 @@ export const PortfolioPage: React.FC = () => {
               Real-time portfolio valuation calculated against live spot feeds &amp; ONXC L1 telemetry.
             </p>
           </div>
-          <div className="flex items-center space-x-2 sm:space-x-3 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            <Link
+              to="/buy"
+              className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#0ECB81] text-black font-extrabold text-xs hover:bg-emerald-400 transition-colors shadow-md text-center"
+            >
+              Buy ONXC
+            </Link>
             <button
               type="button"
               onClick={handleQuickDeposit}

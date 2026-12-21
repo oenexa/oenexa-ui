@@ -14,6 +14,7 @@ import { DocsPortalPage } from './pages/DocsPortalPage';
 import PrimePage from './pages/PrimePage';
 import EarnPage from './pages/EarnPage';
 import ProofOfReservesPage from './pages/ProofOfReservesPage';
+import BuyOnxcPage from './pages/BuyOnxcPage';
 
 function App() {
   return (
@@ -43,6 +44,12 @@ function App() {
             {/* Real-time Portfolio & Balances */}
             <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="/wallet" element={<PortfolioPage />} />
+
+            {/* ONXC Fiat On-Ramp & Tri-Rail Payment System */}
+            <Route path="/buy" element={<BuyOnxcPage defaultTab="onramp" />} />
+            <Route path="/buy-crypto" element={<BuyOnxcPage defaultTab="onramp" />} />
+            <Route path="/pay" element={<BuyOnxcPage defaultTab="merchant" />} />
+            <Route path="/payments" element={<BuyOnxcPage defaultTab="merchant" />} />
 
             {/* Authentication */}
             <Route path="/login" element={<Login />} />

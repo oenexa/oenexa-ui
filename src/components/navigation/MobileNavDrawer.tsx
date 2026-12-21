@@ -74,6 +74,13 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               Earn Vaults
             </Link>
             <Link
+              to="/buy"
+              onClick={onClose}
+              className="px-3 py-2 rounded-xl hover:bg-[#141820] text-[#0ECB81] hover:text-[#00F0FF] transition-colors"
+            >
+              Buy ONXC &amp; Pay Gateway
+            </Link>
+            <Link
               to="/portfolio"
               onClick={onClose}
               className="px-3 py-2 rounded-xl hover:bg-[#141820] text-slate-200 hover:text-[#00F0FF] transition-colors"

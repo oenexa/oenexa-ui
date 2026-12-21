@@ -5,6 +5,20 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    proxy: {
+      '/health': { target: 'http://127.0.0.1:8086', changeOrigin: true },
+      '/api/v1/onramp': { target: 'http://127.0.0.1:8086', changeOrigin: true },
+      '/api/v1/pay': { target: 'http://127.0.0.1:8086', changeOrigin: true },
+      '/api/pay': { target: 'http://127.0.0.1:8086', changeOrigin: true },
+      '/api/v1/webhooks': { target: 'http://127.0.0.1:8086', changeOrigin: true },
+      '/rpc': {
+        target: 'http://127.0.0.1:8545',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/rpc/, ''),
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

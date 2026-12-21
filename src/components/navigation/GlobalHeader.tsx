@@ -131,6 +131,16 @@ export const GlobalHeader: React.FC<HeaderProps> = ({
               Earn
             </Link>
 
+            <Link
+              to="/pay"
+              onClick={closeAll}
+              className={`px-2.5 py-1.5 rounded-lg transition-colors hover:text-white ${
+                location.pathname === '/pay' || location.pathname === '/buy' ? 'text-[#00F0FF]' : ''
+              }`}
+            >
+              Pay
+            </Link>
+
             <div className="relative">
               <button
                 type="button"

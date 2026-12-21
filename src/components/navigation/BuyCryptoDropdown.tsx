@@ -87,7 +87,7 @@ export const BuyCryptoDropdown: React.FC<BuyCryptoDropdownProps> = ({ onClose })
       <div className="col-span-7 flex flex-col justify-between space-y-2">
         <div className="space-y-1">
           <Link
-            to="/portfolio"
+            to={`/buy?rail=CARD&currency=${selectedFiat.code}`}
             onClick={onClose}
             className="flex items-start space-x-3 p-2 rounded-xl hover:bg-[#141820] transition-colors group"
           >
@@ -108,7 +108,7 @@ export const BuyCryptoDropdown: React.FC<BuyCryptoDropdownProps> = ({ onClose })
           </Link>
 
           <Link
-            to="/portfolio"
+            to="/buy?rail=SEPA_INSTANT&currency=EUR"
             onClick={onClose}
             className="flex items-start space-x-3 p-2 rounded-xl hover:bg-[#141820] transition-colors group"
           >
@@ -119,17 +119,17 @@ export const BuyCryptoDropdown: React.FC<BuyCryptoDropdownProps> = ({ onClose })
               <div className="font-bold text-white group-hover:text-[#0ECB81] transition-colors flex items-center space-x-1.5">
                 <span>Bank Deposit</span>
                 <span className="px-1.5 py-0.2 bg-[#0ECB81]/15 text-[#0ECB81] text-[9px] rounded font-mono font-bold">
-                  SEPA / Wire 0% Fee
+                  SEPA 0.15% · EPC QR
                 </span>
               </div>
               <p className="text-[11px] text-[#848E9C]">
-                Instant SEPA EUR and Fedwire USD on-ramp directly to exchange balance
+                Instant SEPA EUR on-ramp with EPC069-12 QR directly to ONXC Layer-1
               </p>
             </div>
           </Link>
 
           <Link
-            to="/portfolio"
+            to="/pay"
             onClick={onClose}
             className="flex items-start space-x-3 p-2 rounded-xl hover:bg-[#141820] transition-colors group"
           >
@@ -138,10 +138,10 @@ export const BuyCryptoDropdown: React.FC<BuyCryptoDropdownProps> = ({ onClose })
             </div>
             <div>
               <div className="font-bold text-white group-hover:text-white transition-colors">
-                P2P Express Trading
+                Tri-Rail Merchant Pay
               </div>
               <p className="text-[11px] text-[#848E9C]">
-                Zero-fee local bank transfers with verified institutional merchants
+                Accept ONXC L1 (0.10%), SEPA Instant &amp; Card with on-chain finality verification
               </p>
             </div>
           </Link>
