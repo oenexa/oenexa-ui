@@ -70,6 +70,8 @@ jobs:
         uses: appleboy/ssh-action@v1.2.5
         env:
           SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_ACTOR: ${{ github.actor }}
         if: env.SSH_KEY != ''
         with:
           host: ${{ secrets.SERVER_HOST || '62.210.92.60' }}
@@ -78,17 +80,21 @@ jobs:
           port: 22
           timeout: 60s
           command_timeout: 10m
+          envs: GHCR_TOKEN,GHCR_ACTOR
           script: |
             set -e
             echo "Deploying OENEXA UI on VPS (62.210.92.60)..."
-            if [ -d "/opt/oenexa/src/oenexa-ui" ]; then
-              cd /opt/oenexa/src/oenexa-ui
-              git fetch origin main
-              git reset --hard origin/main
+            cd /opt/oenexa/services/oenexa-ui
+            if [ -n "$GHCR_TOKEN" ]; then
+              echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_ACTOR" --password-stdin || true
             fi
-            cd /opt/oenexa
-            docker compose build oenexa-ui
-            docker compose up -d --no-deps oenexa-ui
+            if ! docker compose pull oenexa-ui; then
+              if [ -d "./src/.git" ]; then
+                git -C ./src fetch origin main && git -C ./src reset --hard origin/main
+              fi
+              docker compose build oenexa-ui
+            fi
+            docker compose up -d --no-deps --force-recreate oenexa-ui
             docker compose ps oenexa-ui
 
       - name: Report missing SSH secret
