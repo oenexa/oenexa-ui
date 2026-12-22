@@ -202,7 +202,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
   const [senderIban, setSenderIban] = useState<string>('');
   const [bankReceipt, setBankReceipt] = useState<BankDepositReceipt | null>(null);
 
-  const { isVerified, isTier2OrAbove, isKycModalOpen, openKycModal, closeKycModal } = useKyc();
+  const { isVerified, isTier2OrAbove, isKycModalOpen, openKycModal, closeKycModal } = useKyc(isOpen);
 
   // Load bank instructions whenever fiat currency or rail changes
   useEffect(() => {
@@ -215,7 +215,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, onClose, def
 
   // Synchronize crypto default selection when modal opens
   useEffect(() => {
-    if (defaultCurrency && SUPPORTED_ASSETS[defaultCurrency]) {
+    if (isOpen && defaultCurrency && SUPPORTED_ASSETS[defaultCurrency]) {
       setCurrency(defaultCurrency);
       setNetworkId(SUPPORTED_ASSETS[defaultCurrency].networks[0].id);
       setDepositAmount(defaultCurrency === 'USDT' ? '5000' : '1');

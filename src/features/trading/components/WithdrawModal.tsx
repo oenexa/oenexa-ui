@@ -243,7 +243,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
   onClose,
   defaultCurrency = 'USDT',
 }) => {
-  const { kycOverview, dailyLimit, remainingDailyLimit, isVerified, isTier2OrAbove, isKycModalOpen, openKycModal, closeKycModal } = useKyc();
+  const { kycOverview, dailyLimit, remainingDailyLimit, isVerified, isTier2OrAbove, isKycModalOpen, openKycModal, closeKycModal } = useKyc(isOpen);
 
   // Method tab: 'crypto' or 'bank'
   const [withdrawMethod, setWithdrawMethod] = useState<'crypto' | 'bank'>('crypto');
@@ -302,20 +302,22 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({
 
   // Sync default KYC legal name when overview is loaded
   useEffect(() => {
+    if (!isOpen) return;
     if (kycOverview?.legalName) {
       setBeneficiaryName(kycOverview.legalName);
     } else if (!beneficiaryName) {
       setBeneficiaryName('Alexander Vance');
     }
-  }, [kycOverview, beneficiaryName]);
+  }, [isOpen, kycOverview, beneficiaryName]);
 
   // Adjust default network when changing crypto asset
   useEffect(() => {
+    if (!isOpen) return;
     const asset = SUPPORTED_ASSETS[selectedCurrency];
     if (asset && asset.networks.length > 0) {
       setSelectedNetworkId(asset.networks[0].id);
     }
-  }, [selectedCurrency]);
+  }, [isOpen, selectedCurrency]);
 
   if (!isOpen) return null;
 

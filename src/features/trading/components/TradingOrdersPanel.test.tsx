@@ -1,9 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '../../../contexts/ThemeContext';
 import { TradingOrdersPanel } from './TradingOrdersPanel';
+
+const flushAsyncEffects = async () => {
+  await act(async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  });
+};
 
 describe('TradingOrdersPanel Component Suite', () => {
   it('renders tabs and defaults to open orders view', async () => {
@@ -14,6 +20,7 @@ describe('TradingOrdersPanel Component Suite', () => {
         </ThemeProvider>
       </MemoryRouter>
     );
+    await flushAsyncEffects();
 
     expect(screen.getByRole('button', { name: /Open Orders/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Order History/i })).toBeInTheDocument();
@@ -28,6 +35,7 @@ describe('TradingOrdersPanel Component Suite', () => {
         </ThemeProvider>
       </MemoryRouter>
     );
+    await flushAsyncEffects();
 
     // Switch to Order History
     const historyTab = screen.getByRole('button', { name: /Order History/i });
@@ -51,7 +59,7 @@ describe('TradingOrdersPanel Component Suite', () => {
     });
   });
 
-  it('displays proof of reserves tab with cryptographic verification', () => {
+  it('displays proof of reserves tab with cryptographic verification', async () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
@@ -59,6 +67,7 @@ describe('TradingOrdersPanel Component Suite', () => {
         </ThemeProvider>
       </MemoryRouter>
     );
+    await flushAsyncEffects();
 
     const reservesTab = screen.getByRole('button', { name: /1:1 Proof of Reserves/i });
     fireEvent.click(reservesTab);
