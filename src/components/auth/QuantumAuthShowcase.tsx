@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Cpu, KeyRound, Lock, RefreshCw, ShieldCheck } from 'lucide-react';
+import React from 'react';
+import { KeyRound, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { PqHandshakeData } from '../../services/quantumAuthService';
-import { shortenHex } from '../../services/paymentFormatters';
 
 interface QuantumAuthShowcaseProps {
   handshake: PqHandshakeData | null;
@@ -16,147 +15,96 @@ export const QuantumAuthShowcase: React.FC<QuantumAuthShowcaseProps> = ({
   onRefreshHandshake,
   mode,
 }) => {
-  const [inspectOpen, setInspectOpen] = useState(false);
+  const isLogin = mode === 'login';
 
   return (
-    <aside className="rounded-3xl bg-gradient-to-br from-[#0E1520] via-[#0B1018] to-[#080B10] border border-[#1E2736] p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-2xl">
-      <div className="space-y-5">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00F0FF]/10 border border-[#00F0FF]/35 text-[#00F0FF] text-[11px] font-mono font-bold">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>NIST FIPS 203 &amp; FIPS 204 POST-QUANTUM AUTH</span>
+    <aside className="flex h-full flex-col justify-between gap-8 rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-[#101925] via-[#0B1018] to-[#080B10] p-6 shadow-2xl sm:p-8">
+      <div>
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1.5 text-[11px] font-semibold text-cyan-200">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Account security</span>
         </div>
 
-        <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
-            {mode === 'signup'
-              ? 'Built to survive quantum decryption from day one.'
-              : 'Zero-plaintext, lattice-sealed authentication.'}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#9AA4B2] mt-2 leading-relaxed">
-            Every sign-in and account registration on OENEXA is protected end-to-end with NIST-standardized
-            post-quantum lattice cryptography—matching our Layer-1 blockchain security model.
-          </p>
-        </div>
+        <h2 className="max-w-lg text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">
+          {isLogin ? 'A clear way back into your account.' : 'Start with an account you can secure.'}
+        </h2>
+        <p className="mt-3 max-w-lg text-sm leading-6 text-slate-400">
+          {isLogin
+            ? 'Use your password or encrypted quantum identity key. If your account requires another factor, we’ll ask for it during sign-in.'
+            : handshake
+              ? 'Choose an individual or institutional account, set a strong password, and choose whether to download an encrypted key backup.'
+              : 'Choose an individual or institutional account and set a strong password. Quantum key options appear when the server handshake is available.'}
+        </p>
 
-        {/* Live Negotiated Handshake Card */}
-        <div
-          data-testid="pq-handshake-card"
-          className="rounded-2xl bg-[#090C11] border border-[#1F2633] p-4 space-y-3"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-white">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  handshake ? 'bg-[#0ECB81] animate-pulse' : 'bg-amber-400'
-                }`}
-              />
-              <span>
-                {handshake
-                  ? 'ML-KEM-768 Tunnel Ready'
-                  : handshakeLoading
-                    ? 'Negotiating Quantum Handshake...'
-                    : 'Local Fallback Mode'}
+        <section aria-labelledby="handshake-heading" className="mt-7 rounded-2xl border border-white/10 bg-[#080C12]/80 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className={`grid h-9 w-9 place-items-center rounded-xl ${handshake ? 'bg-emerald-300/10 text-emerald-300' : 'bg-white/5 text-slate-400'}`}>
+                <LockKeyhole className="h-4 w-4" aria-hidden="true" />
               </span>
+              <div>
+                <h3 id="handshake-heading" className="text-sm font-semibold text-white">Sign-in connection</h3>
+                <p className="mt-0.5 text-xs text-slate-400" aria-live="polite">
+                  {handshake
+                    ? 'Post-quantum handshake available'
+                    : handshakeLoading
+                      ? 'Checking available protection…'
+                      : 'Standard sign-in available'}
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={onRefreshHandshake}
               disabled={handshakeLoading}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#141923] border border-[#252C3A] text-[11px] text-[#9AA4B2] hover:text-white cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-slate-300 transition hover:border-cyan-200/30 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:cursor-wait disabled:opacity-60"
             >
-              <RefreshCw className={`w-3 h-3 ${handshakeLoading ? 'animate-spin' : ''}`} />
-              <span>Rotate</span>
+              <RefreshCw className={`h-3.5 w-3.5 ${handshakeLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Refresh
             </button>
           </div>
-
-          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-            <div className="p-2.5 rounded-xl bg-[#0F141D] border border-[#1F2633]">
-              <div className="text-[10px] text-[#848E9C] uppercase">Key Encapsulation</div>
-              <div className="text-[#00F0FF] font-bold mt-0.5">{handshake?.kemAlgorithm || 'ML-KEM-768'}</div>
-              <div className="text-[10px] text-[#848E9C]">1,184 B Lattice PubKey</div>
-            </div>
-            <div className="p-2.5 rounded-xl bg-[#0F141D] border border-[#1F2633]">
-              <div className="text-[10px] text-[#848E9C] uppercase">Identity &amp; Session</div>
-              <div className="text-[#0ECB81] font-bold mt-0.5">{handshake?.sigAlgorithm || 'ML-DSA-65'}</div>
-              <div className="text-[10px] text-[#848E9C]">3,309 B PQ Signature</div>
-            </div>
-          </div>
-
           {handshake && (
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => setInspectOpen((v) => !v)}
-                className="inline-flex items-center gap-1 text-[11px] text-[#00F0FF] hover:underline cursor-pointer"
-              >
-                {inspectOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                <span>{inspectOpen ? 'Hide live parameters' : 'Inspect active PQ parameters'}</span>
-              </button>
-              {inspectOpen && (
-                <div className="mt-2 p-2.5 rounded-xl bg-[#06080C] border border-[#1F2633] font-mono text-[10px] text-slate-300 space-y-1 break-all">
-                  <div>
-                    <span className="text-[#848E9C]">Server Key ID: </span>
-                    <span className="text-white">{handshake.keyId}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#848E9C]">Challenge ID: </span>
-                    <span className="text-white">{handshake.challengeId}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#848E9C]">Nonce (32B): </span>
-                    <span className="text-[#00F0FF]">{shortenHex(`0x${handshake.challengeNonceHex}`, 14, 10)}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#848E9C]">KDF: </span>
-                    <span>{handshake.kdf}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* 4 Clear Security Pillars */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          {[
-            {
-              icon: <Lock className="w-4 h-4 text-[#00F0FF]" />,
-              title: 'HNDL Immune Envelope',
-              desc: 'Credentials are sealed with ML-KEM-768 + AES-256-GCM before leaving your browser.',
-            },
-            {
-              icon: <KeyRound className="w-4 h-4 text-[#0ECB81]" />,
-              title: 'ML-DSA-65 Key Identity',
-              desc: 'Your personal post-quantum key signs challenges for passwordless login.',
-            },
-            {
-              icon: <Cpu className="w-4 h-4 text-purple-400" />,
-              title: 'Zero-Knowledge Vault',
-              desc: 'Private keys are encrypted client-side (310k PBKDF2 + AES-GCM). Never exposed.',
-            },
-            {
-              icon: <ShieldCheck className="w-4 h-4 text-amber-400" />,
-              title: 'PQ-Signed Sessions',
-              desc: 'Sessions are signed with ML-DSA-65 and stored in HttpOnly SameSite=Strict cookies.',
-            },
-          ].map((item) => (
-            <div key={item.title} className="p-3.5 rounded-xl bg-[#090C11]/90 border border-[#1F2633] space-y-1">
-              <div className="flex items-center gap-2 font-bold text-white">
-                {item.icon}
-                <span>{item.title}</span>
+            <dl className="mt-4 grid grid-cols-1 gap-2 border-t border-white/10 pt-4 text-xs sm:grid-cols-2">
+              <div className="rounded-xl bg-white/[0.03] p-3">
+                <dt className="text-slate-500">Key exchange</dt>
+                <dd className="mt-1 break-all font-mono font-semibold text-cyan-200">{handshake.kemAlgorithm}</dd>
               </div>
-              <p className="text-[11px] text-[#848E9C] leading-relaxed">{item.desc}</p>
-            </div>
-          ))}
-        </div>
+              <div className="rounded-xl bg-white/[0.03] p-3">
+                <dt className="text-slate-500">Signature algorithm</dt>
+                <dd className="mt-1 break-all font-mono font-semibold text-emerald-200">{handshake.sigAlgorithm}</dd>
+              </div>
+              <div className="rounded-xl bg-white/[0.03] p-3 sm:col-span-2">
+                <dt className="text-slate-500">Handshake key ID</dt>
+                <dd className="mt-1 break-all font-mono text-slate-200">{handshake.keyId}</dd>
+              </div>
+            </dl>
+          )}
+        </section>
       </div>
 
-      <div className="pt-4 border-t border-[#1F2633] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#848E9C] font-mono">
-        <span>NIST Level 3 · 192-bit PQ</span>
-        <span>•</span>
-        <span>Zero LocalStorage JWT</span>
-        <span>•</span>
-        <span>Anti-Replay Nonce Guard</span>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
+            <ShieldCheck className="h-4 w-4 text-cyan-200" aria-hidden="true" />
+            {isLogin ? 'Sign-in options' : 'Account setup'}
+          </div>
+          <p className="text-xs leading-5 text-slate-400">
+            {isLogin ? 'Password, an encrypted key file, and an account-specific authenticator step.' : 'Email, account type, password, and optional key backup.'}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
+            <KeyRound className="h-4 w-4 text-emerald-200" aria-hidden="true" />
+            {isLogin ? 'Keep your key private' : handshake ? 'Recovery is your choice' : 'Account details'}
+          </div>
+          <p className="text-xs leading-5 text-slate-400">
+            {isLogin
+              ? 'Only select a key file you created and stored securely.'
+              : handshake
+                ? 'Store any downloaded recovery file somewhere private and protected.'
+                : 'Use an email address you can access to manage your account.'}
+          </p>
+        </div>
       </div>
     </aside>
   );

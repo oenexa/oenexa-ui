@@ -32,7 +32,7 @@ export const Signup: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [referralCode, setReferralCode] = useState('');
   const [showReferral, setShowReferral] = useState(false);
-  const [downloadKeyBackup, setDownloadKeyBackup] = useState(true);
+  const [downloadKeyBackup, setDownloadKeyBackup] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [agreedToRisk, setAgreedToRisk] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,20 +69,23 @@ export const Signup: React.FC = () => {
 
   useEffect(() => {
     void loadHandshake();
-    void regenerateIdentity();
   }, [loadHandshake, regenerateIdentity]);
+
+  useEffect(() => {
+    if (!handshake) {
+      setPqIdentity(null);
+      return;
+    }
+    void regenerateIdentity();
+  }, [handshake, regenerateIdentity]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     const trimmed = identifier.trim();
-    if (!trimmed) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setError('Please provide a valid work or personal email address.');
-      return;
-    }
-    if (trimmed.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError('Please enter a valid RFC-compliant email address.');
       return;
     }
     if (accountType === 'institutional' && !legalName.trim()) {
@@ -98,16 +101,16 @@ export const Signup: React.FC = () => {
       return;
     }
     if (!agreedToTerms || !agreedToRisk) {
-      setError('You must accept the Terms of Service and Institutional Risk Disclosures.');
+      setError('Please accept the Terms of Service and acknowledge the risks of digital asset transactions.');
       return;
     }
 
     setIsLoading(true);
     try {
-      const email = trimmed.includes('@') ? trimmed.toLowerCase() : `${trimmed.toLowerCase()}@oenexa.com`;
-      const baseUser = trimmed.includes('@') ? trimmed.split('@')[0] : trimmed;
-      const sanitized = baseUser.replace(/[^a-zA-Z0-9._-]/g, '') || `trader_${Date.now().toString().slice(-4)}`;
-      const username = sanitized.length >= 3 ? sanitized : `${sanitized}_trader`;
+      const email = trimmed.toLowerCase();
+      const localPart = email.split('@')[0];
+      const sanitized = localPart.replace(/[^a-zA-Z0-9._-]/g, '');
+      const username = sanitized.length >= 3 ? sanitized : `${sanitized}trader`;
 
       const payload = {
         username,
@@ -162,27 +165,28 @@ export const Signup: React.FC = () => {
           </Link>
         </>
       }
-      footerText="Protected by NIST FIPS 203 ML-KEM-768 & FIPS 204 ML-DSA-65 · MiCA & ISO 27001 Aligned"
+      footerText="OENEXA account registration"
     >
-      <div className="lg:col-span-6 bg-[#0D1117] border border-[#1F2633] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+      <section className="space-y-5 rounded-[1.75rem] border border-white/10 bg-[#0D1117]/95 p-5 shadow-2xl shadow-black/30 sm:p-8 lg:col-span-6">
         <div>
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-2xl font-black text-white tracking-tight">Create Account</h1>
-            <span className="inline-flex items-center gap-1 text-[10px] uppercase font-mono font-bold px-2.5 py-1 rounded-full bg-[#00F0FF]/10 border border-[#00F0FF]/35 text-[#00F0FF]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Create your account</h1>
+            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase ${handshake ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-300'}`}>
               <ShieldCheck className="w-3 h-3" />
-              PQ Vault Ready
+              {handshake ? 'Quantum key available' : handshakeLoading ? 'Checking account setup' : 'Standard account setup'}
             </span>
           </div>
-          <p className="text-xs text-[#848E9C] mt-1.5 leading-relaxed">
-            Open a quantum-secure account protected by ML-KEM-768 key exchange and a personal ML-DSA-65 identity key.
+          <p className="mt-2 text-sm leading-6 text-slate-400">
+            Create an individual or institutional account with an email address and a password you control.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#090C11] border border-[#1F2633] rounded-xl">
+        <div role="group" aria-label="Account type" className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-[#090C11] p-1">
           <button
             type="button"
+            aria-pressed={accountType === 'individual'}
             onClick={() => setAccountType('individual')}
-            className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+            className={`min-h-10 rounded-lg px-2 py-2 text-xs font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
               accountType === 'individual' ? 'bg-white text-black shadow-sm' : 'text-[#848E9C] hover:text-white'
             }`}
           >
@@ -190,8 +194,9 @@ export const Signup: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={accountType === 'institutional'}
             onClick={() => setAccountType('institutional')}
-            className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+            className={`min-h-10 rounded-lg px-2 py-2 text-xs font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
               accountType === 'institutional' ? 'bg-white text-black shadow-sm' : 'text-[#848E9C] hover:text-white'
             }`}
           >
@@ -200,53 +205,61 @@ export const Signup: React.FC = () => {
         </div>
 
         {error && (
-          <div role="alert" className="p-3 rounded-xl bg-[#F6465D]/10 border border-[#F6465D]/35 text-xs text-[#F6465D]">
+          <div role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-sm text-rose-200">
             {error}
           </div>
         )}
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5 text-xs">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" aria-busy={isLoading}>
           {accountType === 'institutional' && (
             <>
               <div>
-                <label className="block text-[#9AA4B2] font-semibold mb-1 uppercase tracking-wider text-[11px]">
+                <label htmlFor="signup-legal-name" className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#9AA4B2]">
                   Legal Entity Name *
                 </label>
                 <input
+                  id="signup-legal-name"
                   type="text"
+                  autoComplete="organization"
                   required
                   value={legalName}
                   onChange={(e) => setLegalName(e.target.value)}
                   placeholder="e.g. Apex Alpha Capital LLC"
-                  className="w-full bg-[#090C11] border border-[#1F2633] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#848E9C]/60 focus:outline-none focus:border-[#00F0FF]"
+                  className="w-full rounded-xl border border-white/10 bg-[#090C11] px-3.5 py-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-cyan-300 focus:ring-4 focus:ring-cyan-300/10"
                 />
               </div>
               <div>
-                <label className="block text-[#9AA4B2] font-semibold mb-1 uppercase tracking-wider text-[11px]">
+                <label htmlFor="signup-registration-number" className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#9AA4B2]">
                   Commercial Registration / LEI
                 </label>
                 <input
+                  id="signup-registration-number"
                   type="text"
+                  autoComplete="off"
                   value={entityRegNumber}
                   onChange={(e) => setEntityRegNumber(e.target.value)}
                   placeholder="e.g. 5493001KJTIIGC8Y1R12"
-                  className="w-full bg-[#090C11] border border-[#1F2633] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#848E9C]/60 focus:outline-none focus:border-[#00F0FF]"
+                  className="w-full rounded-xl border border-white/10 bg-[#090C11] px-3.5 py-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-cyan-300 focus:ring-4 focus:ring-cyan-300/10"
                 />
               </div>
             </>
           )}
 
           <div>
-            <label className="block text-[#9AA4B2] font-semibold mb-1 uppercase tracking-wider text-[11px]">
-              Work or Personal Email *
+            <label htmlFor="signup-email" className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#9AA4B2]">
+              Email address *
             </label>
             <input
-              type="text"
+              id="signup-email"
+              type="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="name@domain.com"
-              className="w-full bg-[#090C11] border border-[#1F2633] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#848E9C]/60 focus:outline-none focus:border-[#00F0FF]"
+              className="w-full rounded-xl border border-white/10 bg-[#090C11] px-3.5 py-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-cyan-300 focus:ring-4 focus:ring-cyan-300/10"
             />
           </div>
 
@@ -256,6 +269,7 @@ export const Signup: React.FC = () => {
             showPassword={showPassword}
             pqIdentity={pqIdentity}
             keygenLoading={keygenLoading}
+            showQuantumIdentity={Boolean(handshake)}
             downloadKeyBackup={downloadKeyBackup}
             onPasswordChange={setPassword}
             onConfirmPasswordChange={setConfirmPassword}
@@ -275,11 +289,14 @@ export const Signup: React.FC = () => {
               </button>
             ) : (
               <input
+                id="signup-referral-code"
                 type="text"
                 value={referralCode}
                 onChange={(e) => setReferralCode(e.target.value)}
                 placeholder="e.g. INSTITUTIONAL_VIP"
-                className="w-full bg-[#090C11] border border-[#1F2633] rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#848E9C]/60 focus:outline-none focus:border-[#00F0FF]"
+                aria-label="Referral or institutional partner code"
+                autoComplete="off"
+                className="w-full rounded-xl border border-white/10 bg-[#090C11] px-3.5 py-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-cyan-300 focus:ring-4 focus:ring-cyan-300/10"
               />
             )}
           </div>
@@ -310,7 +327,7 @@ export const Signup: React.FC = () => {
                 className="mt-0.5 accent-[#00F0FF] cursor-pointer"
               />
               <span>
-                I acknowledge the institutional risk disclosures, FATF Travel Rule, and self-custody recovery terms.
+                I understand that digital asset transactions carry risk and that I am responsible for protecting any self-custody recovery files.
               </span>
             </label>
           </div>
@@ -318,12 +335,12 @@ export const Signup: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-gradient-to-r from-[#00F0FF] to-cyan-400 hover:brightness-110 text-black font-extrabold text-sm py-3 rounded-full transition-all shadow-lg shadow-cyan-500/20 cursor-pointer disabled:opacity-50 mt-2"
+            className="mt-2 min-h-12 w-full rounded-xl bg-gradient-to-r from-cyan-300 to-emerald-300 px-4 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/10 transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 disabled:cursor-wait disabled:opacity-60"
           >
-            {isLoading ? 'Sealing Quantum Vault...' : 'Open Account'}
+            {isLoading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
-      </div>
+      </section>
 
       <div className="lg:col-span-6">
         <QuantumAuthShowcase

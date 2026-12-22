@@ -87,14 +87,15 @@ export const QuantumKeyLoginForm: React.FC<QuantumKeyLoginFormProps> = ({
             <KeyRound className="w-3.5 h-3.5 text-[#0ECB81]" />
             ML-DSA-65 Identity Key
           </span>
-          <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#141923] border border-[#252C3A] text-[11px] font-semibold text-[#00F0FF] hover:border-[#00F0FF]/50 cursor-pointer">
+          <label className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#252C3A] bg-[#141923] px-2.5 py-1 text-[11px] font-semibold text-[#00F0FF] hover:border-[#00F0FF]/50 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cyan-300">
             <Upload className="w-3 h-3" />
             <span>Import .json Key</span>
             <input
+              aria-label="Import encrypted key JSON file"
               type="file"
               accept=".json,application/json"
               onChange={(e) => void handleFileSelected(e)}
-              className="hidden"
+              className="sr-only"
             />
           </label>
         </div>

@@ -23,6 +23,8 @@ export interface PqHandshakeData {
 
 export interface QuantumAuthResult {
   accessToken: string;
+  token?: string;
+  refreshToken?: string | null;
   username: string;
   email: string;
   pqKeyFingerprint?: string | null;

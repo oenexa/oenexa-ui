@@ -23,6 +23,7 @@ interface SignupSecurityFieldsProps {
   showPassword: boolean;
   pqIdentity: QuantumIdentityKeypair | null;
   keygenLoading: boolean;
+  showQuantumIdentity: boolean;
   downloadKeyBackup: boolean;
   onPasswordChange: (v: string) => void;
   onConfirmPasswordChange: (v: string) => void;
@@ -37,6 +38,7 @@ export const SignupSecurityFields: React.FC<SignupSecurityFieldsProps> = ({
   showPassword,
   pqIdentity,
   keygenLoading,
+  showQuantumIdentity,
   downloadKeyBackup,
   onPasswordChange,
   onConfirmPasswordChange,
@@ -51,18 +53,22 @@ export const SignupSecurityFields: React.FC<SignupSecurityFieldsProps> = ({
     <>
       <div>
         <div className="flex justify-between items-center mb-1">
-          <label className="text-[#9AA4B2] font-semibold uppercase tracking-wider text-[11px]">
-            Master Vault Password *
+          <label htmlFor="signup-password" className="text-[#9AA4B2] font-semibold uppercase tracking-wider text-[11px]">
+            Account password *
           </label>
-          <span className={`text-[10px] font-bold ${strength.text}`}>{strength.label}</span>
+          <span role="status" aria-live="polite" className={`text-[10px] font-bold ${strength.text}`}>{strength.label}</span>
         </div>
         <div className="relative">
           <input
+            id="signup-password"
             type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
             required
             value={password}
             onChange={(e) => onPasswordChange(e.target.value)}
-            placeholder="At least 8 chars, 1 uppercase, 1 symbol"
+            minLength={8}
+            aria-describedby="signup-password-guidance"
+            placeholder="At least 8 characters"
             className="w-full bg-[#090C11] border border-[#1F2633] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#848E9C]/60 focus:outline-none focus:border-[#00F0FF] pr-10"
           />
           <button
@@ -74,12 +80,12 @@ export const SignupSecurityFields: React.FC<SignupSecurityFieldsProps> = ({
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
-        <div className="grid grid-cols-3 gap-1.5 mt-2">
+        <div className="grid grid-cols-3 gap-1.5 mt-2" aria-hidden="true">
           <div className={`h-1 rounded-full ${strength.score >= 1 ? strength.color : 'bg-zinc-800'}`} />
           <div className={`h-1 rounded-full ${strength.score >= 2 ? strength.color : 'bg-zinc-800'}`} />
           <div className={`h-1 rounded-full ${strength.score >= 3 ? strength.color : 'bg-zinc-800'}`} />
         </div>
-        <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[10px] text-[#848E9C]">
+        <div id="signup-password-guidance" className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[10px] text-[#848E9C]">
           {[
             { ok: password.length >= 8, label: '8+ chars' },
             { ok: /[A-Z]/.test(password), label: 'Uppercase' },
@@ -96,7 +102,7 @@ export const SignupSecurityFields: React.FC<SignupSecurityFieldsProps> = ({
 
       <div>
         <div className="flex justify-between items-center mb-1">
-          <label className="block text-[#9AA4B2] font-semibold uppercase tracking-wider text-[11px]">
+          <label htmlFor="signup-confirm-password" className="block text-[#9AA4B2] font-semibold uppercase tracking-wider text-[11px]">
             Confirm Password *
           </label>
           {passwordsMatch && (
@@ -106,15 +112,24 @@ export const SignupSecurityFields: React.FC<SignupSecurityFieldsProps> = ({
           )}
         </div>
         <input
+          id="signup-confirm-password"
           type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
           required
+          minLength={8}
+          aria-invalid={Boolean(confirmPassword) && !passwordsMatch}
+          aria-describedby={confirmPassword && !passwordsMatch ? 'signup-password-mismatch' : undefined}
           value={confirmPassword}
           onChange={(e) => onConfirmPasswordChange(e.target.value)}
           placeholder="Re-enter your password"
           className="w-full bg-[#090C11] border border-[#1F2633] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#848E9C]/60 focus:outline-none focus:border-[#00F0FF]"
         />
+        {confirmPassword && !passwordsMatch && (
+          <p id="signup-password-mismatch" className="mt-1 text-[11px] text-rose-300">Passwords do not match yet.</p>
+        )}
       </div>
 
+      {showQuantumIdentity && (
       <div className="p-3 rounded-xl bg-[#090C11] border border-[#1F2633] space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-bold text-white">
@@ -148,9 +163,10 @@ export const SignupSecurityFields: React.FC<SignupSecurityFieldsProps> = ({
             className="accent-[#00F0FF] cursor-pointer"
           />
           <Download className="w-3 h-3 text-[#00F0FF]" />
-          <span>Auto-download encrypted Quantum Recovery Key (.json)</span>
+          <span>Download an encrypted key backup after signup</span>
         </label>
       </div>
+      )}
     </>
   );
 };
