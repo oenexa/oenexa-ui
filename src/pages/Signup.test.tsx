@@ -12,13 +12,34 @@ describe('Institutional Signup Page Suite', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: /Create Account/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Create your account/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Individual Trader/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Corporate \/ Entity/i })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('name@domain.com')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('At least 8 chars, 1 uppercase, 1 symbol')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('At least 8 characters')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Re-enter your password')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Open Account/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Create account/i })).toBeInTheDocument();
+  });
+
+  it('Given an individual signup, When it loads, Then account type and backup choices are clear', () => {
+    // Given
+    render(
+      <MemoryRouter>
+        <Signup />
+      </MemoryRouter>
+    );
+
+    // When
+    const individual = screen.getByRole('button', { name: /Individual Trader/i });
+    const corporate = screen.getByRole('button', { name: /Corporate \/ Entity/i });
+    const backup = screen.queryByRole('checkbox', { name: /Download an encrypted key backup/i });
+    const email = screen.getByLabelText(/Email address/i);
+
+    // Then
+    expect(individual).toHaveAttribute('aria-pressed', 'true');
+    expect(corporate).toHaveAttribute('aria-pressed', 'false');
+    expect(backup).not.toBeInTheDocument();
+    expect(email).toHaveAttribute('autocomplete', 'email');
   });
 
   it('switches between Individual and Corporate / Entity account types', () => {
@@ -42,7 +63,7 @@ describe('Institutional Signup Page Suite', () => {
       </MemoryRouter>
     );
 
-    const passwordInput = screen.getByPlaceholderText('At least 8 chars, 1 uppercase, 1 symbol');
+    const passwordInput = screen.getByPlaceholderText('At least 8 characters');
 
     // Weak
     fireEvent.change(passwordInput, { target: { value: 'short' } });
