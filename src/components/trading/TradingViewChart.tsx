@@ -16,6 +16,7 @@ export const TradingViewChart: React.FC<ChartProps> = ({ pair }) => {
   const candlestickSeries = useRef<ISeriesApi<any> | null>(null);
   const [activeInterval, setActiveInterval] = useState('1H');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   // Initialize TradingView Chart with ResizeObserver
   useEffect(() => {
@@ -87,12 +88,15 @@ export const TradingViewChart: React.FC<ChartProps> = ({ pair }) => {
 
   // Fetch Kline data when pair or timeframe changes
   useEffect(() => {
+    let active = true;
     setLoading(true);
+    setLoadError(false);
     const [base] = pair.split(/[_/]/);
 
-    realMarketService
-      .getKlines(base, activeInterval)
-      .then((data: KlineCandle[]) => {
+    const loadCandles = async () => {
+      try {
+        const data: KlineCandle[] = await realMarketService.getKlines(base, activeInterval);
+        if (!active) return;
         if (candlestickSeries.current && data.length > 0) {
           candlestickSeries.current.setData(
             data.map((d) => ({
@@ -105,8 +109,17 @@ export const TradingViewChart: React.FC<ChartProps> = ({ pair }) => {
           );
           chartInstance.current?.timeScale().fitContent();
         }
-      })
-      .finally(() => setLoading(false));
+      } catch {
+        if (active) setLoadError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadCandles();
+    return () => {
+      active = false;
+    };
   }, [pair, activeInterval]);
 
   return (
@@ -139,6 +152,11 @@ export const TradingViewChart: React.FC<ChartProps> = ({ pair }) => {
         {loading && (
           <div className="absolute inset-0 bg-[#0D1015]/60 backdrop-blur-xs flex items-center justify-center z-10 text-xs text-[#00F0FF] font-mono">
             Loading real OHLCV klines...
+          </div>
+        )}
+        {loadError && (
+          <div role="alert" className="absolute inset-0 z-10 flex items-center justify-center bg-[#0D1015]/80 text-xs text-slate-300">
+            Chart data could not be displayed.
           </div>
         )}
         <div ref={chartContainerRef} className="w-full h-full absolute inset-0" />
