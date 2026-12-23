@@ -22,11 +22,17 @@ describe('OenexaNodeStatusModal Component', () => {
     expect(screen.getByText(/NIST FIPS 204 ML-DSA-65/i)).toBeInTheDocument();
     expect(screen.getByText(/NIST FIPS 203 ML-KEM-768/i)).toBeInTheDocument();
     expect(screen.getByText(/Dual-Pool Privacy & Turnstile Verification/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Refresh RPC Status/i })).toBeEnabled();
+    });
   });
 
-  it('calls onClose when Close or ✕ button is clicked', () => {
+  it('calls onClose when Close or ✕ button is clicked', async () => {
     const closeSpy = vi.fn();
     render(<OenexaNodeStatusModal isOpen={true} onClose={closeSpy} />);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Refresh RPC Status/i })).toBeEnabled();
+    });
 
     const closeBtn = screen.getByRole('button', { name: 'Close' });
     fireEvent.click(closeBtn);
@@ -46,6 +52,9 @@ describe('OenexaNodeStatusModal Component', () => {
     });
 
     render(<OenexaNodeStatusModal isOpen={true} onClose={vi.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Refresh RPC Status/i })).toBeEnabled();
+    });
 
     const copyBtn = screen.getByText(/Copy Hash/i);
     fireEvent.click(copyBtn);

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { KycPage } from './KycPage';
@@ -18,6 +18,12 @@ const renderKycPage = () => {
   );
 };
 
+const flushAsyncEffects = async () => {
+  await act(async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  });
+};
+
 describe('KycPage Component', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -26,6 +32,7 @@ describe('KycPage Component', () => {
 
   it('renders KYC Hub header, limits card, trust score, and compliance badges', async () => {
     renderKycPage();
+    await flushAsyncEffects();
 
     expect(screen.getByText(/Identity Verification & Compliance Hub/i)).toBeInTheDocument();
     expect(screen.getByText(/Daily Withdrawal Limit/i)).toBeInTheDocument();
@@ -39,6 +46,7 @@ describe('KycPage Component', () => {
 
   it('displays all 4 institutional verification tier cards with limits', async () => {
     renderKycPage();
+    await flushAsyncEffects();
 
     expect(screen.getByText(/Tier 1: Basic/i)).toBeInTheDocument();
     expect(screen.getByText('$2,000')).toBeInTheDocument();
@@ -55,6 +63,7 @@ describe('KycPage Component', () => {
 
   it('opens KYC Verification wizard modal when Start Verification is clicked', async () => {
     renderKycPage();
+    await flushAsyncEffects();
 
     const startBtn = screen.getByRole('button', { name: /Start Verification/i });
     fireEvent.click(startBtn);

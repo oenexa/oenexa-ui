@@ -1,9 +1,16 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { WithdrawModal } from './WithdrawModal';
 import { walletService } from '../../../services/walletService';
 import { bankingService } from '../../../services/bankingService';
+import { kycService } from '../../../services/kycService';
+
+const flushAsyncEffects = async () => {
+  await act(async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  });
+};
 
 describe('WithdrawModal Component', () => {
   beforeEach(() => {
@@ -12,12 +19,15 @@ describe('WithdrawModal Component', () => {
   });
 
   it('does not render when isOpen is false', () => {
+    const kycRequest = vi.spyOn(kycService, 'getKycOverview');
     render(<WithdrawModal isOpen={false} onClose={() => {}} />);
     expect(screen.queryByText(/Institutional Asset Withdrawal/i)).not.toBeInTheDocument();
+    expect(kycRequest).not.toHaveBeenCalled();
   });
 
   it('renders modal with default asset and networks when isOpen is true', async () => {
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     expect(screen.getByText(/Institutional Asset Withdrawal/i)).toBeInTheDocument();
     expect(screen.getByText('Tether')).toBeInTheDocument();
@@ -28,6 +38,7 @@ describe('WithdrawModal Component', () => {
 
   it('switches asset when another coin chip is clicked', async () => {
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     // Click BTC chip
     const btcButton = screen.getByRole('button', { name: /^BTC/i });
@@ -40,6 +51,7 @@ describe('WithdrawModal Component', () => {
 
   it('shows address validation feedback when typing destination address', async () => {
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     const addressInput = screen.getByPlaceholderText(/Paste recipient TRON \(TRC20\) address.../i);
 
@@ -62,6 +74,7 @@ describe('WithdrawModal Component', () => {
     });
 
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     await waitFor(() => {
       expect(screen.getByText(/1000\.00 USDT/i)).toBeInTheDocument();
@@ -76,6 +89,7 @@ describe('WithdrawModal Component', () => {
 
   it('displays error if submitted below minimum withdrawal amount', async () => {
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     const addressInput = screen.getByPlaceholderText(/Paste recipient TRON \(TRC20\) address.../i);
     fireEvent.change(addressInput, { target: { value: 'TNDpEeVqC2p4hSjD5rZ8tKv9wL3mN7xY1a' } });
@@ -118,6 +132,7 @@ describe('WithdrawModal Component', () => {
     });
 
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     await waitFor(() => {
       expect(screen.getByText(/500\.00 USDT/i)).toBeInTheDocument();
@@ -142,6 +157,7 @@ describe('WithdrawModal Component', () => {
 
   it('switches to bank wire mode and displays real fiat rails & FATF legal name lock', async () => {
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     // Switch to Bank Wire Withdrawal tab
     const bankTabBtn = screen.getByRole('button', { name: /Bank Wire Withdrawal \(SEPA \/ ACH \/ SWIFT\)/i });
@@ -183,6 +199,7 @@ describe('WithdrawModal Component', () => {
     });
 
     render(<WithdrawModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     // Switch to Bank Wire tab
     const bankTabBtn = screen.getByRole('button', { name: /Bank Wire Withdrawal/i });
@@ -215,9 +232,10 @@ describe('WithdrawModal Component', () => {
     });
   });
 
-  it('triggers onClose when close button or cancel is clicked', () => {
+  it('triggers onClose when close button or cancel is clicked', async () => {
     const handleClose = vi.fn();
     render(<WithdrawModal isOpen={true} onClose={handleClose} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     const closeBtn = screen.getByRole('button', { name: /Close/i });
     fireEvent.click(closeBtn);

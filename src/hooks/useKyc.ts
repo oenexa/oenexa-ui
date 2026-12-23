@@ -1,23 +1,27 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { kycService, KYC_UPDATED_EVENT } from '../services/kycService';
 import type { KycOverview, KycTier, KycStatus } from '../services/kycService';
 
-export function useKyc() {
+export function useKyc(enabled = true) {
   const [kycOverview, setKycOverview] = useState<KycOverview | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isKycModalOpen, setIsKycModalOpen] = useState(false);
+  const isActiveRef = useRef(false);
 
   const fetchOverview = useCallback(async () => {
     try {
       const data = await kycService.getKycOverview();
-      setKycOverview(data);
+      if (isActiveRef.current) setKycOverview(data);
     } finally {
-      setIsLoading(false);
+      if (isActiveRef.current) setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchOverview();
+    isActiveRef.current = enabled;
+    if (!enabled) return;
+
+    void fetchOverview();
 
     const handleKycUpdated = (e: Event) => {
       const customEvent = e as CustomEvent<KycOverview>;
@@ -29,8 +33,11 @@ export function useKyc() {
     };
 
     window.addEventListener(KYC_UPDATED_EVENT, handleKycUpdated);
-    return () => window.removeEventListener(KYC_UPDATED_EVENT, handleKycUpdated);
-  }, [fetchOverview]);
+    return () => {
+      isActiveRef.current = false;
+      window.removeEventListener(KYC_UPDATED_EVENT, handleKycUpdated);
+    };
+  }, [enabled, fetchOverview]);
 
   const currentTier: KycTier = kycOverview?.currentTier || 'TIER_0_UNVERIFIED';
   const status: KycStatus = kycOverview?.status || 'PENDING';

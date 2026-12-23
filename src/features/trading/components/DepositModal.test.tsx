@@ -1,9 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { DepositModal } from './DepositModal';
 import { walletService } from '../../../services/walletService';
 import { bankingService } from '../../../services/bankingService';
+import { kycService } from '../../../services/kycService';
+
+const flushAsyncEffects = async () => {
+  await act(async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  });
+};
 
 describe('DepositModal Suite', () => {
   beforeEach(() => {
@@ -12,14 +19,17 @@ describe('DepositModal Suite', () => {
   });
 
   it('does not render when isOpen is false', () => {
+    const kycRequest = vi.spyOn(kycService, 'getKycOverview');
     const { container } = render(
       <DepositModal isOpen={false} onClose={() => {}} defaultCurrency="USDT" />
     );
     expect(container.firstChild).toBeNull();
+    expect(kycRequest).not.toHaveBeenCalled();
   });
 
-  it('renders DepositModal with multi-coin tabs and default USDT TRC-20 details', () => {
+  it('renders DepositModal with multi-coin tabs and default USDT TRC-20 details', async () => {
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     expect(screen.getByText(/Deposit Crypto & Funds/i)).toBeInTheDocument();
     expect(screen.getAllByText(/TRON \(TRC20\)/i).length).toBeGreaterThan(0);
@@ -30,8 +40,9 @@ describe('DepositModal Suite', () => {
     expect(screen.getByText('782910')).toBeInTheDocument();
   });
 
-  it('switches currency when clicking coin tabs (e.g. BTC, ETH, SOL, BNB)', () => {
+  it('switches currency when clicking coin tabs (e.g. BTC, ETH, SOL, BNB)', async () => {
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     // Click BTC
     const btcBtn = screen.getByRole('button', { name: /^BTC/i });
@@ -48,8 +59,9 @@ describe('DepositModal Suite', () => {
     expect(screen.getAllByText(/Optimism \(OP\)/i).length).toBeGreaterThan(0);
   });
 
-  it('switches blockchain network for USDT and updates address format', () => {
+  it('switches blockchain network for USDT and updates address format', async () => {
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     // Click ERC20 network
     const erc20Btn = screen.getByRole('button', { name: /Ethereum \(ERC20\)/i });
@@ -74,6 +86,7 @@ describe('DepositModal Suite', () => {
     });
 
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     const copyAddrBtn = screen.getByRole('button', { name: /^Copy$/i });
     fireEvent.click(copyAddrBtn);
@@ -92,6 +105,7 @@ describe('DepositModal Suite', () => {
     });
 
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     const submitBtn = screen.getByRole('button', { name: /Confirm Deposit Credit/i });
     fireEvent.click(submitBtn);
@@ -120,6 +134,7 @@ describe('DepositModal Suite', () => {
     });
 
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     // Switch to Bank Transfer tab
     const bankTabBtn = screen.getByRole('button', { name: /Bank Transfer \(Wire \/ SEPA \/ ACH \/ FPS\)/i });
@@ -161,6 +176,7 @@ describe('DepositModal Suite', () => {
     });
 
     render(<DepositModal isOpen={true} onClose={() => {}} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     // Switch to Bank Transfer tab
     const bankTabBtn = screen.getByRole('button', { name: /Bank Transfer/i });
@@ -180,9 +196,10 @@ describe('DepositModal Suite', () => {
     });
   });
 
-  it('triggers onClose when close or ✕ button is clicked', () => {
+  it('triggers onClose when close or ✕ button is clicked', async () => {
     const closeMock = vi.fn();
     render(<DepositModal isOpen={true} onClose={closeMock} defaultCurrency="USDT" />);
+    await flushAsyncEffects();
 
     const closeBtn = screen.getByRole('button', { name: '✕' });
     fireEvent.click(closeBtn);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { oenexaNodeService } from '../../services/oenexaNodeService';
 import type { OenexaChainInfo, OenexaShieldedBalance, OenexaTurnstileStatus } from '../../services/oenexaNodeService';
 
@@ -14,8 +14,10 @@ export const OenexaNodeStatusModal: React.FC<OenexaNodeStatusModalProps> = ({ is
   const [healthStatus, setHealthStatus] = useState<'ONLINE' | 'OFFLINE'>('ONLINE');
   const [copiedHash, setCopiedHash] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const requestIdRef = useRef(0);
 
-  const fetchNodeState = async () => {
+  const fetchNodeState = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     setIsRefreshing(true);
     try {
       const [info, shielded, turnstile, health] = await Promise.all([
@@ -47,20 +49,24 @@ export const OenexaNodeStatusModal: React.FC<OenexaNodeStatusModalProps> = ({ is
         })),
       ]);
 
+      if (requestId !== requestIdRef.current) return;
       setChainInfo(info);
       setShieldedInfo(shielded);
       setTurnstileInfo(turnstile);
       setHealthStatus(health.status);
     } finally {
-      setIsRefreshing(false);
+      if (requestId === requestIdRef.current) setIsRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
-      fetchNodeState();
+      void fetchNodeState();
     }
-  }, [isOpen]);
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [fetchNodeState, isOpen]);
 
   if (!isOpen) return null;
 

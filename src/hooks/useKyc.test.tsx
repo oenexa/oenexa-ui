@@ -23,8 +23,12 @@ describe('useKyc Hook', () => {
     expect(result.current.isKycModalOpen).toBe(false);
   });
 
-  it('manages modal open and close states', () => {
+  it('manages modal open and close states', async () => {
     const { result } = renderHook(() => useKyc());
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
 
     act(() => {
       result.current.openKycModal();

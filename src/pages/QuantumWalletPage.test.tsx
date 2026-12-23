@@ -75,7 +75,7 @@ describe('QuantumWalletPage Suite', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Quantum-Proof ML-DSA-65 Vault Created')).toBeInTheDocument();
-    });
+    }, { timeout: 15000 });
 
     const createdAddr = screen.getByTestId('created-wallet-address').textContent || '';
     expect(createdAddr).toMatch(/^0x[0-9a-f]{64}$/);

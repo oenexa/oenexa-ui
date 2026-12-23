@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '../../contexts/ThemeContext';
@@ -8,6 +8,12 @@ import { PriceTicker } from './components/PriceTicker';
 import { RecentTrades } from './components/RecentTrades';
 import { ChartPlaceholder } from './components/ChartPlaceholder';
 import { TradingDashboard } from '../../pages/TradingDashboard';
+
+const flushAsyncEffects = async () => {
+  await act(async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  });
+};
 
 describe('Trading Components Suite', () => {
   it('renders OrderBook with bids and asks', () => {
@@ -67,7 +73,7 @@ describe('Trading Components Suite', () => {
     expect(iframe).toBeInTheDocument();
   });
 
-  it('renders full TradingDashboard and toggles right panel tabs', () => {
+  it('renders full TradingDashboard and toggles right panel tabs', async () => {
     render(
       <MemoryRouter initialEntries={['/trade?symbol=BTCUSDT']}>
         <ThemeProvider>
@@ -75,6 +81,7 @@ describe('Trading Components Suite', () => {
         </ThemeProvider>
       </MemoryRouter>
     );
+    await flushAsyncEffects();
 
     // Default right panel is Market Trades
     expect(screen.getByText(/Verified Users/i)).toBeInTheDocument();
