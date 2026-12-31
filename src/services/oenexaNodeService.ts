@@ -183,13 +183,19 @@ export class OenexaNodeService {
   }
 
   public async getBlockHeight(): Promise<number> {
+    let value: unknown;
     try {
-      const height = await this.callJsonRpc<number>('onxc_blockHeight', []);
-      return typeof height === 'number' ? height : parseInt(String(height), 16) || 0;
+      value = await this.callJsonRpc<unknown>('onxc_blockHeight', []);
     } catch {
-      const hex = await this.callJsonRpc<string>('eth_blockNumber', []);
-      return parseInt(hex.replace(/^0x/i, ''), 16) || 0;
+      value = await this.callJsonRpc<unknown>('eth_blockNumber', []);
     }
+    const height = typeof value === 'string' && /^(?:[0-9]+|0[xX][0-9a-fA-F]+)$/.test(value)
+      ? Number(value)
+      : value;
+    if (typeof height !== 'number' || !Number.isSafeInteger(height) || height < 0) {
+      throw new Error('Invalid block height');
+    }
+    return height;
   }
 
   public async getBlockByHeight(height: number): Promise<OenexaBlockInfo> {

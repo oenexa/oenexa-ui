@@ -27,3 +27,11 @@ flowchart LR
 - **Deployment:** Declarative GitOps reconciliation via ArgoCD (`deploy/base/` and overlays) with signed images and health verification.
 - **Security:** mTLS internal transport, TLS 1.3 + AES-256-GCM at rest, dynamic Vault secrets, and confidential reporting to `security@oenexa.com`.
 - **Workflow:** Branch as `feat/<ticket>-<slug>` or `fix/<ticket>-<slug>` with Conventional Commits; run repository test suites and PR checks before merge.
+
+## Reading the native block count
+
+Follow getBlockHeight in src/services/oenexaNodeService.ts. The native method returns a block count including genesis. Decimal "42" and hex "0x2a" both mean 42. A transport or RPC exception triggers the alias request. A malformed successful result raises Invalid block height. Never infer a wallet balance, settlement or finality from this value.
+
+For a nonempty native chain, look up index count minus one. Other networks may use different semantics. Display unavailable data explicitly. The native chart still uses demonstration values on failure and must not serve as operational evidence.
+
+Run npm test and npm run build on Node 26. Inspect src/services/oenexaNodeService.test.ts for decimal, hex, overflow and fallback cases. Monitor rejected response counts without logging endpoint credentials. To roll back, revert the service and test change together and recheck a known block on staging.
