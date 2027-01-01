@@ -263,3 +263,45 @@ describe('OenexaNodeService Suite', () => {
     expect(broadcast.txHash).toBe('0x' + 'bb'.repeat(32));
   });
 });
+
+class HeightReader extends OenexaNodeService {
+  private readonly value: unknown;
+  private readonly fallback: boolean;
+
+  constructor(value: unknown, fallback = false) {
+    super();
+    this.value = value;
+    this.fallback = fallback;
+  }
+  override async callJsonRpc<T>(method: string): Promise<T> {
+    if (this.fallback && method === 'onxc_blockHeight') throw new Error('Unavailable');
+    return this.value as T;
+  }
+}
+
+it.each([[0, 0], ['42', 42], ['0X2a', 42]] as const)('Given height %s, When reading the tip, Then return %s', async (value, expected) => {
+  // Given
+  const reader = new HeightReader(value);
+  // When
+  const height = await reader.getBlockHeight();
+  // Then
+  expect(height).toBe(expected);
+});
+
+it.each([null, '42x', -1, 0.5, '9007199254740992', '0x', true])('Given invalid height %s, When reading the tip, Then reject it', async value => {
+  // Given
+  const reader = new HeightReader(value);
+  // When
+  const result = reader.getBlockHeight();
+  // Then
+  await expect(result).rejects.toThrow('Invalid block height');
+});
+
+it('Given malformed fallback data, When reading the tip, Then reject it', async () => {
+  // Given
+  const reader = new HeightReader('0x1z', true);
+  // When
+  const result = reader.getBlockHeight();
+  // Then
+  await expect(result).rejects.toThrow('Invalid block height');
+});
